@@ -39,7 +39,9 @@ export function SpotSheet({ garden, spot, close }: { garden: Garden; spot: Spot;
         <button type="button" className="btn bare" onClick={close}>
           {t.cancel}
         </button>
-        <h2 className="name">{t.editSpot}</h2>
+        <h2 className="name" tabIndex={-1} data-focus>
+          {t.editSpot}
+        </h2>
         <button type="button" className="btn save" onClick={save}>
           {t.save}
         </button>

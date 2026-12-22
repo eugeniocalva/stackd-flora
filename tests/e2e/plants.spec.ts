@@ -314,6 +314,7 @@ test('a spot can be renamed, put outdoors and deleted, and its plants stay', asy
   await openGarden(page);
   await expect(page.locator('main h2')).toHaveText(['Balcony, outdoors', 'Hallway', 'Kitchen, south window', 'No spot yet']);
   await button(page, 'Edit the spot Kitchen, south window').click();
+  await expect(sheet(page).getByRole('heading', { name: 'Edit spot' })).toBeFocused(); // else WebKit draws a ring around Cancel
   const name = sheet(page).getByLabel('Name of the spot');
   await name.fill('balcony');
   await trySave(page);
