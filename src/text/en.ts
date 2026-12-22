@@ -1,12 +1,15 @@
 // Every word the app shows. Another language is another file of this shape.
 import type { Entry } from '../engine/experiment.ts';
-import type { Band } from '../engine/light.ts';
+import { BANDS, type Band } from '../engine/light.ts';
+import type { Filter } from '../library/library.ts';
+import type { Care, Effort, Fact, Feed, Guide, Humidity, Pets, Soil, Trouble, Water } from '../library/types.ts';
 import type { LightFault } from '../native/light.ts';
 import type { Scene } from '../native/lightSimulator.ts';
 
 const whole = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
 const tenth = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
 const signed = new Intl.NumberFormat('en-GB', { style: 'percent', maximumFractionDigits: 0, signDisplay: 'exceptZero' });
+const list = new Intl.ListFormat('en-GB', { type: 'conjunction' });
 const day = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 const moment = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
@@ -17,12 +20,38 @@ const shutter = (seconds: number) => (seconds < 0.3 ? `1/${whole.format(1 / seco
 const share = (part: number) => `${tenth.format(part * 100)}%`;
 const stops = (value: number) => `${value < 0 ? '−' : ''}${Math.abs(value).toFixed(2)} stops`;
 
+const capital = (words: string) => words[0].toUpperCase() + words.slice(1);
+
+/** "medium to bright light", "direct sun", "bright light to direct sun" */
+function lightRange(from: number, to: number): string {
+  const end = BANDS[to] === 'direct' ? 'direct sun' : `${BANDS[to]} light`;
+  if (from === to) return end;
+  return BANDS[to] === 'direct' ? `${BANDS[from]} light to ${end}` : `${BANDS[from]} to ${end}`;
+}
+
+const troubles: Record<Trouble, string> = {
+  mealybugs: 'mealybugs',
+  mites: 'spider mites',
+  scale: 'scale insects',
+  aphids: 'aphids',
+  thrips: 'thrips',
+  whiteflies: 'whiteflies',
+  gnats: 'fungus gnats',
+  slugs: 'slugs and snails',
+  rot: 'root rot',
+  spots: 'leaf spots',
+  mildew: 'mildew',
+  mould: 'grey mould',
+  rust: 'rust',
+};
+
 export type RawNumbers = Pick<Entry, 'lux' | 'spread' | 'aperture' | 'exposure' | 'iso' | 'offset' | 'brightness' | 'luma'>;
 
 export const text = {
   tabs: { name: 'Main', today: 'Today', plants: 'Plants', light: 'Light', library: 'Library', add: 'Add a plant' },
   comesIn: (phase: string) => `Comes in ${phase}`,
   close: 'Close',
+  back: 'Back',
 
   today: {
     date: (now: Date) => day.format(now).replace(',', ''),
@@ -39,8 +68,124 @@ export const text = {
   },
   library: {
     title: 'Plant library',
-    empty: 'Nothing to search yet',
-    emptyMore: 'It will hold about 150 care guides and 35,000 plant names, and work without internet.',
+    holds: (names: number, guides: number) => `${whole.format(Math.floor(names / 1000) * 1000)} plant names, ${guides} full care guides`,
+    found: (guides: number, names: number) =>
+      `${guides || 'No'} care ${guides === 1 ? 'guide' : 'guides'}${names ? ` and ${whole.format(names)} more ${names === 1 ? 'name' : 'names'}` : ''}`,
+    search: 'Search plants',
+    example: 'Everyday or scientific name',
+    clear: 'Clear the search',
+    filters: { low: 'Low light', pets: 'Safe for pets', tough: 'Hard to kill' } satisfies Record<Filter, string>,
+    guides: 'Full care guides',
+    names: 'More plant names',
+    namesMore: 'We have no guide for these, so their care is based on their genus.',
+    more: 'Show more names',
+    noMatch: (query: string) => `No plant called “${query}”`,
+    noMatchMore: 'Try its scientific name, or only the first letters.',
+    didYouMean: 'Did you mean',
+    noFit: 'No care guide fits',
+    noFitMore: 'Turn off a filter or change the search.',
+    onlyGuides: 'Filters only look at the full care guides.',
+    credits: 'Photos and sources',
+  },
+
+  care: {
+    photo: (common: string) => `Photo of ${common}`,
+    also: (names: string[]) => `Also called ${list.format(names)}`,
+    effort: { easy: 'Easy', some: 'Needs some care', fussy: 'Fussy' } satisfies Record<Effort, string>,
+    outdoors: 'Also for a balcony',
+
+    light: 'Light',
+    lightBest: ({ light, copes }: Pick<Care, 'light' | 'copes'>) => {
+      const [from, to, lowest, highest] = [...light, ...copes].map((band) => BANDS.indexOf(band));
+      const others = [...(lowest < from ? [lightRange(lowest, from - 1)] : []), ...(highest > to ? [lightRange(to + 1, highest)] : [])];
+      return `${capital(lightRange(from, to))} is best.${others.length ? ` It also copes with ${list.format(others).replace(/ light and (\w+ light)$/, ' and $1')}.` : ''}`;
+    },
+    water: 'Water',
+    waterWhen: {
+      wet: 'Keep it standing in a little water',
+      moist: 'Keep the soil lightly moist, never soggy',
+      surface: 'When the top 2 cm of soil are dry',
+      third: 'When the top third of the soil is dry',
+      dry: 'When the soil has dried out completely',
+      soak: 'Soak it or rinse it, then shake it dry',
+    } satisfies Record<Water, string>,
+    humidity: 'Air',
+    humidityNeeds: {
+      high: 'Likes humid air, 50% or more',
+      normal: 'Normal room air is fine',
+      dry: 'Copes with dry air',
+    } satisfies Record<Humidity, string>,
+    lowest: 'Temperature',
+    lowestAbove: (celsius: number) =>
+      celsius > 0 ? `Keep it above ${celsius} °C` : celsius === 0 ? 'Keep it free of frost' : `Can stay outside down to −${-celsius} °C`,
+    feed: 'Feeding',
+    feedWhen: {
+      often: 'Every week or two while it grows, diluted',
+      monthly: 'About once a month while it grows',
+      little: 'A few times a year at most',
+      none: 'Never feed it',
+    } satisfies Record<Feed, string>,
+    soil: 'Soil',
+    soilKind: {
+      potting: 'Ordinary potting mix that drains well',
+      rich: 'Rich potting mix that stays moist',
+      airy: 'Loose, airy mix, with bark or perlite',
+      gritty: 'Cactus mix, or potting mix with sand or perlite',
+      orchid: 'Orchid bark, not potting soil',
+      bog: 'Peat moss with sand or perlite, without fertiliser',
+      none: 'No soil at all',
+    } satisfies Record<Soil, string>,
+    watch: 'Watch out for',
+    watchFor: (found: Trouble[]) => capital(list.format(found.map((trouble) => troubles[trouble]))),
+
+    pets: {
+      toxic: ['Toxic to cats and dogs', 'Keep it out of their reach.'],
+      disputed: ['Maybe toxic to cats and dogs', 'Keep it out of their reach to be sure.'],
+      spiny: ['Its spines can hurt pets', 'Keep it out of their reach.'],
+      safe: ['Safe for cats and dogs', 'It can still upset a stomach if they eat a lot of it.'],
+      unknown: ['Not known if it is safe for pets', 'We found no university or vet source, so keep it out of their reach.'],
+    } satisfies Record<Pets, [string, string]>,
+    petsOfGenus: {
+      toxic: ['Treat it as toxic to pets', 'Plants of its genus are toxic to cats and dogs.'],
+      safe: ['Its genus is safe for pets', 'It can still upset a stomach if they eat a lot of it.'],
+    } satisfies Partial<Record<Pets, [string, string]>>,
+
+    byGenus: 'Care based on its genus',
+    byGenusMore: (genus: string, like?: Guide) =>
+      like
+        ? `This plant has no guide of its own. Below is the care of a close relative, ${like.common}.`
+        : `This plant has no guide of its own. Below is the care that suits most plants of the genus ${genus}.`,
+    relatives: 'Guides of its relatives',
+
+    sources: 'Where this comes from',
+    backs: (facts: Fact[]) => {
+      const names: Record<Fact, string> = {
+        light: 'light',
+        water: 'water',
+        humidity: 'air',
+        lowest: 'temperature',
+        feed: 'feeding',
+        soil: 'soil',
+        pets: 'pets',
+        watch: 'problems',
+      };
+      return capital(list.format(facts.map((fact) => names[fact])));
+    },
+    judgement: 'How easy it is to keep is our own judgement.',
+    photoCredit: 'Photo',
+    mistake: 'Report a mistake',
+    mistakeAbout: (name: string) => `Flora: a mistake about ${name}`,
+  },
+
+  credits: {
+    title: 'Photos and sources',
+    more: 'Every care fact comes from one of these. We wrote the guides ourselves.',
+    facts: 'Care facts',
+    names: 'Plant names',
+    wikidata: 'Free to use, CC0',
+    photos: 'Photos',
+    photosMore: 'Cropped and made smaller for the app. Each keeps its own licence.',
+    licences: 'Licences of the photos',
   },
   add: {
     title: 'Add a plant',

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectFits, lowContrast, open, tab } from './helpers.ts';
 
 /** What the lux meter and the phone said, enough to fill the log without 30 measurements. */
 const sample = (i: number, wrong = false) => ({
@@ -14,15 +15,6 @@ const sample = (i: number, wrong = false) => ({
   iso: 64,
   offset: 0,
 });
-
-async function open(page: Page, readings: object[] = []) {
-  await page.clock.install({ time: new Date('2026-12-22T12:40:00') });
-  await page.addInitScript((log) => {
-    if (log !== '[]' && !localStorage.length) localStorage.setItem('CapacitorStorage.light-log', log);
-  }, JSON.stringify(readings));
-  await page.goto('/');
-}
-const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true });
 
 async function measure(page: Page, spot: string) {
   await page.getByLabel('Which spot?').fill(spot);
@@ -162,21 +154,7 @@ test('nothing is too wide, too small to tap, or hidden behind the tab bar', asyn
   for (const name of ['Today', 'Plants', 'Library', 'Light']) {
     await tab(page, name).click();
     await expect(page.locator('main > *').first()).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${name} scrolls sideways`).toBe(0);
-    // Chips look smaller than they are: their ::after adds 8 px above and below.
-    const small = await page.locator('button:visible, summary:visible, input:visible, select:visible').evaluateAll((parts) =>
-      parts
-        .map((part) => ({ part, height: part.getBoundingClientRect().height + (part.matches('.chip') ? 16 : 0) }))
-        .filter(({ height }) => height < 48)
-        .map(({ part, height }) => `${part.textContent} ${height}`),
-    );
-    expect(small, `${name} has small targets`).toEqual([]);
-    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-    const gap = await page.evaluate(() => {
-      const end = document.querySelector('main')!.lastElementChild!.getBoundingClientRect().bottom;
-      return document.querySelector('.nav')!.getBoundingClientRect().top - end;
-    });
-    expect(gap, `${name} ends behind the tab bar`).toBeGreaterThanOrEqual(0);
+    await expectFits(page, name);
   }
 });
 
@@ -190,24 +168,3 @@ test('all text is readable on its background', async ({ page }) => {
   }
   expect(failures).toEqual([]);
 });
-
-/** Text under 4.5:1 on the nearest solid colour behind it. */
-function lowContrast(where: string): string[] {
-  const parse = (color: string) => (color.match(/[\d.]+/g) ?? []).map(Number);
-  const light = ([r, g, b]: number[]) => {
-    const [x, y, z] = [r, g, b].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * x + 0.7152 * y + 0.0722 * z;
-  };
-  const found: string[] = [];
-  for (const part of document.querySelectorAll<HTMLElement>('body *')) {
-    const words = [...part.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim());
-    if (!words || !part.offsetParent) continue;
-    let behind: HTMLElement | null = part;
-    while (behind && (parse(getComputedStyle(behind).backgroundColor)[3] ?? 1) < 0.8) behind = behind.parentElement;
-    const a = light(parse(getComputedStyle(part).color));
-    const b = light(parse(getComputedStyle(behind ?? document.body).backgroundColor));
-    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    if (ratio < 4.5) found.push(`${where}: "${part.textContent!.trim().slice(0, 40)}" ${ratio.toFixed(2)}`);
-  }
-  return found;
-}

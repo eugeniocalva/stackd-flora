@@ -1,0 +1,40 @@
+import { GUIDES } from '../library/guides.ts';
+import { CREDITS, licenceUrl } from '../library/photos.ts';
+import { SOURCES } from '../library/sources.ts';
+import { text } from '../text/en.ts';
+import { OutLink, Page } from './Page.tsx';
+
+const byCommon = [...GUIDES].sort((a, b) => a.common.localeCompare(b.common, 'en'));
+const licences = [...new Set(Object.values(CREDITS).map((photo) => photo.licence))].filter(licenceUrl).sort();
+
+export function Credits({ back }: { back: () => void }) {
+  const t = text.credits;
+  return (
+    <Page title={t.title} back={back}>
+      <p className="sub">{t.more}</p>
+      <h2 className="label">{t.facts}</h2>
+      <ul className="card links">
+        {Object.entries(SOURCES).map(([id, [who, what, url]]) => (
+          <OutLink key={id} href={url} name={who} more={what} />
+        ))}
+      </ul>
+      <h2 className="label">{t.names}</h2>
+      <ul className="card links">
+        <OutLink href="https://www.wikidata.org/" name="Wikidata" more={t.wikidata} />
+      </ul>
+      <h2 className="label">{t.photos}</h2>
+      <p className="note under">{t.photosMore}</p>
+      <ul className="card links">
+        {byCommon.map(({ id, common }) => (
+          <OutLink key={id} href={CREDITS[id].page} name={common} more={`${CREDITS[id].by}, ${CREDITS[id].licence}`} />
+        ))}
+      </ul>
+      <h2 className="label">{t.licences}</h2>
+      <ul className="card links">
+        {licences.map((licence) => (
+          <OutLink key={licence} href={licenceUrl(licence)!} name={licence} />
+        ))}
+      </ul>
+    </Page>
+  );
+}

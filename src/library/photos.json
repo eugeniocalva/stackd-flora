@@ -1,0 +1,752 @@
+{
+ "monstera-deliciosa": {
+  "by": "dinomariobob",
+  "licence": "CC0",
+  "page": "https://www.inaturalist.org/photos/574224792"
+ },
+ "monstera-adansonii": {
+  "by": "Viktor Strenada",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/768559731"
+ },
+ "epipremnum-aureum": {
+  "by": "Joydeep",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Epipremnum_aureum_31082012.jpg"
+ },
+ "epipremnum-pinnatum": {
+  "by": "Ong Jyh Seng",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://www.inaturalist.org/photos/373853123"
+ },
+ "philodendron-hederaceum": {
+  "by": "KENPEI",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Philodendron_scandens_subsp_oxycardium2.jpg"
+ },
+ "philodendron-birkin": {
+  "by": "Yercaud-elango",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Philodendron_birkin-2-RM_Nagar-bangalore-India.jpg"
+ },
+ "philodendron-erubescens": {
+  "by": "Selvaganesh K",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/496462808"
+ },
+ "philodendron-bipinnatifidum": {
+  "by": "Татьяна Максимова",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/263725222"
+ },
+ "philodendron-xanadu": {
+  "by": "Jesse",
+  "licence": "CC0",
+  "page": "https://www.inaturalist.org/photos/598027874"
+ },
+ "scindapsus-pictus": {
+  "by": "Kor!An (Корзун Андрей)",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Scindapsus_pictus_01.jpg"
+ },
+ "syngonium-podophyllum": {
+  "by": "Ong Jyh Seng",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://www.inaturalist.org/photos/57166792"
+ },
+ "rhaphidophora-tetrasperma": {
+  "by": "Theoperatingsystem",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Rhaphidophora_tetrasperma.jpg"
+ },
+ "zamioculcas-zamiifolia": {
+  "by": "WeFt",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Zamioculcas_zamiifolia_1.jpg"
+ },
+ "spathiphyllum": {
+  "by": "zebedeugalinha",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/529273631"
+ },
+ "anthurium-andraeanum": {
+  "by": "Hatem Moushir",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Anthurium_andraeanum_hatem_moushir.JPG"
+ },
+ "anthurium-clarinervium": {
+  "by": "Matteo Cassella",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://www.inaturalist.org/photos/260948636"
+ },
+ "aglaonema": {
+  "by": "Daderot",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Aglaonema_commutatum_-_Saigon_Zoo_and_Botanical_Gardens_-_Ho_Chi_Minh_City,_Vietnam_-_DSC01286.JPG"
+ },
+ "alocasia-x-mortfontanensis": {
+  "by": "Tereso Hernández Morales",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/60857258"
+ },
+ "dieffenbachia-seguine": {
+  "by": "Forest & Kim Starr",
+  "licence": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Starr_061212-2331_Dieffenbachia_seguine.jpg"
+ },
+ "caladium-bicolor": {
+  "by": "Greg III Espera",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/342145227"
+ },
+ "colocasia-esculenta": {
+  "by": "zebedeugalinha",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/527115140"
+ },
+ "dracaena-trifasciata": {
+  "by": "Martin Olsson",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Snake_plant.jpg"
+ },
+ "dracaena-angolensis": {
+  "by": "zebedeugalinha",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/698011562"
+ },
+ "dracaena-masoniana": {
+  "by": "Daderot",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sansevieria_masoniana_-_Mounts_Botanical_Garden_-_Palm_Beach_County,_Florida_-_DSC03644.jpg"
+ },
+ "dracaena-reflexa-var-angustifolia": {
+  "by": "jmmaes",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://www.inaturalist.org/photos/41265352"
+ },
+ "dracaena-fragrans": {
+  "by": "Mokkie",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Corn_Plant_(Dracaena_fragrans_%27Massangeana%27).jpg"
+ },
+ "dracaena-sanderiana": {
+  "by": "User SeanMack on en.wikipedia",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:LuckyBamboo_2005_SeanMcClean.jpg"
+ },
+ "chlorophytum-comosum": {
+  "by": "zebedeugalinha",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/586015907"
+ },
+ "aspidistra-elatior": {
+  "by": "andrew2285",
+  "licence": "CC0",
+  "page": "https://www.inaturalist.org/photos/365803213"
+ },
+ "asparagus-setaceus": {
+  "by": "Ong Jyh Seng",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://www.inaturalist.org/photos/339350051"
+ },
+ "asparagus-densiflorus": {
+  "by": "Lijealso",
+  "licence": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Asparagus_densiflorus_2.JPG"
+ },
+ "beaucarnea-recurvata": {
+  "by": "Elizabeth",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://www.inaturalist.org/photos/753976679"
+ },
+ "cordyline-fruticosa": {
+  "by": "nebrooks",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/459086905"
+ },
+ "yucca-gigantea": {
+  "by": "zebedeugalinha",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/571718223"
+ },
+ "ficus-lyrata": {
+  "by": "Andrew Sebastian",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/177565376"
+ },
+ "ficus-elastica": {
+  "by": "Alvesgaspar",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ficus_November_2008-1.jpg"
+ },
+ "ficus-benjamina": {
+  "by": "KENPEI",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ficus_benjamina2.jpg"
+ },
+ "ficus-microcarpa": {
+  "by": "Cheng-Te Hsu",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/26270262"
+ },
+ "ficus-benghalensis": {
+  "by": "Riyan Konkath",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/720649383"
+ },
+ "ficus-pumila": {
+  "by": "Ixitixel",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ficus_pumila_(Leafs).jpg"
+ },
+ "maranta-leuconeura": {
+  "by": "TonyT",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/293593094"
+ },
+ "goeppertia-makoyana": {
+  "by": "Ong Jyh Seng",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://www.inaturalist.org/photos/71728036"
+ },
+ "goeppertia-insignis": {
+  "by": "andrew2285",
+  "licence": "CC0",
+  "page": "https://www.inaturalist.org/photos/445183533"
+ },
+ "goeppertia-orbifolia": {
+  "by": "Wesley Webb",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/181106495"
+ },
+ "goeppertia-roseopicta": {
+  "by": "Jerzy Opioła",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Calathea_roseopicta_a1.jpg"
+ },
+ "goeppertia-ornata": {
+  "by": "Chhe",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:CalatheaOrnataRoseo-Lineata.jpg"
+ },
+ "stromanthe-thalia": {
+  "by": "鄭雪雲",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/762233930"
+ },
+ "ctenanthe-oppenheimiana": {
+  "by": "David J. Stang",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ctenanthe_oppenheimiana_0zz.jpg"
+ },
+ "hedera-helix": {
+  "by": "dinomariobob",
+  "licence": "CC0",
+  "page": "https://www.inaturalist.org/photos/512123573"
+ },
+ "heptapleurum-arboricola": {
+  "by": "Rafael Torres",
+  "licence": "CC0",
+  "page": "https://www.inaturalist.org/photos/36116578"
+ },
+ "fatsia-japonica": {
+  "by": "TonyT",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/296254214"
+ },
+ "polyscias-fruticosa": {
+  "by": "Amada44",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Plants_at_Queen_Sirikit_Botanic_Garden_-_Chiang_Mai_2013_2592.jpg"
+ },
+ "plerandra-elegantissima": {
+  "by": "Eric in SF",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Schefflera_elegantissima.jpg"
+ },
+ "chamaedorea-elegans": {
+  "by": "Nico Hernandez",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/686664557"
+ },
+ "howea-forsteriana": {
+  "by": "Mitul and Vijul Singh",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/553042363"
+ },
+ "chrysalidocarpus-lutescens": {
+  "by": "KENPEI",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Dypsis_lutescens1.jpg"
+ },
+ "rhapis-excelsa": {
+  "by": "Eric in SF",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Rhapis_excelsa.jpg"
+ },
+ "phoenix-roebelenii": {
+  "by": "Forest & Kim Starr",
+  "licence": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Starr_070124-3839_Phoenix_roebelenii.jpg"
+ },
+ "cycas-revoluta": {
+  "by": "zebedeugalinha",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/476877973"
+ },
+ "nephrolepis-exaltata": {
+  "by": "Gabriel Rosario",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/245393711"
+ },
+ "asplenium-nidus": {
+  "by": "zebedeugalinha",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/585246894"
+ },
+ "adiantum-raddianum": {
+  "by": "FloraJenensis",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/634641315"
+ },
+ "platycerium-bifurcatum": {
+  "by": "zebedeugalinha",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/468308952"
+ },
+ "peperomia-obtusifolia": {
+  "by": "L.J. Lamera",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/240362813"
+ },
+ "peperomia-argyraea": {
+  "by": "Agnes Trekker",
+  "licence": "CC0",
+  "page": "https://www.inaturalist.org/photos/430669233"
+ },
+ "peperomia-caperata": {
+  "by": "Ashwin A",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/466094509"
+ },
+ "peperomia-polybotrya": {
+  "by": "Mokkie",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Coin_Leaf_Peperomia_(Peperomia_polybotrya_%27Jayde%27)_1.jpg"
+ },
+ "peperomia-prostrata": {
+  "by": "Lek Khauv",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/277666785"
+ },
+ "pilea-peperomioides": {
+  "by": "Husky",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Pilea_peperomioides_Chinese_money_plant.jpg"
+ },
+ "pilea-cadierei": {
+  "by": "Fanghong",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:PileaCadierei.jpg"
+ },
+ "fittonia-albivenis": {
+  "by": "Kaden Slone",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/422923046"
+ },
+ "hypoestes-phyllostachya": {
+  "by": "Liliana Ramírez-Freire",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/351772852"
+ },
+ "soleirolia-soleirolii": {
+  "by": "andrew2285",
+  "licence": "CC0",
+  "page": "https://www.inaturalist.org/photos/744729038"
+ },
+ "gynura-aurantiaca": {
+  "by": "Bob",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/367582268"
+ },
+ "coleus-scutellarioides": {
+  "by": "Rufino Osorio",
+  "licence": "CC BY-SA 2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:Solenostemon_scutellarioides_002.jpg"
+ },
+ "plectranthus-verticillatus": {
+  "by": "zebedeugalinha",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/549622543"
+ },
+ "begonia-maculata": {
+  "by": "Cliff",
+  "licence": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Begonia_maculata3073316230.jpg"
+ },
+ "begonia-rex": {
+  "by": "Antonia Bookbinder",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://www.inaturalist.org/photos/258324273"
+ },
+ "aphelandra-squarrosa": {
+  "by": "Fanghong",
+  "licence": "CC BY 2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:AphelandraSquarrosa.jpg"
+ },
+ "codiaeum-variegatum": {
+  "by": "Louise Wolff",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Colpfl05.jpg"
+ },
+ "pachira-aquatica": {
+  "by": "dinomariobob",
+  "licence": "CC0",
+  "page": "https://www.inaturalist.org/photos/660317626"
+ },
+ "coffea-arabica": {
+  "by": "dinomariobob",
+  "licence": "CC0",
+  "page": "https://www.inaturalist.org/photos/574224990"
+ },
+ "oxalis-triangularis": {
+  "by": "Didier Descouens",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:(MHNT)_Oxalis_triangularis_-_Leaves.jpg"
+ },
+ "cissus-alata": {
+  "by": "Stephen Thorpe",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/83898528"
+ },
+ "araucaria-heterophylla": {
+  "by": "bertknot",
+  "licence": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Araucaria_heterophylla_Norfolk_Island_0.jpg"
+ },
+ "strelitzia-nicolai": {
+  "by": "E. Š.",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/174841434"
+ },
+ "strelitzia-reginae": {
+  "by": "zebedeugalinha",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/656836994"
+ },
+ "musa-acuminata": {
+  "by": "Roman A. Lagazyuk (Роман А. Лагазюк)",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/346808883"
+ },
+ "cyperus-alternifolius": {
+  "by": "Tauʻolunga",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Cyperus_alternifolius.jpg"
+ },
+ "tradescantia-zebrina": {
+  "by": "Oleksandr Shynder",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/723946068"
+ },
+ "tradescantia-pallida": {
+  "by": "Rafael Torres",
+  "licence": "CC0",
+  "page": "https://www.inaturalist.org/photos/36117820"
+ },
+ "tradescantia-fluminensis": {
+  "by": "Juan Carlos Caicedo Hernández",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/167825589"
+ },
+ "callisia-repens": {
+  "by": "Coatilex",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Kriechendes_Sch%C3%B6npolster_(Golliwoog).jpg"
+ },
+ "hoya-carnosa": {
+  "by": "Yvan leduc",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:NKN-2007-06-13_114250_Hoya_Carnosa_(Yvan_Leduc_author_for_Wikipedia).jpg"
+ },
+ "hoya-kerrii": {
+  "by": "zebedeugalinha",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/474745803"
+ },
+ "hoya-pubicalyx": {
+  "by": "Rhododendrites",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Hoya_pubicalyx_(70261).jpg"
+ },
+ "ceropegia-woodii": {
+  "by": "Agnieszka Kwiecień, Nova",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ceropegia_woodii_Ceropegia_Wooda_2024-04-26_01.jpg"
+ },
+ "stephanotis-floribunda": {
+  "by": "Lenore Edman from Sunnyvale, CA",
+  "licence": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Stephanotis_floribunda3L._Marie.jpg"
+ },
+ "aeschynanthus-radicans": {
+  "by": "Michael Wolf",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Aeschynanthus_radicans.jpg"
+ },
+ "phalaenopsis": {
+  "by": "alan_lagos",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://www.inaturalist.org/photos/35413220"
+ },
+ "dendrobium": {
+  "by": "Maja Dumat",
+  "licence": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Dendrobium_nobile_(12863000234).jpg"
+ },
+ "paphiopedilum": {
+  "by": "Agnes Trekker",
+  "licence": "CC0",
+  "page": "https://www.inaturalist.org/photos/611889809"
+ },
+ "streptocarpus-ionanthus": {
+  "by": "Wildfeuer",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:2007-04-20Saintpaulia_ionantha04.jpg"
+ },
+ "cyclamen-persicum": {
+  "by": "adamcvean",
+  "licence": "CC0",
+  "page": "https://www.inaturalist.org/photos/437856680"
+ },
+ "euphorbia-pulcherrima": {
+  "by": "zebedeugalinha",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/519470056"
+ },
+ "hippeastrum": {
+  "by": "Jose Gutierrez Higa",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/606710702"
+ },
+ "clivia-miniata": {
+  "by": "Bernard DUPONT from FRANCE",
+  "licence": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bush_Lily_(Clivia_miniata)_(32603733520).jpg"
+ },
+ "kalanchoe-blossfeldiana": {
+  "by": "Viktor Strenada",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/768579671"
+ },
+ "schlumbergera-truncata": {
+  "by": "Luis J. Romero",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/5948891"
+ },
+ "hibiscus-rosa-sinensis": {
+  "by": "zebedeugalinha",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/736748327"
+ },
+ "guzmania-lingulata": {
+  "by": "Diogo Luiz",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/44449776"
+ },
+ "aechmea-fasciata": {
+  "by": "Paul & Aline Burland",
+  "licence": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Aechmea_fasciata2.jpg"
+ },
+ "tillandsia-ionantha": {
+  "by": "Lek Khauv",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/772589190"
+ },
+ "nepenthes": {
+  "by": "Gianni Del Bufalo bygdb",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/116711568"
+ },
+ "dionaea-muscipula": {
+  "by": "dinomariobob",
+  "licence": "CC0",
+  "page": "https://www.inaturalist.org/photos/527131867"
+ },
+ "aloe-vera": {
+  "by": "Forest & Kim Starr",
+  "licence": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Starr_011104-0040_Aloe_vera.jpg"
+ },
+ "haworthiopsis-attenuata": {
+  "by": "Ong Jyh Seng",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://www.inaturalist.org/photos/295598374"
+ },
+ "crassula-ovata": {
+  "by": "zebedeugalinha",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/774609180"
+ },
+ "echeveria-elegans": {
+  "by": "Georgina Ngametua",
+  "licence": "CC0",
+  "page": "https://www.inaturalist.org/photos/373739723"
+ },
+ "graptopetalum-paraguayense": {
+  "by": "Didier Descouens",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:(MHNT)_Graptopetalum_paraguayense_-_leaves.jpg"
+ },
+ "sedum-morganianum": {
+  "by": "Ruth Gutiérrez Oliveros",
+  "licence": "CC0",
+  "page": "https://www.inaturalist.org/photos/162008517"
+ },
+ "curio-rowleyanus": {
+  "by": "Carlos Domínguez-Rodríguez",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/106864668"
+ },
+ "kalanchoe-tomentosa": {
+  "by": "Agnieszka Kwiecień, Nova",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kalanchoe_tomentosa_01.jpg"
+ },
+ "euphorbia-milii": {
+  "by": "zebedeugalinha",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/532443239"
+ },
+ "euphorbia-trigona": {
+  "by": "Neptalí Ramírez Marcial",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/129721951"
+ },
+ "adenium-obesum": {
+  "by": "Vicencio de la Cruz-Francisco",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://www.inaturalist.org/photos/265313566"
+ },
+ "lithops": {
+  "by": "Michael Wolf",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Lithops_lesliei_ssp._lesliei_v._mariae_Cole_141_05.jpg"
+ },
+ "sempervivum": {
+  "by": "Krzysztof Golik",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sempervivum_tectorum_in_Cardaillac_(1).jpg"
+ },
+ "aeonium": {
+  "by": "Michael Wolf",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Aeonium_haworthii_03.jpg"
+ },
+ "opuntia-microdasys": {
+  "by": "Stan Shebs",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Opuntia_microdasys_3.jpg"
+ },
+ "mammillaria": {
+  "by": "Stickpen",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Mammillariadioica.jpg"
+ },
+ "kroenleinia-grusonii": {
+  "by": "André Karwath aka Aka",
+  "licence": "CC BY-SA 2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:Echinocactus_grusonii_(aka).jpg"
+ },
+ "rhipsalis-baccifera": {
+  "by": "Jessie Williamson",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/608724707"
+ },
+ "pelargonium-x-hortorum": {
+  "by": "andrew2285",
+  "licence": "CC0",
+  "page": "https://www.inaturalist.org/photos/411982713"
+ },
+ "pelargonium-peltatum": {
+  "by": "zebedeugalinha",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/765150520"
+ },
+ "petunia": {
+  "by": "zebedeugalinha",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/592962439"
+ },
+ "lavandula-angustifolia": {
+  "by": "criminy",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/687840744"
+ },
+ "salvia-rosmarinus": {
+  "by": "Miguel Angel Masegosa Martínez",
+  "licence": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:P1090247(4x3)-Rosmarinus_officinalis_(41960388224).jpg"
+ },
+ "ocimum-basilicum": {
+  "by": "dinomariobob",
+  "licence": "CC0",
+  "page": "https://www.inaturalist.org/photos/542860259"
+ },
+ "mentha-spicata": {
+  "by": "andrew2285",
+  "licence": "CC0",
+  "page": "https://www.inaturalist.org/photos/656856334"
+ },
+ "olea-europaea": {
+  "by": "Tavenetat Kevin",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/99310813"
+ },
+ "citrus-x-limon": {
+  "by": "Zkarapatlak",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Limon_bah%C3%A7esinde_taze_limon.jpg"
+ },
+ "bougainvillea": {
+  "by": "Forest & Kim Starr",
+  "licence": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Starr_030418-0058_Bougainvillea_spectabilis.jpg"
+ },
+ "nerium-oleander": {
+  "by": "Alvesgaspar",
+  "licence": "CC BY 2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:Nerium_oleander_flowers_leaves.jpg"
+ },
+ "fuchsia-x-hybrida": {
+  "by": "Codrin Bucur",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/120772362"
+ },
+ "hydrangea-macrophylla": {
+  "by": "zebedeugalinha",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/714750354"
+ },
+ "mandevilla": {
+  "by": "Chris Parminter",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/246283757"
+ },
+ "trachelospermum-jasminoides": {
+  "by": "Scott Zona from USA",
+  "licence": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Trachelospermum_jasminoides1215878198.jpg"
+ },
+ "impatiens-walleriana": {
+  "by": "zebedeugalinha",
+  "licence": "CC BY 4.0",
+  "page": "https://www.inaturalist.org/photos/776438699"
+ },
+ "lantana-camara": {
+  "by": "Alvesgaspar",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:LantanaFlowerLeaves.jpg"
+ }
+}

@@ -1,7 +1,7 @@
 # Stack'd Flora POC: plan
 
-Status: approved 2026-12-22. FL-0 is built but not on an iPhone yet, see section 8. The look
-is in [flora-look.html](flora-look.html) (four static screens, light and dark).
+Status: approved 2026-12-22. FL-0 and FL-1 are built, but not on a real iPhone yet, see
+section 8. The look is in [flora-look.html](flora-look.html) (four static screens, light and dark).
 
 Stack'd Flora is an iPhone app that keeps indoor and balcony plants alive. You register
 your plants, measure the light where they stand, and get told which ones to check today.
@@ -58,7 +58,7 @@ What people complain about elsewhere, and how we avoid it:
 |---|---|
 | **Today** | See which plants to check, answer "dry" or "still moist", see weather alerts and new-plant check-ins |
 | **Plants** | Add a plant from the library or by hand. Move it between At home, Wishlist, Ordered and Past. Keep dated photos, notes and a care history |
-| **Library** | Search about 35,000 plant names offline. Filter by light, pet safety and difficulty |
+| **Library** | Search about 52,000 plant names offline. Filter by light, pet safety and difficulty |
 | **Light** | Measure a spot, save it, see who would live there. Asks for a new reading when the season has changed |
 | **Watering** | A date per plant that explains itself: "December +3 days, terracotta pot −2 days" |
 | **Weather** | Frost and heat alerts for balcony plants, rain counted as watering, slower watering on short days |
@@ -155,15 +155,18 @@ I counted what open data really holds, for 68 houseplant genera on Wikidata (pub
 | With an English common name | 938 |
 | With an Italian common name | 13 |
 
-So open data gives us scientific names, not everyday ones. The plan:
+So open data gives us scientific names, not everyday ones. What the library holds instead:
 
 - **150 care guides** written by us, each fact with its source: light, watering, humidity,
-  lowest temperature, feeding, soil, toxicity, difficulty, common problems and everyday
-  names. A build check rejects a guide with a missing source.
-- **About 70 genus guides**, so any of the 35,000 names has sensible care, labelled
-  "Care based on its genus".
-- **Photos** from Wikimedia Commons for the 150, only with licences that allow it, with a
-  credits page like Stack'd Trip's.
+  lowest temperature, feeding, soil, toxicity and common problems. A test compares every
+  rating and number with what the source gives. Where a source only describes care in words,
+  the test checks that it covers the topic, and the value is our reading of it. How easy a
+  plant is, is our own judgement.
+- **130 genera with care**, so all 52,809 names have some, labelled "Care based on its
+  genus". 21 genera have their own; the rest borrow the guide of a plant in the genus.
+  Pet safety is judged for the whole genus, never borrowed.
+- **Photos** from Wikimedia Commons and iNaturalist for the 150, only with licences that
+  allow it, with a credits page like Stack'd Trip's.
 - **Pet safety** from university and veterinary sources. ASPCA's well-known list may not be
   copied without written permission [16]. If we have no source, the app says "not known",
   never "safe".
@@ -208,7 +211,7 @@ Tabs: **Today, Plants, Light, Library**, and **+** to add a plant.
 
 ```
 src/engine/     watering, light, weather, symptoms, reminders: plain functions, no screens
-src/data/       guides, genera, names (built and checked by tools/plants/)
+src/library/    guides, genera, names, photos, sources and the search
 src/store/      state, saving, backup
 src/native/     light and weather: the iPhone plugin, or a simulator in the browser
 src/screens/    Today, Plants, Plant, Add, Light, Library, Symptoms, Settings
@@ -234,7 +237,7 @@ Each phase ends with something you can try. FL-0 and FL-1 do not depend on each 
 | Phase | What you get | Done when |
 |---|---|---|
 | **FL-0 Light experiment** | The app shell in the new look, on your iPhone, with a raw light screen | 30 readings against a lux meter in at least 3 spots. Then we decide: go or fall back |
-| **FL-1 Plant library** | 150 guides, genus guides, 35,000 names, search | Every guide passes the source check. You spot-check the plants you own |
+| **FL-1 Plant library** | 150 guides, genus guides, 52,000 names, search | Every guide passes the source check. You spot-check the plants you own |
 | **FL-2 Your plants** | Add, edit, photos, spots, wishlist, collector details | Data survives closing the app, a restart and an update |
 | **FL-3 Watering and Today** | Checks, learning, "why this date", the daily reminder | Engine tests cover every factor. A reminder arrives on a locked phone |
 | **FL-4 Light** | Guided reading, saved spots, "Who would live here" | The right band in 9 of 10 readings on your phone |
@@ -249,10 +252,21 @@ checklist on the phone for camera, notifications and weather.
 
 - Built: the four tabs in the new look, the light screen, the Swift light meter, the score
   and the GitHub builds. In a browser, a pretend light meter stands in for the camera.
-- Tested in the browser only. The Swift part has not been compiled yet, because that needs
-  GitHub's Mac.
-- Left: a GitHub repository, your Apple steps, and the 30 readings with a lux meter. All of
-  it is in [testflight.md](testflight.md).
+- Public at [eugeniocalva/stackd-flora](https://github.com/eugeniocalva/stackd-flora). The
+  Swift part compiles there, and the app opens on a simulated iPhone.
+- Left: your Apple steps and the 30 readings with a lux meter, both in
+  [testflight.md](testflight.md). Only a real iPhone can show whether the light meter works.
+
+**FL-1 so far (2026-12-22)**
+
+- Built: search by everyday, older and scientific names, help with typos, three filters, a
+  page per plant with its photo and sources, and a page with all credits.
+- 71 of the 150 plants are toxic to pets, 58 are safe, 3 have spines that hurt. For 2 the
+  sources disagree, and the guide says who says what. For 16 we found no source.
+- "Hard to kill" means: easy, happy to dry out, and not in need of humid air. 41 plants fit.
+- The guides are plain files in `src/library/`, to be edited by hand. `library.test.ts` checks
+  them against `evidence.json`, a short record of the ratings and numbers in each source.
+- Left: your spot-check of the plants you own. "Add it by hand" comes with FL-2.
 
 ## 9. Risks
 
@@ -262,20 +276,18 @@ checklist on the phone for camera, notifications and weather.
 | iPhone models read differently | Calibrate on yours; other models show "not calibrated" until tested |
 | A care guide is wrong | Sources on every fact, and "Report a mistake" on each guide |
 | Someone relies on a frost alert that never came | Say plainly when the forecast is old. A server later removes the limit |
-| Writing 150 guides drags on | Ship the 60 most common first; the rest can follow during the trial |
 
 ## 10. Questions for you
 
 Q1 is the one only you can answer. For the others, I go with the default unless you say
-otherwise.
+otherwise. Q2 is settled: the repository is public, all rights reserved.
 
 | # | Question | Default |
 |---|---|---|
 | **Q1** | Reddit blocks me, so I could not read your three threads. What did you like in the rare plant tracker and in Plant Passage? A few screenshots would do | I use the closest apps I could read |
-| Q2 | Public or private repository? Public means free Mac builds. Private uses up your GitHub plan's minutes | Public, all rights reserved, like Finance. The guides ship inside the app, so a private repository would not really hide them |
 | Q3 | Which iPhone and iOS version do you use? | iOS 17 or later |
 | Q4 | Which languages? | English in the POC, with all text ready to translate |
-| Q5 | Which plants do you own? They go into the first 60 guides and the trial | The most common houseplants |
+| Q5 | Which plants do you own? You spot-check their guides, and they go into the trial | The most common houseplants |
 | Q6 | Do you have, or will you get, a lux meter? | Yes. Without one we can only compare spots with each other |
 | Q7 | When should the daily reminder come? | 09:00, changeable |
 | Q8 | How will it earn money later? | Nothing in the POC. Later a one-time unlock like Finance, never for care |
@@ -284,7 +296,8 @@ otherwise.
 
 ## 11. Sources
 
-Read on 2026-12-22, except number 20, where I only saw a search summary.
+Read on 2026-12-22, except number 20, where I only saw a search summary. The sources of the care
+guides are in `src/library/sources.ts`, and in the app under Library > Photos and sources.
 
 1. [Maryland Extension: ways to kill a houseplant](https://marylandgrows.umd.edu/2021/01/22/top-10-ways-to-kill-a-houseplant/)
 2. [UConn: houseplant watering recommendations](https://homegarden.cahnr.uconn.edu/factsheets/houseplant-watering-recommendations)

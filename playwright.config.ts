@@ -8,7 +8,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  use: { baseURL: 'http://localhost:5191', trace: 'retain-on-failure' },
+  // Recording every step is slow, so on this PC it is off: add `--trace on` to look into a failure.
+  use: { baseURL: 'http://localhost:5191', trace: process.env.CI ? 'retain-on-failure' : 'off' },
   // The app runs in WebKit on the iPhone. That engine is only installed on GitHub,
   // so the tests run in Chromium on this PC and in both there.
   projects: [

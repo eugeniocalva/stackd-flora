@@ -1,0 +1,128 @@
+import { Bug, ChevronDown, Droplet, Droplets, FlaskConical, PawPrint, Shovel, Thermometer, type LucideIcon } from 'lucide-react';
+import { careOfGenus, relatives } from '../library/library.ts';
+import { CREDITS, photoOf } from '../library/photos.ts';
+import type { Name } from '../library/search.ts';
+import { SOURCES, sourcesOf, sourceUrl } from '../library/sources.ts';
+import type { Care, Guide, Pets } from '../library/types.ts';
+import { text } from '../text/en.ts';
+import { Calathea } from '../ui/Empty.tsx';
+import { LightScale } from '../ui/LightScale.tsx';
+import { GuideRows } from './GuideRows.tsx';
+import { OutLink, Page } from './Page.tsx';
+
+const t = text.care;
+
+export function GuidePage({ guide, back }: { guide: Guide; back: () => void }) {
+  const [title, more] = t.pets[guide.pets];
+  return (
+    <Page title={guide.common} back={back} picture={<img className="hero" src={photoOf(guide.id)} alt={t.photo(guide.common)} />}>
+      <p className="sub">
+        <i lang="la">{guide.name}</i>
+      </p>
+      <ul className="chips">
+        <li className="chip">{t.effort[guide.effort]}</li>
+        {guide.outdoors && <li className="chip">{t.outdoors}</li>}
+      </ul>
+      <p className="about">{guide.about}</p>
+      {guide.also.length > 0 && <p className="note">{t.also(guide.also)}</p>}
+      <CareCards care={guide} pets={[title, guide.petsNote, more]} />
+      <Sources care={guide} page={guide.page ?? guide.id} name={guide.common} photo={CREDITS[guide.id]} />
+    </Page>
+  );
+}
+
+/** A plant we only know by name, with the care of its genus. */
+export function NamePage({ plant, back, open }: { plant: Name; back: () => void; open: (guide: Guide) => void }) {
+  const { care, like } = careOfGenus(plant.genus);
+  const [title, more] = (t.petsOfGenus as Partial<Record<Pets, [string, string]>>)[care.pets] ?? t.pets[care.pets];
+  const guides = relatives(plant.genus);
+  const scientific = <i lang="la">{plant.name}</i>;
+  return (
+    <Page
+      title={plant.common ?? scientific}
+      back={back}
+      picture={
+        <span className="tile big">
+          <Calathea />
+        </span>
+      }
+    >
+      {plant.common && <p className="sub">{scientific}</p>}
+      <ul className="chips">
+        <li className="chip">{t.byGenus}</li>
+      </ul>
+      <p className="about">{t.byGenusMore(plant.genus, like)}</p>
+      <CareCards care={care} pets={[title, like?.petsNote, more]} />
+      <Sources care={care} page={care.page} name={plant.name} />
+      {guides.length > 0 && (
+        <>
+          <h2 className="label">{t.relatives}</h2>
+          <GuideRows guides={guides} open={open} />
+        </>
+      )}
+    </Page>
+  );
+}
+
+function CareCards({ care, pets: [title, ...why] }: { care: Care & Partial<Guide>; pets: [string, ...(string | undefined)[]] }) {
+  const tone = care.pets === 'safe' ? undefined : care.pets === 'unknown' ? 'plain' : 'alert';
+  return (
+    <>
+      <section className="card first">
+        <h2 className="name">{t.light}</h2>
+        <LightScale care={care} />
+        <p className="note">{t.lightBest(care)}</p>
+      </section>
+      <ul className="card rows">
+        <Fact icon={PawPrint} tone={tone} title={title} more={why.filter(Boolean).join(' ')} />
+        <Fact icon={Droplet} tone="water" title={t.water} more={t.waterWhen[care.water]} />
+        {care.humidity && <Fact icon={Droplets} tone="water" title={t.humidity} more={t.humidityNeeds[care.humidity]} />}
+        <Fact icon={Thermometer} title={t.lowest} more={t.lowestAbove(care.lowest)} />
+        {care.soil && <Fact icon={Shovel} title={t.soil} more={t.soilKind[care.soil]} />}
+        {care.feed && <Fact icon={FlaskConical} title={t.feed} more={t.feedWhen[care.feed]} />}
+        {!!care.watch?.length && <Fact icon={Bug} title={t.watch} more={t.watchFor(care.watch)} />}
+      </ul>
+    </>
+  );
+}
+
+function Fact({ icon: Icon, tone = '', title, more }: { icon: LucideIcon; tone?: string; title: string; more: string }) {
+  return (
+    <li className="row">
+      <span className={`tile ${tone}`}>
+        <Icon aria-hidden />
+      </span>
+      <span className="main">
+        <span className="name">{title}</span>
+        <span className="meta">{more}</span>
+      </span>
+    </li>
+  );
+}
+
+/** Finance's public address: Flora has none of its own yet. */
+const MAIL = 'hi@stackdplatform.com';
+
+/** Only a full guide has a photo, and our own word for how easy the plant is. */
+function Sources({ care, page, name, photo }: { care: Care; page?: string; name: string; photo?: (typeof CREDITS)[string] }) {
+  return (
+    <>
+      <details className="card fold">
+        <summary>
+          <span className="name">{t.sources}</span>
+          <ChevronDown className="chev" aria-hidden />
+        </summary>
+        <ul className="links">
+          {sourcesOf(care.from).map(([id, facts]) => (
+            <OutLink key={id} href={sourceUrl(id, page)} name={SOURCES[id][0]} more={t.backs(facts)} />
+          ))}
+          {photo && <OutLink href={photo.page} name={t.photoCredit} more={`${photo.by}, ${photo.licence}`} />}
+        </ul>
+        {photo && <p className="note">{t.judgement}</p>}
+      </details>
+      <a className="btn quiet" href={`mailto:${MAIL}?subject=${encodeURIComponent(t.mistakeAbout(name))}`}>
+        {t.mistake}
+      </a>
+    </>
+  );
+}

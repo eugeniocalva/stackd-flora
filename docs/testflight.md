@@ -1,7 +1,7 @@
-# FL-0 on your iPhone
+# Flora on your iPhone
 
-Flora is built on GitHub's Macs, because Apple's tools do not run on Windows. No build has been
-made yet, so the first run may turn up something to fix.
+Flora is built on GitHub's Macs, because Apple's tools do not run on Windows. The app compiles there
+and opens on a simulated iPhone. No build has gone to TestFlight yet: that needs steps 2 to 4.
 
 - Name under the icon: **Flora**
 - Bundle ID: `com.stackd.flora`, permanent once a build is uploaded
@@ -9,9 +9,10 @@ made yet, so the first run may turn up something to fix.
 
 ## Once
 
-1. **GitHub repository.** Pushing the project starts two checks that need nothing from Apple:
-   *Check* runs all tests, and *iPhone* compiles the app and takes two pictures of it on a
-   pretend iPhone. Both should be green before you go on.
+1. **GitHub repository.** Done: [eugeniocalva/stackd-flora](https://github.com/eugeniocalva/stackd-flora).
+   Two checks there need nothing from Apple: *Check* runs all tests on every push, and *iPhone*
+   compiles the app and takes two pictures of it on a pretend iPhone when the iPhone part changes.
+   Both should be green before you make a build.
 2. **App ID.** In [Apple's developer portal](https://developer.apple.com/account/resources/identifiers/list),
    Identifiers > + > App IDs > App, with the bundle ID above ("Explicit"). Tick WeatherKit twice:
    once in the Capabilities tab and once in the App Services tab. Apple

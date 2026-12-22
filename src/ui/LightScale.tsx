@@ -1,17 +1,26 @@
 import type { CSSProperties } from 'react';
 import { BANDS, bandOf, placeInBand, type Band } from '../engine/light.ts';
+import type { Care } from '../library/types.ts';
 import { text } from '../text/en.ts';
 
-/** The five light bands. `lux` marks one reading; `counts` shows readings per band. */
-export function LightScale({ lux, counts }: { lux: number } & { counts?: never } | { lux?: never; counts: Record<Band, number> }) {
+type Props =
+  | { lux: number; counts?: never; care?: never }
+  | { lux?: never; counts: Record<Band, number>; care?: never }
+  | { lux?: never; counts?: never; care: Pick<Care, 'light' | 'copes'> };
+
+const within = ([from, to]: [Band, Band], band: Band) => BANDS.indexOf(from) <= BANDS.indexOf(band) && BANDS.indexOf(band) <= BANDS.indexOf(to);
+
+/** The five light bands. `lux` marks one reading, `counts` shows readings per band, `care` shows what a plant likes. */
+export function LightScale({ lux, counts, care }: Props) {
   return (
-    // A marked reading always has its number and band written next to it.
-    <ul className="scale" aria-hidden={lux !== undefined}>
+    // A marked reading and a plant's wishes are always written next to the scale as well.
+    <ul className="scale" aria-hidden={!counts}>
       {BANDS.map((band) => {
         const here = lux !== undefined && bandOf(lux) === band;
         const style = here ? ({ '--at': `${placeInBand(lux) * 100}%` } as CSSProperties) : undefined;
+        const wish = care && (within(care.light, band) ? 'best' : within(care.copes, band) ? 'copes' : undefined);
         return (
-          <li key={band} className={here || counts?.[band] ? 'on' : undefined}>
+          <li key={band} className={here || counts?.[band] ? 'on' : wish}>
             <i className={here ? 'marked' : undefined} style={style} />
             <span>{text.light.bands[band]}</span>
             {counts && <b>{counts[band]}</b>}

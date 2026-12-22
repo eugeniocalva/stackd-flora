@@ -1,0 +1,4580 @@
+{
+ "guides": {
+  "monstera-deliciosa": {
+   "nc": {
+    "page": "monstera-deliciosa",
+    "light": "DP",
+    "zone": "10a",
+    "upkeep": "Medium",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [],
+    "pets": "toxic",
+    "likes": 60
+   },
+   "ga": {
+    "light": "2-4",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "medium",
+   "pets": {
+    "tn": "toxic",
+    "gp": "toxic"
+   }
+  },
+  "monstera-adansonii": {
+   "nc": {
+    "page": "monstera-adansonii",
+    "light": "P",
+    "zone": "10a",
+    "upkeep": "",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "whiteflies",
+     "rot",
+     "spots",
+     "mildew",
+     "rust"
+    ],
+    "pets": "toxic",
+    "min": 50
+   },
+   "pets": {
+    "tn": "toxic"
+   }
+  },
+  "epipremnum-aureum": {
+   "nc": {
+    "page": "epipremnum-aureum",
+    "light": "DPS",
+    "zone": "-",
+    "upkeep": "Low",
+    "says": "water humidity feed soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "scale",
+     "rot"
+    ],
+    "pets": "toxic"
+   },
+   "ga": {
+    "light": "2-4",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "low",
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic",
+    "me": "toxic"
+   }
+  },
+  "epipremnum-pinnatum": {
+   "nc": {
+    "page": "epipremnum-pinnatum",
+    "light": "P",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "thrips",
+     "rot"
+    ],
+    "pets": "toxic"
+   },
+   "pets": {
+    "tn": "toxic"
+   }
+  },
+  "philodendron-hederaceum": {
+   "nc": {
+    "page": "philodendron-hederaceum",
+    "light": "PS",
+    "zone": "11a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "rot",
+     "spots"
+    ],
+    "pets": "toxic"
+   },
+   "ga": {
+    "light": "2-4",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "low",
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic",
+    "me": "toxic",
+    "il": "toxic"
+   }
+  },
+  "philodendron-birkin": {
+   "nc": {
+    "page": "philodendron-birkin",
+    "light": "D",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "rot",
+     "spots"
+    ],
+    "pets": "toxic",
+    "likes": 65
+   },
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic",
+    "me": "toxic",
+    "il": "toxic"
+   }
+  },
+  "philodendron-erubescens": {
+   "nc": {
+    "page": "philodendron-erubescens",
+    "light": "DP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "rot",
+     "spots"
+    ],
+    "pets": "toxic",
+    "likes": 65
+   },
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic",
+    "me": "toxic",
+    "il": "toxic"
+   }
+  },
+  "philodendron-bipinnatifidum": {
+   "nc": {
+    "page": "philodendron-bipinnatifidum",
+    "light": "DP",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "thrips",
+     "rot"
+    ],
+    "pets": "toxic",
+    "min": 60
+   },
+   "ga": {
+    "light": "2-4",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic",
+    "me": "toxic",
+    "il": "toxic"
+   }
+  },
+  "philodendron-xanadu": {
+   "nc": {
+    "page": "philodendron-xanadu",
+    "light": "FP",
+    "zone": "9b",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "thrips",
+     "spots"
+    ],
+    "pets": "toxic",
+    "likes": 65
+   },
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic",
+    "me": "toxic",
+    "il": "toxic"
+   }
+  },
+  "scindapsus-pictus": {
+   "nc": {
+    "page": "scindapsus-pictus",
+    "light": "P",
+    "zone": "11a",
+    "upkeep": "Medium",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "thrips",
+     "rot",
+     "spots",
+     "mould"
+    ],
+    "pets": "toxic",
+    "likes": 65
+   },
+   "ga": {
+    "light": "3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   }
+  },
+  "syngonium-podophyllum": {
+   "nc": {
+    "page": "syngonium-podophyllum",
+    "light": "DP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "aphids",
+     "rot",
+     "spots"
+    ],
+    "pets": "toxic"
+   },
+   "ga": {
+    "light": "2-4",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "medium",
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic"
+   }
+  },
+  "rhaphidophora-tetrasperma": {
+   "nc": {
+    "page": "rhaphidophora-tetrasperma",
+    "light": "P",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mites",
+     "scale",
+     "gnats",
+     "rot",
+     "spots"
+    ],
+    "pets": "toxic",
+    "likes": 65
+   }
+  },
+  "zamioculcas-zamiifolia": {
+   "nc": {
+    "page": "zamioculcas-zamiifolia",
+    "light": "PS",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water feed soil",
+    "lowLight": true,
+    "watch": [
+     "scale"
+    ],
+    "pets": "toxic",
+    "min": 60
+   }
+  },
+  "spathiphyllum": {
+   "nc": {
+    "page": "spathiphyllum",
+    "light": "PS",
+    "zone": "11a",
+    "upkeep": "Low",
+    "says": "water humidity feed soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs"
+    ],
+    "pets": "toxic",
+    "min": 40
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "1"
+   },
+   "ne": "medium",
+   "pets": {
+    "fl": "toxic"
+   }
+  },
+  "anthurium-andraeanum": {
+   "nc": {
+    "page": "anthurium-andraeanum",
+    "light": "P",
+    "zone": "11a",
+    "upkeep": "Medium",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "rot",
+     "spots"
+    ],
+    "pets": "toxic",
+    "likes": 65
+   },
+   "pets": {
+    "fl": "toxic",
+    "me": "toxic"
+   }
+  },
+  "anthurium-clarinervium": {
+   "nc": {
+    "page": "anthurium",
+    "light": "DP",
+    "zone": "11a",
+    "upkeep": "High",
+    "says": "water humidity feed soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "thrips",
+     "whiteflies",
+     "rot"
+    ],
+    "pets": "toxic",
+    "likes": 65
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "1-2",
+    "water": "1"
+   },
+   "pets": {
+    "fl": "toxic",
+    "me": "toxic"
+   }
+  },
+  "aglaonema": {
+   "nc": {
+    "page": "aglaonema",
+    "light": "PS",
+    "zone": "10b",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "rot"
+    ]
+   },
+   "ga": {
+    "light": "3-4",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "low",
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic"
+   }
+  },
+  "alocasia-x-mortfontanensis": {
+   "nc": {
+    "page": "alocasia-x-mortfontanensis",
+    "light": "DP",
+    "zone": "10a",
+    "upkeep": "",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "aphids",
+     "rot"
+    ],
+    "pets": "toxic",
+    "min": 60
+   },
+   "pets": {
+    "fl": "toxic",
+    "me": "toxic"
+   }
+  },
+  "dieffenbachia-seguine": {
+   "nc": {
+    "page": "dieffenbachia-seguine",
+    "light": "P",
+    "zone": "10a",
+    "upkeep": "Medium",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mites",
+     "scale",
+     "aphids",
+     "whiteflies",
+     "gnats",
+     "rot",
+     "spots"
+    ],
+    "pets": "toxic"
+   },
+   "ga": {
+    "light": "3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "medium",
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic",
+    "me": "toxic",
+    "gp": "toxic",
+    "il": "toxic"
+   }
+  },
+  "caladium-bicolor": {
+   "nc": {
+    "page": "caladium-bicolor",
+    "light": "PS",
+    "zone": "9a",
+    "upkeep": "Medium",
+    "says": "water feed soil",
+    "lowLight": true,
+    "watch": [
+     "slugs"
+    ],
+    "pets": "toxic"
+   },
+   "ga": {
+    "light": "2",
+    "temp": "2",
+    "humidity": "1",
+    "water": "1"
+   },
+   "ne": "medium",
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic",
+    "gp": "toxic",
+    "il": "toxic"
+   }
+  },
+  "colocasia-esculenta": {
+   "nc": {
+    "page": "colocasia-esculenta",
+    "light": "FP",
+    "zone": "8a",
+    "upkeep": "Medium",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [],
+    "pets": "toxic"
+   },
+   "pets": {
+    "tn": "toxic",
+    "gp": "toxic"
+   }
+  },
+  "dracaena-trifasciata": {
+   "nc": {
+    "page": "dracaena-trifasciata",
+    "light": "P",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "rot"
+    ],
+    "pets": "toxic",
+    "min": 50,
+    "sun": "2 to 6 hours of direct sun a day"
+   },
+   "ga": {
+    "light": "2-4",
+    "temp": "2",
+    "humidity": "3",
+    "water": "2-3"
+   },
+   "ne": "low",
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic",
+    "me": "toxic",
+    "gp": "toxic"
+   }
+  },
+  "dracaena-angolensis": {
+   "nc": {
+    "page": "dracaena-angolensis",
+    "light": "DP",
+    "zone": "-",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [],
+    "pets": "toxic",
+    "min": 55,
+    "sun": "morning sun outdoors"
+   },
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic"
+   }
+  },
+  "dracaena-masoniana": {
+   "nc": {
+    "page": "dracaena-masoniana",
+    "light": "P",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "thrips",
+     "rot",
+     "spots"
+    ],
+    "pets": "toxic",
+    "min": 55
+   },
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic"
+   }
+  },
+  "dracaena-reflexa-var-angustifolia": {
+   "nc": {
+    "page": "dracaena-reflexa-var-angustifolia",
+    "light": "DS",
+    "zone": "10a",
+    "upkeep": "Medium",
+    "says": "water feed soil",
+    "lowLight": false,
+    "watch": [
+     "mites",
+     "thrips",
+     "spots"
+    ],
+    "pets": "toxic"
+   },
+   "ga": {
+    "light": "2-4",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "medium",
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic",
+    "me": "toxic"
+   }
+  },
+  "dracaena-fragrans": {
+   "nc": {
+    "page": "dracaena-fragrans",
+    "light": "DPS",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "thrips"
+    ],
+    "pets": "toxic",
+    "min": 50
+   },
+   "ga": {
+    "light": "2-3 2-4",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "low",
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic"
+   }
+  },
+  "dracaena-sanderiana": {
+   "nc": {
+    "page": "dracaena-sanderiana",
+    "light": "DS",
+    "zone": "10a",
+    "upkeep": "Medium",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "rot"
+    ],
+    "pets": "toxic"
+   },
+   "ne": "medium",
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic"
+   }
+  },
+  "chlorophytum-comosum": {
+   "nc": {
+    "page": "chlorophytum-comosum",
+    "light": "DS",
+    "zone": "9a",
+    "upkeep": "Medium",
+    "says": "water humidity feed soil",
+    "lowLight": true,
+    "watch": [],
+    "pets": "safe",
+    "min": 45
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "1"
+   },
+   "ne": "medium",
+   "pets": {
+    "tn": "safe",
+    "cl": "safe",
+    "me": "toxic"
+   }
+  },
+  "aspidistra-elatior": {
+   "nc": {
+    "page": "aspidistra-elatior",
+    "light": "DS",
+    "zone": "7a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": true,
+    "watch": [],
+    "pets": "safe"
+   },
+   "ga": {
+    "light": "3-4",
+    "temp": "2",
+    "humidity": "3",
+    "water": "2"
+   },
+   "ne": "low"
+  },
+  "asparagus-setaceus": {
+   "nc": {
+    "page": "asparagus-setaceus",
+    "light": "DP",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "aphids",
+     "slugs",
+     "rot",
+     "spots"
+    ],
+    "pets": "toxic",
+    "min": 55
+   },
+   "ne": "medium"
+  },
+  "asparagus-densiflorus": {
+   "nc": {
+    "page": "asparagus-densiflorus-sprengeri-group",
+    "light": "DS",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "aphids",
+     "slugs",
+     "rot",
+     "spots"
+    ],
+    "pets": "toxic"
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "medium",
+   "pets": {
+    "tn": "toxic"
+   }
+  },
+  "beaucarnea-recurvata": {
+   "nc": {
+    "page": "beaucarnea-recurvata",
+    "light": "F",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "rot",
+     "spots"
+    ],
+    "pets": "safe",
+    "min": 50
+   },
+   "ga": {
+    "light": "1",
+    "temp": "2",
+    "humidity": "3",
+    "water": "3"
+   },
+   "pets": {
+    "tn": "safe",
+    "fl": "safe"
+   }
+  },
+  "cordyline-fruticosa": {
+   "nc": {
+    "page": "cordyline-fruticosa",
+    "light": "DPS",
+    "zone": "10a",
+    "upkeep": "Medium",
+    "says": "water humidity feed soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "thrips",
+     "gnats",
+     "spots"
+    ],
+    "pets": "toxic",
+    "min": 50
+   },
+   "ga": {
+    "light": "2",
+    "temp": "1-2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "medium"
+  },
+  "yucca-gigantea": {
+   "nc": {
+    "page": "yucca-gigantea",
+    "light": "FP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "scale",
+     "aphids",
+     "rot"
+    ],
+    "pets": "toxic",
+    "min": 50
+   },
+   "ga": {
+    "light": "2",
+    "temp": "2",
+    "humidity": "3",
+    "water": "2"
+   },
+   "pets": {
+    "tn": "toxic"
+   }
+  },
+  "ficus-lyrata": {
+   "nc": {
+    "page": "ficus-lyrata",
+    "light": "P",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "thrips"
+    ],
+    "pets": "toxic",
+    "min": 55
+   },
+   "ga": {
+    "light": "1-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "medium",
+   "pets": {
+    "me": "toxic"
+   }
+  },
+  "ficus-elastica": {
+   "nc": {
+    "page": "ficus-elastica",
+    "light": "DP",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale"
+    ],
+    "pets": "toxic",
+    "min": 55
+   },
+   "ga": {
+    "light": "1-3",
+    "temp": "2-3",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "medium",
+   "pets": {
+    "me": "toxic"
+   }
+  },
+  "ficus-benjamina": {
+   "nc": {
+    "page": "ficus-benjamina",
+    "light": "DFPS",
+    "zone": "10a",
+    "upkeep": "High",
+    "says": "water feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "thrips",
+     "spots"
+    ],
+    "pets": "toxic"
+   },
+   "ga": {
+    "light": "1-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "medium",
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic"
+   }
+  },
+  "ficus-microcarpa": {
+   "nc": {
+    "page": "ficus-microcarpa",
+    "light": "FP",
+    "zone": "9a",
+    "upkeep": "Medium",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "rot",
+     "spots",
+     "mould"
+    ],
+    "likes": 68
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "me": "toxic"
+   }
+  },
+  "ficus-benghalensis": {
+   "nc": {
+    "page": "ficus-benghalensis",
+    "light": "FP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "gnats",
+     "rot",
+     "spots"
+    ],
+    "pets": "toxic",
+    "likes": 65
+   },
+   "pets": {
+    "me": "toxic"
+   }
+  },
+  "ficus-pumila": {
+   "nc": {
+    "page": "ficus-pumila",
+    "light": "DFP",
+    "zone": "8a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "thrips"
+    ],
+    "pets": "toxic"
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "me": "toxic"
+   }
+  },
+  "maranta-leuconeura": {
+   "nc": {
+    "page": "maranta-leuconeura",
+    "light": "D",
+    "zone": "11a",
+    "upkeep": "",
+    "says": "water humidity feed soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "rot"
+    ]
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "medium",
+   "pets": {
+    "tn": "safe"
+   }
+  },
+  "goeppertia-makoyana": {
+   "nc": {
+    "page": "goeppertia-makoyana",
+    "light": "P",
+    "zone": "11a",
+    "upkeep": "Medium",
+    "says": "water humidity feed soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "rot"
+    ],
+    "pets": "safe",
+    "likes": 65
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "1"
+   },
+   "ne": "medium",
+   "pets": {
+    "tn": "safe"
+   }
+  },
+  "goeppertia-insignis": {
+   "nc": {
+    "page": "goeppertia-insignis",
+    "light": "PS",
+    "zone": "11a",
+    "upkeep": "High",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "rot",
+     "spots"
+    ],
+    "pets": "safe",
+    "likes": 65
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "1"
+   },
+   "pets": {
+    "tn": "safe",
+    "fl": "safe"
+   }
+  },
+  "goeppertia-orbifolia": {
+   "nc": {
+    "page": "goeppertia-orbifolia",
+    "light": "P",
+    "zone": "11a",
+    "upkeep": "Medium",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "rot",
+     "spots"
+    ],
+    "pets": "safe",
+    "likes": 65
+   },
+   "pets": {
+    "tn": "safe"
+   }
+  },
+  "goeppertia-roseopicta": {
+   "nc": {
+    "page": "goeppertia-roseopicta",
+    "light": "P",
+    "zone": "11a",
+    "upkeep": "Medium",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "rot",
+     "spots"
+    ],
+    "pets": "safe",
+    "likes": 65
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "1"
+   },
+   "pets": {
+    "tn": "safe"
+   }
+  },
+  "goeppertia-ornata": {
+   "nc": {
+    "page": "goeppertia-ornata",
+    "light": "P",
+    "zone": "11a",
+    "upkeep": "Medium",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "thrips",
+     "whiteflies",
+     "rot",
+     "spots"
+    ],
+    "pets": "safe",
+    "likes": 65
+   },
+   "pets": {
+    "tn": "safe"
+   }
+  },
+  "stromanthe-thalia": {
+   "nc": {
+    "page": "stromanthe-thalia",
+    "light": "DP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "aphids",
+     "rot"
+    ]
+   }
+  },
+  "ctenanthe-oppenheimiana": {
+   "nc": {
+    "page": "ctenanthe-oppenheimiana",
+    "light": "P",
+    "zone": "10b",
+    "upkeep": "Medium",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "thrips",
+     "mould"
+    ],
+    "min": 60
+   }
+  },
+  "hedera-helix": {
+   "nc": {
+    "page": "hedera-helix",
+    "light": "DFPS",
+    "zone": "4a",
+    "upkeep": "High",
+    "says": "soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "rot",
+     "spots",
+     "mildew"
+    ],
+    "pets": "toxic"
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "1-2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "medium",
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic",
+    "gp": "toxic",
+    "il": "toxic"
+   }
+  },
+  "heptapleurum-arboricola": {
+   "nc": {
+    "page": "heptapleurum-arboricola",
+    "light": "DPS",
+    "zone": "9b",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale"
+    ],
+    "pets": "toxic",
+    "min": 60
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic"
+   }
+  },
+  "fatsia-japonica": {
+   "nc": {
+    "page": "fatsia-japonica",
+    "light": "PS",
+    "zone": "7b",
+    "upkeep": "Low",
+    "says": "water feed soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "thrips",
+     "rot"
+    ],
+    "pets": "safe"
+   },
+   "ga": {
+    "light": "3-4",
+    "temp": "1-2",
+    "humidity": "2",
+    "water": "2"
+   }
+  },
+  "polyscias-fruticosa": {
+   "nc": {
+    "page": "polyscias-fruticosa",
+    "light": "P",
+    "zone": "11a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "whiteflies",
+     "rot"
+    ],
+    "pets": "toxic"
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   }
+  },
+  "plerandra-elegantissima": {
+   "nc": {
+    "page": "plerandra-elegantissima",
+    "light": "FP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "thrips"
+    ],
+    "pets": "safe"
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "medium"
+  },
+  "chamaedorea-elegans": {
+   "nc": {
+    "page": "chamaedorea-elegans",
+    "light": "DS",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity feed soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites"
+    ],
+    "pets": "safe"
+   },
+   "ga": {
+    "light": "3-4",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "low",
+   "pets": {
+    "tn": "safe",
+    "cl": "safe"
+   }
+  },
+  "howea-forsteriana": {
+   "nc": {
+    "page": "howea-forsteriana",
+    "light": "DP",
+    "zone": "9b",
+    "upkeep": "Low",
+    "says": "water humidity feed soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "spots"
+    ],
+    "pets": "safe"
+   },
+   "ga": {
+    "light": "2-4",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   }
+  },
+  "chrysalidocarpus-lutescens": {
+   "nc": {
+    "page": "chrysalidocarpus-lutescens",
+    "light": "DFP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mites",
+     "scale",
+     "whiteflies"
+    ],
+    "pets": "safe"
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "1"
+   },
+   "ne": "medium"
+  },
+  "rhapis-excelsa": {
+   "nc": {
+    "page": "rhapis-excelsa",
+    "light": "PS",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water humidity feed soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "spots"
+    ],
+    "pets": "safe",
+    "min": 50
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   }
+  },
+  "phoenix-roebelenii": {
+   "nc": {
+    "page": "phoenix-roebelenii",
+    "light": "FP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "scale",
+     "spots"
+    ],
+    "pets": "safe"
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   }
+  },
+  "cycas-revoluta": {
+   "nc": {
+    "page": "cycas-revoluta",
+    "light": "P",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "rot"
+    ],
+    "pets": "toxic",
+    "min": 15
+   },
+   "pets": {
+    "tn": "toxic",
+    "gp": "toxic"
+   }
+  },
+  "nephrolepis-exaltata": {
+   "nc": {
+    "page": "nephrolepis-exaltata",
+    "light": "DS",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": true,
+    "watch": [
+     "mites",
+     "scale"
+    ],
+    "pets": "safe"
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "1 1-2",
+    "water": "2"
+   },
+   "ne": "medium"
+  },
+  "asplenium-nidus": {
+   "nc": {
+    "page": "asplenium-nidus",
+    "light": "DP",
+    "zone": "11a",
+    "upkeep": "Medium",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "scale",
+     "slugs"
+    ],
+    "min": 40
+   },
+   "ga": {
+    "light": "3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "1"
+   },
+   "ne": "low"
+  },
+  "adiantum-raddianum": {
+   "nc": {
+    "page": "adiantum-raddianum",
+    "light": "DP",
+    "zone": "9b",
+    "upkeep": "High",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": []
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "1",
+    "water": "1"
+   }
+  },
+  "platycerium-bifurcatum": {
+   "nc": {
+    "page": "platycerium-bifurcatum",
+    "light": "DP",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "aphids",
+     "spots"
+    ],
+    "pets": "safe"
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "medium"
+  },
+  "peperomia-obtusifolia": {
+   "nc": {
+    "page": "peperomia-obtusifolia",
+    "light": "DP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "whiteflies",
+     "rot"
+    ],
+    "pets": "safe"
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "medium",
+   "pets": {
+    "tn": "safe",
+    "cl": "safe",
+    "fl": "safe"
+   }
+  },
+  "peperomia-argyraea": {
+   "nc": {
+    "page": "peperomia-argyraea",
+    "light": "P",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "scale",
+     "aphids",
+     "rot"
+    ],
+    "pets": "safe"
+   },
+   "pets": {
+    "tn": "safe",
+    "cl": "safe",
+    "fl": "safe"
+   }
+  },
+  "peperomia-caperata": {
+   "nc": {
+    "page": "peperomia-caperata",
+    "light": "DP",
+    "zone": "11a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "whiteflies",
+     "rot",
+     "spots"
+    ],
+    "pets": "safe"
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "tn": "safe",
+    "cl": "safe",
+    "fl": "safe"
+   }
+  },
+  "peperomia-polybotrya": {
+   "nc": {
+    "page": "peperomia-polybotrya",
+    "light": "P",
+    "zone": "-",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "gnats",
+     "rot",
+     "spots"
+    ],
+    "likes": 65
+   },
+   "pets": {
+    "tn": "safe",
+    "cl": "safe",
+    "fl": "safe"
+   }
+  },
+  "peperomia-prostrata": {
+   "nc": {
+    "page": "peperomia-prostrata",
+    "light": "DP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "whiteflies",
+     "rot"
+    ],
+    "pets": "safe",
+    "likes": 68
+   },
+   "pets": {
+    "tn": "safe",
+    "cl": "safe",
+    "fl": "safe"
+   }
+  },
+  "pilea-peperomioides": {
+   "nc": {
+    "page": "pilea-peperomioides",
+    "light": "DP",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "gnats",
+     "rot",
+     "spots"
+    ]
+   },
+   "pets": {
+    "tn": "safe"
+   }
+  },
+  "pilea-cadierei": {
+   "nc": {
+    "page": "pilea-cadierei",
+    "light": "DS",
+    "zone": "11a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "rot",
+     "mildew"
+    ],
+    "pets": "safe"
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "1-2",
+    "water": "1"
+   },
+   "ne": "medium",
+   "pets": {
+    "tn": "safe"
+   }
+  },
+  "fittonia-albivenis": {
+   "nc": {
+    "page": "fittonia-albivenis",
+    "light": "DP",
+    "zone": "11a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "slugs",
+     "rot",
+     "spots"
+    ],
+    "pets": "safe"
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "1",
+    "water": "1"
+   },
+   "pets": {
+    "tn": "safe"
+   }
+  },
+  "hypoestes-phyllostachya": {
+   "nc": {
+    "page": "hypoestes-phyllostachya",
+    "light": "DP",
+    "zone": "10a",
+    "upkeep": "Medium",
+    "says": "water soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "aphids",
+     "whiteflies",
+     "rot",
+     "mildew"
+    ],
+    "pets": "safe"
+   },
+   "pets": {
+    "fl": "safe"
+   }
+  },
+  "soleirolia-soleirolii": {
+   "nc": {
+    "page": "soleirolia-soleirolii",
+    "light": "DPS",
+    "zone": "9a",
+    "upkeep": "High",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "scale",
+     "aphids",
+     "whiteflies"
+    ],
+    "pets": "safe"
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "1-2",
+    "water": "1"
+   }
+  },
+  "gynura-aurantiaca": {
+   "nc": {
+    "page": "gynura-aurantiaca",
+    "light": "P",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "whiteflies",
+     "rot"
+    ],
+    "pets": "safe"
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "medium",
+   "pets": {
+    "fl": "safe"
+   }
+  },
+  "coleus-scutellarioides": {
+   "nc": {
+    "page": "coleus-scutellarioides",
+    "light": "FPS",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": true,
+    "watch": [
+     "mites",
+     "aphids",
+     "whiteflies"
+    ]
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   }
+  },
+  "plectranthus-verticillatus": {
+   "nc": {
+    "page": "plectranthus-parviflorus",
+    "light": "DP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "rot",
+     "spots"
+    ],
+    "pets": "safe",
+    "min": 50
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "fl": "safe"
+   }
+  },
+  "begonia-maculata": {
+   "nc": {
+    "page": "begonia-cane-types",
+    "light": "P",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "thrips",
+     "whiteflies",
+     "rot",
+     "mildew",
+     "mould"
+    ],
+    "pets": "toxic"
+   },
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic"
+   }
+  },
+  "begonia-rex": {
+   "nc": {
+    "page": "begonia-rex-types",
+    "light": "DP",
+    "zone": "10a",
+    "upkeep": "High",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "rot",
+     "spots",
+     "mildew",
+     "mould"
+    ],
+    "pets": "toxic"
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "medium",
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic"
+   }
+  },
+  "aphelandra-squarrosa": {
+   "nc": {
+    "page": "aphelandra-squarrosa",
+    "light": "DP",
+    "zone": "11a",
+    "upkeep": "Medium",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "whiteflies"
+    ],
+    "pets": "safe",
+    "min": 65
+   },
+   "ga": {
+    "light": "2",
+    "temp": "2",
+    "humidity": "2",
+    "water": "1"
+   },
+   "ne": "medium"
+  },
+  "codiaeum-variegatum": {
+   "nc": {
+    "page": "codiaeum-variegatum",
+    "light": "FP",
+    "zone": "11a",
+    "upkeep": "Medium",
+    "says": "water humidity soil",
+    "lowLight": true,
+    "watch": [
+     "mites"
+    ],
+    "min": 50
+   },
+   "ga": {
+    "light": "1",
+    "temp": "2",
+    "humidity": "1",
+    "water": "1"
+   },
+   "ne": "high",
+   "pets": {
+    "tn": "toxic"
+   }
+  },
+  "pachira-aquatica": {
+   "nc": {
+    "page": "pachira-aquatica",
+    "light": "P",
+    "zone": "10a",
+    "upkeep": "Medium",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "scale",
+     "aphids",
+     "gnats",
+     "spots",
+     "mildew"
+    ],
+    "pets": "toxic",
+    "min": 45
+   },
+   "pets": {
+    "tn": "safe"
+   }
+  },
+  "coffea-arabica": {
+   "nc": {
+    "page": "coffea-arabica",
+    "light": "DP",
+    "zone": "10a",
+    "upkeep": "Medium",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "thrips"
+    ],
+    "min": 55
+   },
+   "ga": {
+    "light": "2",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "high"
+  },
+  "oxalis-triangularis": {
+   "nc": {
+    "page": "oxalis-triangularis",
+    "light": "FP",
+    "zone": "8a",
+    "upkeep": "",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [],
+    "pets": "toxic"
+   },
+   "ga": {
+    "light": "1-2",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "fl": "toxic"
+   }
+  },
+  "cissus-alata": {
+   "nc": {
+    "page": "cissus-alata",
+    "light": "DP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity feed soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "rot",
+     "spots",
+     "mildew"
+    ],
+    "pets": "safe",
+    "min": 50
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   }
+  },
+  "araucaria-heterophylla": {
+   "nc": {
+    "page": "araucaria-heterophylla",
+    "light": "F",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water feed soil",
+    "lowLight": true,
+    "watch": [
+     "scale",
+     "spots"
+    ],
+    "pets": "safe",
+    "likes": 55
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "1"
+   },
+   "ne": "medium"
+  },
+  "strelitzia-nicolai": {
+   "nc": {
+    "page": "strelitzia-nicolai",
+    "light": "P",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids"
+    ],
+    "pets": "toxic",
+    "min": 50
+   },
+   "pets": {
+    "tn": "toxic"
+   }
+  },
+  "strelitzia-reginae": {
+   "nc": {
+    "page": "strelitzia-reginae",
+    "light": "FP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "rot",
+     "spots"
+    ],
+    "pets": "toxic",
+    "likes": 55
+   },
+   "pets": {
+    "tn": "toxic"
+   }
+  },
+  "musa-acuminata": {
+   "nc": {
+    "page": "musa-acuminata",
+    "light": "FP",
+    "zone": "10a",
+    "upkeep": "Medium",
+    "says": "water feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "spots"
+    ],
+    "pets": "safe"
+   }
+  },
+  "cyperus-alternifolius": {
+   "nc": {
+    "page": "cyperus-alternifolius",
+    "light": "FP",
+    "zone": "8a",
+    "upkeep": "Medium",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": []
+   },
+   "ne": "medium"
+  },
+  "tradescantia-zebrina": {
+   "nc": {
+    "page": "tradescantia-zebrina",
+    "light": "FP",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "whiteflies",
+     "rot",
+     "spots"
+    ],
+    "pets": "toxic",
+    "likes": 65
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "tn": "toxic"
+   }
+  },
+  "tradescantia-pallida": {
+   "nc": {
+    "page": "tradescantia-pallida",
+    "light": "FP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "scale",
+     "aphids",
+     "slugs"
+    ],
+    "pets": "toxic",
+    "min": 50
+   },
+   "ga": {
+    "light": "1-2",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "tn": "toxic"
+   }
+  },
+  "tradescantia-fluminensis": {
+   "nc": {
+    "page": "tradescantia-fluminensis",
+    "light": "FP",
+    "zone": "9a",
+    "upkeep": "High",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "whiteflies",
+     "slugs",
+     "rot"
+    ],
+    "pets": "toxic"
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "tn": "toxic"
+   }
+  },
+  "callisia-repens": {
+   "nc": {
+    "page": "callisia-repens",
+    "light": "P",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "aphids",
+     "rot"
+    ],
+    "pets": "toxic",
+    "likes": 60
+   }
+  },
+  "hoya-carnosa": {
+   "nc": {
+    "page": "hoya-carnosa",
+    "light": "P",
+    "zone": "-",
+    "upkeep": "Medium",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "gnats"
+    ],
+    "pets": "safe",
+    "min": 50
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2-3",
+    "water": "2"
+   },
+   "ne": "high",
+   "pets": {
+    "tn": "safe",
+    "cl": "safe",
+    "fl": "safe"
+   }
+  },
+  "hoya-kerrii": {
+   "nc": {
+    "page": "hoya-kerrii",
+    "light": "D",
+    "zone": "-",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "aphids",
+     "rot"
+    ],
+    "pets": "safe",
+    "likes": 65
+   },
+   "ga": {
+    "light": "2",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "tn": "safe",
+    "cl": "safe"
+   }
+  },
+  "hoya-pubicalyx": {
+   "nc": {
+    "page": "hoya-pubicalyx",
+    "light": "P",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "aphids",
+     "whiteflies",
+     "rot"
+    ],
+    "pets": "safe",
+    "min": 50
+   },
+   "pets": {
+    "tn": "safe",
+    "cl": "safe",
+    "fl": "safe"
+   }
+  },
+  "ceropegia-woodii": {
+   "nc": {
+    "page": "ceropegia-woodii",
+    "light": "D",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "scale",
+     "aphids",
+     "rot"
+    ]
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   }
+  },
+  "stephanotis-floribunda": {
+   "nc": {
+    "page": "stephanotis-floribunda",
+    "light": "F",
+    "zone": "-",
+    "upkeep": "High",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": [],
+    "pets": "safe",
+    "min": 39
+   }
+  },
+  "aeschynanthus-radicans": {
+   "nc": {
+    "page": "aeschynanthus-radicans",
+    "light": "PS",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "aphids",
+     "spots",
+     "mould"
+    ],
+    "min": 50
+   },
+   "ga": {
+    "light": "2",
+    "temp": "2",
+    "humidity": "2",
+    "water": "1"
+   },
+   "pets": {
+    "fl": "safe"
+   }
+  },
+  "phalaenopsis": {
+   "nc": {
+    "page": "phalaenopsis",
+    "light": "DS",
+    "zone": "10a",
+    "upkeep": "",
+    "says": "water humidity feed soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "scale",
+     "mould"
+    ],
+    "pets": "safe"
+   },
+   "pets": {
+    "cl": "safe"
+   }
+  },
+  "dendrobium": {
+   "nc": {
+    "page": "dendrobium",
+    "light": "DP",
+    "zone": "9a",
+    "upkeep": "High",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs"
+    ],
+    "sun": "2,000 to 5,000 foot-candles"
+   }
+  },
+  "paphiopedilum": {
+   "nc": {
+    "page": "paphiopedilum",
+    "light": "DS",
+    "zone": "-",
+    "upkeep": "",
+    "says": "water humidity soil",
+    "lowLight": true,
+    "watch": [],
+    "likes": 60
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "1-2"
+   }
+  },
+  "streptocarpus-ionanthus": {
+   "nc": {
+    "page": "streptocarpus-ionanthus",
+    "light": "PS",
+    "zone": "11a",
+    "upkeep": "Medium",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "thrips",
+     "rot",
+     "mould"
+    ],
+    "pets": "safe",
+    "min": 60
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "1"
+   },
+   "ne": "high",
+   "pets": {
+    "tn": "safe",
+    "cl": "safe"
+   }
+  },
+  "cyclamen-persicum": {
+   "nc": {
+    "page": "cyclamen-persicum",
+    "light": "DP",
+    "zone": "9a",
+    "upkeep": "Medium",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "aphids",
+     "thrips",
+     "rot"
+    ],
+    "pets": "toxic"
+   },
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic",
+    "gp": "toxic"
+   }
+  },
+  "euphorbia-pulcherrima": {
+   "nc": {
+    "page": "euphorbia-pulcherrima",
+    "light": "P",
+    "zone": "9a",
+    "upkeep": "High",
+    "says": "water feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "whiteflies",
+     "rot"
+    ],
+    "pets": "toxic",
+    "likes": 65
+   },
+   "ga": {
+    "light": "1-2",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic",
+    "il": "toxic"
+   }
+  },
+  "hippeastrum": {
+   "nc": {
+    "page": "hippeastrum",
+    "light": "FP",
+    "zone": "7a",
+    "upkeep": "Medium",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "slugs"
+    ],
+    "pets": "toxic",
+    "min": 35
+   },
+   "ga": {
+    "light": "2",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "tn": "toxic",
+    "gp": "toxic",
+    "il": "toxic"
+   }
+  },
+  "clivia-miniata": {
+   "nc": {
+    "page": "clivia-miniata",
+    "light": "DP",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "slugs",
+     "rot",
+     "rust"
+    ],
+    "pets": "toxic"
+   },
+   "ga": {
+    "light": "2",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   }
+  },
+  "kalanchoe-blossfeldiana": {
+   "nc": {
+    "page": "kalanchoe-blossfeldiana",
+    "light": "P",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "aphids",
+     "rot",
+     "mildew"
+    ],
+    "pets": "toxic",
+    "min": 45
+   },
+   "ga": {
+    "light": "1-2",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic",
+    "me": "toxic",
+    "il": "toxic"
+   }
+  },
+  "schlumbergera-truncata": {
+   "nc": {
+    "page": "schlumbergera-truncata",
+    "light": "P",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "rot",
+     "mould"
+    ],
+    "pets": "safe",
+    "min": 40
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "high",
+   "pets": {
+    "tn": "safe",
+    "cl": "safe"
+   }
+  },
+  "hibiscus-rosa-sinensis": {
+   "nc": {
+    "page": "hibiscus-rosa-sinensis",
+    "light": "FP",
+    "zone": "9a",
+    "upkeep": "Medium",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "scale"
+    ]
+   },
+   "ga": {
+    "light": "1",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   }
+  },
+  "guzmania-lingulata": {
+   "nc": {
+    "page": "guzmania-lingulata",
+    "light": "DPS",
+    "zone": "10a",
+    "upkeep": "Medium",
+    "says": "water humidity soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "spots"
+    ],
+    "pets": "safe"
+   },
+   "ga": {
+    "light": "2",
+    "temp": "2",
+    "humidity": "1",
+    "water": "2"
+   },
+   "pets": {
+    "tn": "safe",
+    "cl": "safe"
+   }
+  },
+  "aechmea-fasciata": {
+   "nc": {
+    "page": "aechmea-fasciata",
+    "light": "P",
+    "zone": "10a",
+    "upkeep": "Medium",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "scale",
+     "rot",
+     "spots"
+    ],
+    "pets": "safe",
+    "likes": 65
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "medium",
+   "pets": {
+    "tn": "safe",
+    "cl": "safe"
+   }
+  },
+  "tillandsia-ionantha": {
+   "nc": {
+    "page": "tillandsia-ionantha",
+    "light": "D",
+    "zone": "-",
+    "upkeep": "Medium",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": []
+   },
+   "pets": {
+    "tn": "safe",
+    "cl": "safe"
+   }
+  },
+  "nepenthes": {
+   "nc": {
+    "page": "nepenthes",
+    "light": "P",
+    "zone": "10a",
+    "upkeep": "Medium",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "scale",
+     "aphids",
+     "thrips"
+    ],
+    "pets": "safe"
+   }
+  },
+  "dionaea-muscipula": {
+   "nc": {
+    "page": "dionaea-muscipula",
+    "light": "FP",
+    "zone": "6a",
+    "upkeep": "High",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": [
+     "mites",
+     "aphids",
+     "spots"
+    ],
+    "pets": "safe"
+   }
+  },
+  "aloe-vera": {
+   "nc": {
+    "page": "aloe-vera",
+    "light": "FP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "scale",
+     "aphids",
+     "rot",
+     "spots",
+     "rust"
+    ],
+    "pets": "toxic"
+   },
+   "ga": {
+    "light": "1",
+    "temp": "3",
+    "humidity": "3",
+    "water": "3"
+   },
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic"
+   }
+  },
+  "haworthiopsis-attenuata": {
+   "nc": {
+    "page": "haworthiopsis-attenuata",
+    "light": "P",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "scale",
+     "rot",
+     "spots"
+    ],
+    "pets": "safe",
+    "min": 50
+   },
+   "ga": {
+    "light": "1-2",
+    "temp": "2",
+    "humidity": "3",
+    "water": "2-3"
+   },
+   "pets": {
+    "tn": "safe"
+   }
+  },
+  "crassula-ovata": {
+   "nc": {
+    "page": "crassula-ovata",
+    "light": "FP",
+    "zone": "11a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "rot"
+    ],
+    "pets": "toxic"
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "ne": "high",
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic",
+    "gp": "toxic"
+   }
+  },
+  "echeveria-elegans": {
+   "nc": {
+    "page": "echeveria-elegans",
+    "light": "FP",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "aphids"
+    ],
+    "pets": "safe"
+   },
+   "ga": {
+    "light": "1-2",
+    "temp": "2",
+    "humidity": "3",
+    "water": "3"
+   },
+   "pets": {
+    "tn": "safe"
+   }
+  },
+  "graptopetalum-paraguayense": {
+   "nc": {
+    "page": "graptopetalum-paraguayense",
+    "light": "FP",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "aphids"
+    ],
+    "pets": "safe",
+    "min": 15
+   }
+  },
+  "sedum-morganianum": {
+   "nc": {
+    "page": "sedum-morganianum",
+    "light": "FP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water feed soil",
+    "lowLight": false,
+    "watch": [
+     "slugs"
+    ],
+    "pets": "safe",
+    "min": 40
+   }
+  },
+  "curio-rowleyanus": {
+   "nc": {
+    "page": "curio-rowleyanus",
+    "light": "P",
+    "zone": "9b",
+    "upkeep": "High",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "aphids",
+     "whiteflies",
+     "gnats",
+     "rot"
+    ],
+    "pets": "toxic",
+    "likes": 50
+   }
+  },
+  "kalanchoe-tomentosa": {
+   "nc": {
+    "page": "kalanchoe-tomentosa",
+    "light": "FP",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "rot"
+    ],
+    "pets": "toxic",
+    "likes": 60
+   },
+   "ga": {
+    "light": "1-2",
+    "temp": "2",
+    "humidity": "2-3",
+    "water": "3"
+   },
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic",
+    "me": "toxic",
+    "il": "toxic"
+   }
+  },
+  "euphorbia-milii": {
+   "nc": {
+    "page": "euphorbia-milii",
+    "light": "F",
+    "zone": "9a",
+    "upkeep": "Medium",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "thrips",
+     "rot",
+     "spots",
+     "mould"
+    ],
+    "pets": "toxic",
+    "min": 35
+   },
+   "ga": {
+    "light": "1",
+    "temp": "2",
+    "humidity": "2-3",
+    "water": "3"
+   },
+   "ne": "medium",
+   "pets": {
+    "tn": "toxic",
+    "il": "toxic"
+   }
+  },
+  "euphorbia-trigona": {
+   "nc": {
+    "page": "euphorbia-trigona",
+    "light": "P",
+    "zone": "9a",
+    "upkeep": "Medium",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "aphids",
+     "rot"
+    ],
+    "pets": "toxic",
+    "min": 45,
+    "sun": "part sun outdoors"
+   },
+   "pets": {
+    "tn": "toxic"
+   }
+  },
+  "adenium-obesum": {
+   "nc": {
+    "page": "adenium-obesum",
+    "light": "F",
+    "zone": "11a",
+    "upkeep": "Low",
+    "says": "water feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "scale",
+     "aphids",
+     "rot",
+     "spots"
+    ],
+    "pets": "toxic",
+    "min": 55
+   },
+   "pets": {
+    "fl": "toxic",
+    "me": "toxic"
+   }
+  },
+  "lithops": {
+   "nc": {
+    "page": "lithops",
+    "light": "FP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "thrips",
+     "slugs",
+     "rot"
+    ],
+    "pets": "safe",
+    "min": 40
+   }
+  },
+  "sempervivum": {
+   "nc": {
+    "page": "sempervivum",
+    "light": "F",
+    "zone": "4a",
+    "upkeep": "Low",
+    "says": "soil",
+    "lowLight": true,
+    "watch": []
+   },
+   "ga": {
+    "light": "1-2",
+    "temp": "1-2",
+    "humidity": "2-3",
+    "water": "2-3"
+   }
+  },
+  "aeonium": {
+   "nc": {
+    "page": "aeonium",
+    "light": "FP",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "rot"
+    ],
+    "min": 40
+   }
+  },
+  "opuntia-microdasys": {
+   "nc": {
+    "page": "opuntia-microdasys",
+    "light": "FP",
+    "zone": "9a",
+    "upkeep": "Medium",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "scale",
+     "rot"
+    ],
+    "pets": "safe",
+    "likes": 50
+   },
+   "pets": {
+    "tn": "spiny"
+   }
+  },
+  "mammillaria": {
+   "nc": {
+    "page": "mammillaria",
+    "light": "FP",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale"
+    ],
+    "likes": 45
+   },
+   "ga": {
+    "light": "1-2",
+    "temp": "2",
+    "humidity": "3",
+    "water": "3"
+   },
+   "pets": {
+    "tn": "spiny"
+   }
+  },
+  "kroenleinia-grusonii": {
+   "nc": {
+    "page": "echinocactus",
+    "light": "FP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "scale",
+     "aphids",
+     "whiteflies",
+     "rot"
+    ]
+   },
+   "pets": {
+    "tn": "spiny"
+   }
+  },
+  "rhipsalis-baccifera": {
+   "nc": {
+    "page": "rhipsalis-baccifera",
+    "light": "P",
+    "zone": "9b",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "aphids",
+     "rot"
+    ],
+    "pets": "safe",
+    "likes": 60
+   }
+  },
+  "pelargonium-x-hortorum": {
+   "nc": {
+    "page": "pelargonium-x-hybridum",
+    "light": "F",
+    "zone": "-",
+    "upkeep": "Medium",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites"
+    ],
+    "pets": "toxic"
+   },
+   "ga": {
+    "light": "1-2",
+    "temp": "1-2",
+    "humidity": "2-3",
+    "water": "2"
+   }
+  },
+  "pelargonium-peltatum": {
+   "nc": {
+    "page": "pelargonium-peltatum",
+    "light": "P",
+    "zone": "9b",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites"
+    ],
+    "pets": "toxic"
+   },
+   "ga": {
+    "light": "1-2",
+    "temp": "1-2",
+    "humidity": "2",
+    "water": "2"
+   }
+  },
+  "petunia": {
+   "nc": {
+    "page": "petunia-x-hybrida",
+    "light": "FP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": true,
+    "watch": [
+     "aphids",
+     "slugs",
+     "rot",
+     "mould"
+    ],
+    "pets": "safe"
+   }
+  },
+  "lavandula-angustifolia": {
+   "nc": {
+    "page": "lavandula-angustifolia",
+    "light": "FP",
+    "zone": "5a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "rot",
+     "spots"
+    ],
+    "pets": "toxic"
+   }
+  },
+  "salvia-rosmarinus": {
+   "nc": {
+    "page": "salvia-rosmarinus",
+    "light": "F",
+    "zone": "8a",
+    "upkeep": "Medium",
+    "says": "water humidity soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "aphids",
+     "whiteflies",
+     "rot",
+     "mildew",
+     "mould"
+    ],
+    "pets": "safe"
+   }
+  },
+  "ocimum-basilicum": {
+   "nc": {
+    "page": "ocimum-basilicum",
+    "light": "FP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "aphids",
+     "mildew"
+    ],
+    "pets": "safe"
+   }
+  },
+  "mentha-spicata": {
+   "nc": {
+    "page": "mentha-spicata",
+    "light": "FP",
+    "zone": "4a",
+    "upkeep": "Medium",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "spots",
+     "rust"
+    ],
+    "pets": "toxic"
+   }
+  },
+  "olea-europaea": {
+   "nc": {
+    "page": "olea-europaea",
+    "light": "F",
+    "zone": "8a",
+    "upkeep": "Medium",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "scale",
+     "rot"
+    ]
+   }
+  },
+  "citrus-x-limon": {
+   "nc": {
+    "page": "citrus-x-limon",
+    "light": "F",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "scale",
+     "aphids",
+     "spots",
+     "mould"
+    ],
+    "pets": "toxic"
+   }
+  },
+  "bougainvillea": {
+   "nc": {
+    "page": "bougainvillea",
+    "light": "F",
+    "zone": "9b",
+    "upkeep": "Medium",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "aphids"
+    ]
+   },
+   "ga": {
+    "light": "1",
+    "temp": "2",
+    "humidity": "3",
+    "water": "3"
+   }
+  },
+  "nerium-oleander": {
+   "nc": {
+    "page": "nerium-oleander",
+    "light": "FP",
+    "zone": "8a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "scale",
+     "aphids",
+     "spots"
+    ],
+    "pets": "toxic",
+    "min": 32
+   },
+   "pets": {
+    "tn": "toxic",
+    "gp": "toxic",
+    "il": "toxic"
+   }
+  },
+  "fuchsia-x-hybrida": {
+   "nc": {
+    "page": "fuchsia-x-hybrida",
+    "light": "PS",
+    "zone": "10a",
+    "upkeep": "Medium",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mites",
+     "aphids",
+     "whiteflies"
+    ],
+    "pets": "safe"
+   },
+   "ga": {
+    "light": "2",
+    "temp": "1-2",
+    "humidity": "1",
+    "water": "1"
+   }
+  },
+  "hydrangea-macrophylla": {
+   "nc": {
+    "page": "hydrangea-macrophylla",
+    "light": "DPS",
+    "zone": "6a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": true,
+    "watch": [
+     "spots",
+     "mildew"
+    ],
+    "pets": "toxic"
+   },
+   "pets": {
+    "il": "toxic"
+   }
+  },
+  "mandevilla": {
+   "nc": {
+    "page": "mandevilla",
+    "light": "FP",
+    "zone": "10a",
+    "upkeep": "Medium",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mites",
+     "aphids",
+     "thrips",
+     "whiteflies"
+    ],
+    "likes": 65
+   }
+  },
+  "trachelospermum-jasminoides": {
+   "nc": {
+    "page": "trachelospermum-jasminoides",
+    "light": "FP",
+    "zone": "8a",
+    "upkeep": "Medium",
+    "says": "water feed soil",
+    "lowLight": false,
+    "watch": [],
+    "pets": "safe"
+   }
+  },
+  "impatiens-walleriana": {
+   "nc": {
+    "page": "impatiens-walleriana",
+    "light": "DPS",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": true,
+    "watch": [
+     "mites",
+     "aphids",
+     "slugs",
+     "mildew"
+    ],
+    "pets": "safe"
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   }
+  },
+  "lantana-camara": {
+   "nc": {
+    "page": "lantana-camara",
+    "light": "F",
+    "zone": "7a",
+    "upkeep": "Medium",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mites",
+     "whiteflies"
+    ],
+    "pets": "toxic"
+   }
+  }
+ },
+ "genera": {
+  "Adenium": {
+   "pets": {
+    "fl": "toxic",
+    "me": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Adiantum": {
+   "pets": {}
+  },
+  "Aechmea": {
+   "pets": {
+    "tn": "safe",
+    "cl": "safe"
+   }
+  },
+  "Aeonium": {
+   "pets": {}
+  },
+  "Aeschynanthus": {
+   "pets": {
+    "fl": "safe"
+   }
+  },
+  "Agave": {
+   "nc": {
+    "page": "agave",
+    "light": "F",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "rot"
+    ]
+   },
+   "ga": {
+    "light": "1",
+    "temp": "2",
+    "humidity": "2 3",
+    "water": "2 3"
+   },
+   "pets": {
+    "me": "toxic"
+   }
+  },
+  "Aglaonema": {
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic"
+   }
+  },
+  "Alocasia": {
+   "pets": {
+    "fl": "toxic",
+    "me": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Aloe": {
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Anthurium": {
+   "pets": {
+    "fl": "toxic",
+    "me": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Aphelandra": {
+   "pets": {}
+  },
+  "Araucaria": {
+   "pets": {}
+  },
+  "Asparagus": {
+   "pets": {
+    "tn": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Aspidistra": {
+   "pets": {}
+  },
+  "Asplenium": {
+   "pets": {}
+  },
+  "Beaucarnea": {
+   "pets": {}
+  },
+  "Begonia": {
+   "nc": {
+    "page": "begonia",
+    "light": "PS",
+    "zone": "10a",
+    "upkeep": "Medium",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "thrips",
+     "whiteflies",
+     "slugs",
+     "rot",
+     "mildew",
+     "mould"
+    ],
+    "min": 55
+   },
+   "ga": {
+    "light": "1-2 2-3",
+    "temp": "1 2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Bougainvillea": {
+   "pets": {}
+  },
+  "Caladium": {
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic",
+    "gp": "toxic",
+    "il": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Calathea": {
+   "pets": {
+    "tn": "safe"
+   }
+  },
+  "Callisia": {
+   "pets": {
+    "nc": "toxic"
+   }
+  },
+  "Cattleya": {
+   "nc": {
+    "page": "cattleya",
+    "light": "P",
+    "zone": "10a",
+    "upkeep": "High",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "thrips",
+     "slugs"
+    ],
+    "min": 55
+   },
+   "pets": {
+    "nc": "safe"
+   }
+  },
+  "Ceropegia": {
+   "pets": {}
+  },
+  "Chamaedorea": {
+   "pets": {}
+  },
+  "Chlorophytum": {
+   "pets": {
+    "me": "toxic"
+   }
+  },
+  "Chrysalidocarpus": {
+   "pets": {}
+  },
+  "Cissus": {
+   "pets": {}
+  },
+  "Citrus": {
+   "pets": {
+    "nc": "toxic"
+   }
+  },
+  "Clivia": {
+   "pets": {
+    "nc": "toxic"
+   }
+  },
+  "Codiaeum": {
+   "pets": {
+    "tn": "toxic"
+   }
+  },
+  "Coffea": {
+   "pets": {}
+  },
+  "Coleus": {
+   "pets": {}
+  },
+  "Colocasia": {
+   "pets": {
+    "tn": "toxic",
+    "gp": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Cordyline": {
+   "pets": {
+    "nc": "toxic"
+   }
+  },
+  "Crassula": {
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic",
+    "gp": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Cryptanthus": {
+   "nc": {
+    "page": "cryptanthus-bivittatus",
+    "light": "DP",
+    "zone": "8a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale"
+    ]
+   },
+   "ga": {
+    "light": "2",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "tn": "safe",
+    "cl": "safe"
+   }
+  },
+  "Ctenanthe": {
+   "pets": {}
+  },
+  "Curio": {
+   "pets": {
+    "nc": "toxic"
+   }
+  },
+  "Cycas": {
+   "pets": {
+    "tn": "toxic",
+    "gp": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Cyclamen": {
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic",
+    "gp": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Cymbidium": {
+   "nc": {
+    "page": "cymbidium",
+    "light": "P",
+    "zone": "10a",
+    "upkeep": "Medium",
+    "says": "water humidity feed soil",
+    "lowLight": false,
+    "watch": [
+     "mites",
+     "scale",
+     "aphids",
+     "rot"
+    ],
+    "min": 50
+   },
+   "pets": {}
+  },
+  "Cyperus": {
+   "pets": {}
+  },
+  "Davallia": {
+   "nc": {
+    "page": "davallia-fejeensis",
+    "light": "DP",
+    "zone": "10a",
+    "upkeep": "Medium",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale"
+    ],
+    "min": 55
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "1",
+    "water": "1"
+   },
+   "pets": {
+    "cl": "safe"
+   }
+  },
+  "Dendrobium": {
+   "pets": {}
+  },
+  "Dieffenbachia": {
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic",
+    "me": "toxic",
+    "gp": "toxic",
+    "il": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Dionaea": {
+   "pets": {}
+  },
+  "Dracaena": {
+   "nc": {
+    "page": "dracaena",
+    "light": "P",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "thrips",
+     "gnats",
+     "rot",
+     "spots"
+    ],
+    "likes": 60
+   },
+   "ga": {
+    "light": "2-3 2-4",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic",
+    "me": "toxic",
+    "gp": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Dypsis": {
+   "pets": {}
+  },
+  "Echeveria": {
+   "pets": {
+    "tn": "safe",
+    "nc": "safe"
+   }
+  },
+  "Epipremnum": {
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic",
+    "me": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Euphorbia": {
+   "nc": {
+    "page": "euphorbia",
+    "light": "P",
+    "zone": "5a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "rot",
+     "mildew"
+    ]
+   },
+   "ga": {
+    "light": "1 1-2 2-3",
+    "temp": "2",
+    "humidity": "2 2-3",
+    "water": "2 2-3 3"
+   },
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic",
+    "il": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Fatsia": {
+   "pets": {}
+  },
+  "Ficus": {
+   "nc": {
+    "page": "ficus",
+    "light": "FP",
+    "zone": "7a",
+    "upkeep": "Medium",
+    "says": "soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "rot",
+     "spots"
+    ]
+   },
+   "ga": {
+    "light": "1-3 2-3",
+    "temp": "2 2-3",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Fittonia": {
+   "pets": {
+    "tn": "safe"
+   }
+  },
+  "Fuchsia": {
+   "pets": {}
+  },
+  "Gasteria": {
+   "nc": {
+    "page": "gasteria-gracilis",
+    "light": "P",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "rot"
+    ]
+   },
+   "ga": {
+    "light": "2",
+    "temp": "2",
+    "humidity": "2",
+    "water": "3"
+   },
+   "pets": {}
+  },
+  "Goeppertia": {
+   "pets": {
+    "tn": "safe"
+   }
+  },
+  "Graptopetalum": {
+   "pets": {}
+  },
+  "Guzmania": {
+   "pets": {
+    "tn": "safe",
+    "cl": "safe"
+   }
+  },
+  "Gynura": {
+   "pets": {}
+  },
+  "Haworthia": {
+   "pets": {
+    "tn": "safe"
+   }
+  },
+  "Haworthiopsis": {
+   "pets": {
+    "tn": "safe"
+   }
+  },
+  "Hedera": {
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic",
+    "gp": "toxic",
+    "il": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Heptapleurum": {
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic",
+    "gp": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Hibiscus": {
+   "pets": {}
+  },
+  "Hippeastrum": {
+   "pets": {
+    "tn": "toxic",
+    "gp": "toxic",
+    "il": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Homalomena": {
+   "nc": {
+    "page": "homalomena",
+    "light": "D",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "rot"
+    ]
+   },
+   "pets": {
+    "nc": "toxic"
+   }
+  },
+  "Howea": {
+   "pets": {}
+  },
+  "Hoya": {
+   "nc": {
+    "page": "hoya",
+    "light": "",
+    "zone": "-",
+    "upkeep": "",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "aphids",
+     "rot"
+    ]
+   },
+   "ga": {
+    "light": "2 2-3",
+    "temp": "2",
+    "humidity": "2 2-3",
+    "water": "2"
+   },
+   "pets": {
+    "tn": "safe",
+    "cl": "safe"
+   }
+  },
+  "Hydrangea": {
+   "pets": {
+    "il": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Hypoestes": {
+   "pets": {}
+  },
+  "Impatiens": {
+   "pets": {}
+  },
+  "Kalanchoe": {
+   "nc": {
+    "page": "kalanchoe",
+    "light": "FP",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "scale",
+     "aphids",
+     "rot",
+     "mildew"
+    ],
+    "min": 50
+   },
+   "ga": {
+    "light": "1-2",
+    "temp": "2",
+    "humidity": "2 2-3",
+    "water": "2 3"
+   },
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic",
+    "me": "toxic",
+    "il": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Kroenleinia": {
+   "pets": {
+    "tn": "spiny"
+   }
+  },
+  "Lantana": {
+   "pets": {
+    "nc": "toxic"
+   }
+  },
+  "Lavandula": {
+   "pets": {
+    "nc": "toxic"
+   }
+  },
+  "Lithops": {
+   "pets": {
+    "nc": "safe"
+   }
+  },
+  "Mammillaria": {
+   "pets": {
+    "tn": "spiny"
+   }
+  },
+  "Mandevilla": {
+   "pets": {}
+  },
+  "Maranta": {
+   "pets": {
+    "tn": "safe"
+   }
+  },
+  "Mentha": {
+   "pets": {
+    "nc": "toxic"
+   }
+  },
+  "Monstera": {
+   "pets": {
+    "tn": "toxic",
+    "gp": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Musa": {
+   "pets": {}
+  },
+  "Neoregelia": {
+   "nc": {
+    "page": "neoregelia",
+    "light": "P",
+    "zone": "10a",
+    "upkeep": "",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "rot",
+     "spots"
+    ],
+    "min": 50
+   },
+   "ga": {
+    "light": "2-3",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "tn": "safe",
+    "cl": "safe",
+    "nc": "safe"
+   }
+  },
+  "Nepenthes": {
+   "pets": {
+    "nc": "safe"
+   }
+  },
+  "Nephrolepis": {
+   "pets": {}
+  },
+  "Nerium": {
+   "pets": {
+    "tn": "toxic",
+    "gp": "toxic",
+    "il": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Ocimum": {
+   "pets": {}
+  },
+  "Olea": {
+   "pets": {}
+  },
+  "Oncidium": {
+   "nc": {
+    "page": "oncidium",
+    "light": "P",
+    "zone": "9a",
+    "upkeep": "Medium",
+    "says": "water humidity feed soil",
+    "lowLight": true,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "thrips",
+     "rot"
+    ],
+    "min": 55
+   },
+   "pets": {}
+  },
+  "Opuntia": {
+   "pets": {
+    "tn": "spiny",
+    "nc": "safe"
+   }
+  },
+  "Oxalis": {
+   "pets": {
+    "fl": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Pachira": {
+   "pets": {
+    "nc": "toxic"
+   }
+  },
+  "Pachyphytum": {
+   "ga": {
+    "light": "1-2",
+    "temp": "2",
+    "humidity": "2-3",
+    "water": "2-3"
+   },
+   "pets": {}
+  },
+  "Paphiopedilum": {
+   "pets": {}
+  },
+  "Pelargonium": {
+   "pets": {
+    "nc": "toxic"
+   }
+  },
+  "Peperomia": {
+   "pets": {
+    "tn": "safe",
+    "cl": "safe",
+    "fl": "safe"
+   }
+  },
+  "Petunia": {
+   "pets": {}
+  },
+  "Phalaenopsis": {
+   "pets": {
+    "cl": "safe",
+    "nc": "safe"
+   }
+  },
+  "Philodendron": {
+   "nc": {
+    "page": "philodendron",
+    "light": "DP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "scale",
+     "aphids",
+     "thrips",
+     "rot",
+     "spots"
+    ]
+   },
+   "ga": {
+    "light": "2-4 3-4",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic",
+    "me": "toxic",
+    "il": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Phoenix": {
+   "pets": {}
+  },
+  "Pilea": {
+   "pets": {
+    "tn": "safe"
+   }
+  },
+  "Platycerium": {
+   "pets": {}
+  },
+  "Plectranthus": {
+   "pets": {}
+  },
+  "Plerandra": {
+   "pets": {}
+  },
+  "Polyscias": {
+   "pets": {
+    "nc": "toxic"
+   }
+  },
+  "Pteris": {
+   "nc": {
+    "page": "pteris",
+    "light": "PS",
+    "zone": "9a",
+    "upkeep": "Low",
+    "says": "water humidity soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "scale",
+     "aphids",
+     "rot",
+     "spots",
+     "rust"
+    ],
+    "min": 54
+   },
+   "pets": {
+    "nc": "safe"
+   }
+  },
+  "Rhaphidophora": {
+   "pets": {
+    "nc": "toxic"
+   }
+  },
+  "Rhapis": {
+   "pets": {}
+  },
+  "Rhipsalis": {
+   "pets": {}
+  },
+  "Salvia": {
+   "nc": {
+    "page": "salvia",
+    "light": "FP",
+    "zone": "5a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "mites",
+     "aphids",
+     "whiteflies",
+     "rot",
+     "spots",
+     "mildew",
+     "rust"
+    ]
+   },
+   "pets": {}
+  },
+  "Schefflera": {
+   "pets": {
+    "tn": "toxic",
+    "me": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Schlumbergera": {
+   "pets": {
+    "tn": "safe",
+    "cl": "safe",
+    "nc": "safe"
+   }
+  },
+  "Scindapsus": {
+   "pets": {
+    "nc": "toxic"
+   }
+  },
+  "Sedum": {
+   "nc": {
+    "page": "sedum",
+    "light": "FP",
+    "zone": "3a",
+    "upkeep": "Low",
+    "says": "water soil",
+    "lowLight": false,
+    "watch": [
+     "slugs"
+    ]
+   },
+   "ga": {
+    "light": "1-2",
+    "temp": "1-2",
+    "humidity": "2-3",
+    "water": "2-3"
+   },
+   "pets": {}
+  },
+  "Sempervivum": {
+   "pets": {}
+  },
+  "Soleirolia": {
+   "pets": {}
+  },
+  "Spathiphyllum": {
+   "pets": {
+    "fl": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Stephanotis": {
+   "pets": {}
+  },
+  "Strelitzia": {
+   "pets": {
+    "tn": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Streptocarpus": {
+   "pets": {
+    "tn": "safe",
+    "nc": "safe"
+   }
+  },
+  "Stromanthe": {
+   "pets": {}
+  },
+  "Syngonium": {
+   "pets": {
+    "tn": "toxic",
+    "fl": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Thaumatophyllum": {
+   "pets": {
+    "nc": "toxic",
+    "tn": "toxic",
+    "fl": "toxic",
+    "me": "toxic",
+    "il": "toxic"
+   }
+  },
+  "Tillandsia": {
+   "pets": {
+    "tn": "safe",
+    "cl": "safe"
+   }
+  },
+  "Trachelospermum": {
+   "pets": {}
+  },
+  "Tradescantia": {
+   "pets": {
+    "tn": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Vriesea": {
+   "nc": {
+    "page": "vriesea",
+    "light": "DP",
+    "zone": "10a",
+    "upkeep": "Low",
+    "says": "water feed soil",
+    "lowLight": false,
+    "watch": [
+     "mealybugs",
+     "scale",
+     "rot",
+     "spots"
+    ]
+   },
+   "ga": {
+    "light": "2",
+    "temp": "2",
+    "humidity": "2",
+    "water": "2"
+   },
+   "pets": {
+    "tn": "safe",
+    "cl": "safe"
+   }
+  },
+  "Yucca": {
+   "pets": {
+    "tn": "toxic",
+    "nc": "toxic"
+   }
+  },
+  "Zamioculcas": {
+   "pets": {
+    "nc": "toxic"
+   }
+  }
+ }
+}

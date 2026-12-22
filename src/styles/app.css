@@ -65,6 +65,10 @@ dd {
   padding: 0;
   list-style: none;
 }
+a {
+  color: inherit;
+  text-decoration: none;
+}
 
 /* Text */
 h1 {
@@ -109,6 +113,12 @@ h2 {
   color: var(--text-secondary);
   font-size: 0.875rem;
 }
+.under {
+  margin: 0 0 var(--space-3);
+}
+.about {
+  margin-top: var(--space-4);
+}
 .big {
   font: 700 1.5rem/1.2 var(--font-display);
   letter-spacing: -0.02em;
@@ -133,8 +143,12 @@ h2 {
   margin-top: var(--space-5);
 }
 .rows,
+.links,
 .fold {
   padding: 0 var(--space-4);
+}
+.fold .links {
+  padding: 0;
 }
 .row {
   display: flex;
@@ -145,7 +159,46 @@ h2 {
   padding: var(--space-3) 0;
   text-align: left;
 }
-.rows > * + * {
+.slim .row {
+  min-height: 56px;
+  padding: var(--space-2) 0;
+}
+.rows > * + *,
+.links > * + * {
+  border-top: 1px solid var(--color-border);
+}
+/* A row that opens something lights up from edge to edge of its card. */
+.rows:has(button) {
+  overflow: hidden;
+}
+.rows button.row {
+  width: calc(100% + 2 * var(--space-4));
+  margin: 0 calc(-1 * var(--space-4));
+  padding-inline: var(--space-4);
+}
+button.row:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--radius-lg);
+}
+button.row:active {
+  background: var(--bg-quiet);
+}
+.links a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 56px;
+  padding: var(--space-2) 0;
+}
+.links .name {
+  color: var(--color-primary);
+}
+.links a:active {
+  opacity: 0.6;
+}
+.links + .note {
+  margin: 0;
+  padding: var(--space-3) 0 var(--space-4);
   border-top: 1px solid var(--color-border);
 }
 .main {
@@ -173,6 +226,22 @@ h2 {
 .tile.sun {
   background: var(--color-sun-bg);
   color: var(--color-sun);
+}
+.tile.water {
+  background: var(--color-water-bg);
+  color: var(--color-water);
+}
+.tile.alert {
+  background: var(--color-alert-bg);
+  color: var(--color-alert);
+}
+.tile.plain {
+  background: var(--bg-quiet);
+  color: var(--text-secondary);
+}
+img.tile {
+  background: var(--bg-surface-dim);
+  object-fit: cover;
 }
 .tile.big {
   width: 112px;
@@ -249,6 +318,9 @@ h2 {
 .btn + .btn {
   margin-top: var(--space-2);
 }
+.card + .btn {
+  margin-top: var(--space-3);
+}
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -275,6 +347,15 @@ button.chip::after {
 button.chip:active {
   background: var(--bg-surface-dim);
 }
+.chip[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--text-on-primary);
+}
+.meant {
+  align-self: center;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
 
 /* Fields */
 .field {
@@ -291,6 +372,10 @@ button.chip:active {
   background: var(--bg-surface);
   font-weight: 500;
   font-size: 1rem; /* under 16 px, iOS zooms the page in when you tap the field */
+}
+.input::placeholder {
+  color: var(--text-tertiary);
+  opacity: 1;
 }
 .input[aria-invalid='true'] {
   border-color: var(--color-alert);
@@ -328,6 +413,72 @@ form .btn.primary {
   bottom: 12px;
   color: var(--text-secondary);
   font-weight: 500;
+}
+
+.search {
+  position: relative;
+  margin-top: var(--space-5);
+}
+.search > svg {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  color: var(--text-secondary);
+}
+.search .input {
+  margin: 0;
+  padding: 0 48px 0 44px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.search ::-webkit-search-cancel-button {
+  display: none; /* ours is easier to hit */
+}
+.search button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  color: var(--text-secondary);
+}
+
+/* A page of the library: Back stays in reach, over the photo and while you scroll */
+article {
+  isolation: isolate;
+}
+.back {
+  position: sticky;
+  z-index: 1;
+  top: calc(env(safe-area-inset-top) + var(--space-3));
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+.back:active {
+  background: var(--bg-surface-dim);
+}
+.hero {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin: calc(-48px - var(--space-4) - var(--space-3)) 0 var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-dim);
+  object-fit: cover;
+}
+.back:has(+ .hero) {
+  margin-left: var(--space-3);
+}
+article > .tile {
+  margin-bottom: var(--space-4);
 }
 
 /* Messages */
@@ -393,6 +544,14 @@ form .btn.primary {
 .scale .on i {
   background: var(--sun-fill);
 }
+/* What a plant likes: filled is best, outlined still works */
+.scale .best i {
+  background: var(--color-primary);
+}
+.scale .copes i {
+  border: 2px solid var(--color-primary);
+  background: var(--color-primary-bg);
+}
 .scale .marked::after {
   content: '';
   position: absolute;
@@ -404,7 +563,8 @@ form .btn.primary {
   border-radius: 2px;
   background: var(--text-primary);
 }
-.scale .on span {
+.scale .on span,
+.scale .best span {
   color: var(--text-primary);
   font-weight: 700;
 }

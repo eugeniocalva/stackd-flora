@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Library } from './screens/Library.tsx';
+import { Library, LIBRARY_START } from './screens/Library.tsx';
 import { Light } from './screens/Light.tsx';
 import { Plants } from './screens/Plants.tsx';
 import { Today } from './screens/Today.tsx';
@@ -10,7 +10,10 @@ import { TabBar, type Tab } from './ui/TabBar.tsx';
 export default function App() {
   const [tab, setTab] = useState<Tab>('today');
   const [adding, setAdding] = useState(false);
+  const [library, setLibrary] = useState(LIBRARY_START);
   function go(next: Tab) {
+    // As in other iPhone apps, tapping the open tab goes back to its first screen.
+    if (tab === 'library' && next === tab) setLibrary((view) => ({ ...view, trail: [] }));
     setTab(next);
     setAdding(false);
     window.scrollTo(0, 0);
@@ -21,7 +24,7 @@ export default function App() {
         {tab === 'today' && <Today openLight={() => go('light')} />}
         {tab === 'plants' && <Plants />}
         {tab === 'light' && <Light />}
-        {tab === 'library' && <Library />}
+        {tab === 'library' && <Library view={library} change={(part) => setLibrary((view) => ({ ...view, ...part }))} />}
       </main>
       <TabBar tab={tab} go={go} add={() => setAdding(true)} />
       {adding && (
