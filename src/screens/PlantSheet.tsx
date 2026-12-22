@@ -93,7 +93,9 @@ export function PlantSheet({ garden, plant, start = {}, saved, deleted, close }:
     setTrouble(undefined);
     if (!draft!.name.trim()) {
       setTrouble('name');
-      return name.current!.focus();
+      // Left to scroll by itself, an iPhone can stop with the name behind the bar.
+      name.current!.focus({ preventScroll: true });
+      return name.current!.scrollIntoView({ block: 'center' });
     }
     setSaving(true);
     try {

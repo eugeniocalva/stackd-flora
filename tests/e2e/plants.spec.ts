@@ -187,12 +187,15 @@ test('leaving with changes asks first, and a name is needed', async ({ page }) =
   await name.fill('  ');
   await name.press('Enter'); // the keyboard goes away, and nothing is saved halfway
   await expect(name).not.toBeFocused();
-  await sheet(page).evaluate((all) => all.scrollTo(0, all.scrollHeight));
-  await trySave(page);
-  await expect(sheet(page).getByRole('alert')).toContainText('Give it a name first');
-  await expect(name).toBeFocused();
-  const below = await name.evaluate((field) => field.getBoundingClientRect().top - field.closest('dialog')!.querySelector('.bar')!.getBoundingClientRect().bottom);
-  expect(below, 'the name and its label are in sight below the bar').toBeGreaterThan(24);
+  // More than once: left to itself, an iPhone's browser engine got this wrong only now and then.
+  for (let time = 0; time < 5; time++) {
+    await sheet(page).evaluate((all) => all.scrollTo(0, all.scrollHeight));
+    await trySave(page);
+    await expect(sheet(page).getByRole('alert')).toContainText('Give it a name first');
+    await expect(name).toBeFocused();
+    const below = await name.evaluate((field) => field.getBoundingClientRect().top - field.closest('dialog')!.querySelector('.bar')!.getBoundingClientRect().bottom);
+    expect(below, 'the name and its label are in sight below the bar').toBeGreaterThan(24);
+  }
   await name.fill('Robert');
   await page.keyboard.press('Escape');
   const ask = page.getByRole('dialog', { name: 'Leave without saving?' });
