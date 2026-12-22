@@ -13,7 +13,12 @@ export const tab = (page: Page, name: string) => page.getByRole('navigation').ge
 export async function expectFits(page: Page, name: string) {
   // This PC has no WebKit, so pictures from GitHub are the only way to see how it draws the app.
   if (test.info().project.name === 'webkit') {
-    await page.screenshot({ path: test.info().outputPath(`${name}.png`), fullPage: true, scale: 'css' });
+    const size = page.viewportSize()!;
+    const sheet = await page.evaluate(() => document.querySelector('dialog[open]')?.scrollHeight);
+    // A sheet scrolls by itself, so the screen is longer for a moment to have all of it in the picture.
+    if (sheet) await page.setViewportSize({ ...size, height: Math.min(2000, Math.max(size.height, sheet + 40)) });
+    await page.screenshot({ path: test.info().outputPath(`${name}.png`), fullPage: !sheet, scale: 'css', animations: 'disabled' });
+    if (sheet) await page.setViewportSize(size);
   }
   const sideways = await page.evaluate(() => [document.documentElement, ...document.querySelectorAll('dialog[open]')].map((part) => part.scrollWidth - part.clientWidth));
   expect(Math.max(...sideways), `${name} scrolls sideways`).toBe(0);
