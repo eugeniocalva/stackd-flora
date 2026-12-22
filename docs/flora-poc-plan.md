@@ -162,7 +162,7 @@ So open data gives us scientific names, not everyday ones. What the library hold
   rating and number with what the source gives. Where a source only describes care in words,
   the test checks that it covers the topic, and the value is our reading of it. How easy a
   plant is, is our own judgement.
-- **130 genera with care**, so all 52,809 names have some, labelled "Care based on its
+- **130 genera with care**, so all 52,810 names have some, labelled "Care based on its
   genus". 21 genera have their own; the rest borrow the guide of a plant in the genus.
   Pet safety is judged for the whole genus, never borrowed.
 - **Photos** from Wikimedia Commons and iNaturalist for the 150, only with licences that

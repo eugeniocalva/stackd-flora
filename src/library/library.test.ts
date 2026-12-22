@@ -108,6 +108,7 @@ describe('the 150 guides', () => {
   test('there are 150, each with its own id, name and photo', () => {
     expect(GUIDES).toHaveLength(150);
     for (const key of ['id', 'name', 'common', 'about'] as const) expect(new Set(GUIDES.map((guide) => guide[key])).size, key).toBe(150);
+    for (const { id, name, common, also } of GUIDES) expect(also.filter((other, at) => [name, common, ...also.slice(0, at)].includes(other)), `${id} repeats a name`).toEqual([]);
     expect(Object.keys(photos).toSorted()).toEqual(GUIDES.map((guide) => guide.id).toSorted());
     const files = Object.keys(import.meta.glob('/public/plants/*.webp'));
     expect(files.toSorted()).toEqual(GUIDES.flatMap(({ id }) => [photoOf(id), smallPhotoOf(id)].map((path) => `/public${path}`)).toSorted());

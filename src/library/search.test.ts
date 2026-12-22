@@ -26,6 +26,29 @@ describe('finding a guide', () => {
     ])
       expect(ids(old), old).toContain(id);
   });
+  test('by the name it is filed under, which is the one botanists use now', () => {
+    for (const { id } of GUIDES) expect(ids(id.replaceAll('-', ' ')), id).toContain(id);
+  });
+  test('by the name on the label of a popular kind', () => {
+    for (const [label, id] of [
+      ['Neon pothos', 'epipremnum-aureum'],
+      ['Thai constellation', 'monstera-deliciosa'],
+      ['Hindu rope', 'hoya-carnosa'],
+      ['Philodendron Brasil', 'philodendron-hederaceum'],
+      ['Zebra cactus', 'haworthiopsis-attenuata'],
+    ])
+      expect(ids(label), label).toContain(id);
+  });
+  test('by the x of a hybrid, typed as a letter', () => {
+    expect(ids('Pelargonium x hortorum')).toEqual(['pelargonium-x-hortorum']);
+    expect(ids('Pelargonium × hortorum')).toEqual(['pelargonium-x-hortorum']);
+    expect(ids('xanadu')).toEqual(['philodendron-xanadu']);
+  });
+  test('by the plural', () => {
+    expect(ids('air plants')).toContain('tillandsia-ionantha');
+    expect(ids('snake plants')).toEqual(ids('snake plant'));
+    expect(ids('orchids')).toEqual(ids('orchid'));
+  });
   test('only by the start of a word', () => {
     expect(ids('onstera')).toEqual([]);
   });
@@ -56,7 +79,13 @@ describe('names without a guide', () => {
   test('found by scientific and everyday name', () => {
     expect(findNames('philodendron glor').map((entry) => entry.name)).toContain('Philodendron gloriosum');
     expect(findNames('octopus tree').map((entry) => entry.name)).toContain('Heptapleurum actinophyllum');
+    for (const query of ['peppermint', 'mentha x piperita']) expect(findNames(query)[0].name, query).toBe('Mentha ×piperita');
+    expect(findNames('adiantum x hybridum').map((entry) => entry.name)).toEqual(['Adiantum ×hybridum']);
     expect(findNames('')).toEqual([]);
+  });
+  test('Song of India is a plant of its own, not the dragon tree', () => {
+    expect(ids('song of india')).toEqual([]);
+    expect(findNames('song of india').map((entry) => entry.name)).toEqual(['Dracaena reflexa']);
   });
   test('those with an everyday name come first', () => {
     const named = findNames('philodendron').map((entry) => entry.common !== undefined);
@@ -65,8 +94,8 @@ describe('names without a guide', () => {
   });
   test('reads hybrids and second names', () => {
     expect(readNames('Mentha\t×piperita=Peppermint/Balm mint;arvensis\n')).toEqual([
-      { genus: 'Mentha', name: 'Mentha ×piperita', common: 'Peppermint', text: ' mentha piperita peppermint balm mint' },
-      { genus: 'Mentha', name: 'Mentha arvensis', common: undefined, text: ' mentha arvensis' },
+      { genus: 'Mentha', name: 'Mentha ×piperita', common: 'Peppermint', text: ' mentha piperita peppermint balm mint ' },
+      { genus: 'Mentha', name: 'Mentha arvensis', common: undefined, text: ' mentha arvensis ' },
     ]);
   });
 });

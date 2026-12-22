@@ -4,7 +4,7 @@ import type { Guide } from './types.ts';
 export const GUIDES: Guide[] = [
   {
     id: 'monstera-deliciosa', name: 'Monstera deliciosa', common: 'Swiss cheese plant', also: ['Split-leaf philodendron', 'Ceriman'],
-    find: 'Cutleaf Philodendron, Hurricane Plant, Mexican Breadfruit',
+    find: 'Cutleaf Philodendron, Hurricane Plant, Mexican Breadfruit, Thai Constellation',
     light: ['medium', 'bright'], copes: ['low', 'bright'], water: 'third', humidity: 'normal', lowest: 16, feed: 'monthly', soil: 'potting',
     pets: 'toxic', effort: 'easy', watch: [],
     about: 'A climber from the rainforests of Mexico and Central America, with huge leaves full of splits and holes. Its stems are heavy, so give it a sturdy pole.',
@@ -20,7 +20,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'epipremnum-aureum', name: 'Epipremnum aureum', common: 'Golden pothos', also: ["Devil's ivy", 'Marble queen'],
-    find: "Devil's Vine, Ivy Arum, Taro Vine, Scindapsus aureus",
+    find: "Devil's Vine, Ivy Arum, Taro Vine, Neon Pothos, Epipremnum pinnatum cv. aureum, Scindapsus aureus",
     light: ['medium', 'bright'], copes: ['low', 'bright'], water: 'third', humidity: 'normal', lowest: 10, feed: 'little', soil: 'potting',
     pets: 'toxic', effort: 'easy', watch: ['mealybugs', 'scale', 'rot'],
     about: 'Its vines trail from a shelf or climb a pole, and cuttings root in a glass of water. It survives low light, but the leaves lose their marbling.',
@@ -36,7 +36,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'philodendron-hederaceum', name: 'Philodendron hederaceum', common: 'Heartleaf philodendron', also: ['Sweetheart plant'],
-    find: 'Parlor Ivy, Philodendron micans, Philodendron oxycardium, Philodendron scandens, Philodendron scandens f. micans, Philodendron scandens subsp. oxycardium',
+    find: 'Parlor Ivy, Philodendron Brasil, Philodendron micans, Philodendron oxycardium, Philodendron scandens, Philodendron scandens f. micans, Philodendron scandens subsp. oxycardium',
     light: ['medium', 'medium'], copes: ['low', 'bright'], water: 'surface', humidity: 'normal', lowest: 10, feed: 'monthly', soil: 'potting',
     pets: 'toxic', effort: 'easy', watch: ['mealybugs', 'mites', 'scale', 'aphids', 'rot'],
     about: 'Glossy, heart-shaped leaves on long, trailing stems. A good choice for a dim room: it survives for long periods in very low light.',
@@ -98,7 +98,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'zamioculcas-zamiifolia', name: 'Zamioculcas zamiifolia', common: 'ZZ plant', also: ['Zanzibar gem'],
-    find: 'Aroid Palm, Emerald Palm, Eternity Plant, Zuzu Plant, Caladium zamiifolium, Zamioculcas lanceolata, Zamioculcas loddigesii',
+    find: 'Aroid Palm, Emerald Palm, Eternity Plant, ZZ Raven, Zuzu Plant, Caladium zamiifolium, Zamioculcas lanceolata, Zamioculcas loddigesii',
     light: ['medium', 'bright'], copes: ['low', 'bright'], water: 'dry', lowest: 16, feed: 'little', soil: 'potting',
     pets: 'toxic', effort: 'easy', watch: ['scale'],
     about: 'It stores water in thick underground stems, so a forgotten watering does no harm but wet soil does. In winter, water it only about once a month.',
@@ -131,7 +131,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'aglaonema', name: 'Aglaonema', common: 'Chinese evergreen', also: [],
-    find: 'Golden Evergreen, Philippine Evergreen, Poison Dart Plant, Aglaonema commutatum',
+    find: 'Golden Evergreen, Philippine Evergreen, Poison Dart Plant, Silver Bay, Aglaonema commutatum',
     light: ['low', 'medium'], copes: ['low', 'bright'], water: 'surface', humidity: 'normal', lowest: 16, feed: 'monthly', soil: 'potting',
     pets: 'toxic', effort: 'easy', watch: ['mealybugs', 'mites', 'scale', 'aphids', 'rot'],
     about: 'One of the easiest plants for a room with little light. It dislikes cold water and draughts, and gets leggy with age.',
@@ -139,7 +139,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'alocasia-x-mortfontanensis', name: 'Alocasia × amazonica', common: 'African mask plant', also: ['Elephant ear', 'Alocasia Polly'],
-    find: "Amazon Elephant's Ear, Amazonica Alocasia, Alocasia x amazonica",
+    find: "Amazon Elephant's Ear, Amazonica Alocasia, Alocasia x amazonica, Alocasia x mortfontanensis",
     light: ['medium', 'bright'], copes: ['medium', 'bright'], water: 'surface', humidity: 'high', lowest: 16, feed: 'monthly', soil: 'potting',
     pets: 'toxic', effort: 'fussy', watch: ['mealybugs', 'mites', 'aphids', 'rot'],
     about: 'Dark leaves with very bright veins, bred in France. It can stand outside in summer; bring it in before the first frost and water it less in winter.',
@@ -194,8 +194,8 @@ export const GUIDES: Guide[] = [
     from: { light: 'nc', water: 'nc', humidity: 'nc', lowest: 'nc', feed: 'ga', soil: 'nc ga', pets: 'nc tn me', watch: 'nc' },
   },
   {
-    id: 'dracaena-reflexa-var-angustifolia', name: 'Dracaena marginata', common: 'Dragon tree', also: ['Dracaena marginata', 'Madagascar dragon tree'],
-    find: 'Malaysian Dracaena, Red-marginated Dracaena, Straight-marginated Dracaena, Cordyline marginata, Pleomele marginata, Dracaena reflexa',
+    id: 'dracaena-reflexa-var-angustifolia', name: 'Dracaena marginata', common: 'Dragon tree', also: ['Dracaena reflexa var. angustifolia', 'Madagascar dragon tree'],
+    find: 'Malaysian Dracaena, Red-marginated Dracaena, Straight-marginated Dracaena, Cordyline marginata, Pleomele marginata',
     light: ['medium', 'bright'], copes: ['low', 'bright'], water: 'third', humidity: 'normal', lowest: 10, feed: 'little', soil: 'potting',
     pets: 'toxic', effort: 'easy', watch: ['mites', 'thrips', 'spots'],
     about: 'A slow, narrow tree that reaches about 1.8 metres indoors. Fluoride in tap water discolours its leaves, so use rainwater or distilled water.',
@@ -514,8 +514,8 @@ export const GUIDES: Guide[] = [
     from: { light: 'nc ga ne', water: 'nc ga', humidity: 'nc ga', lowest: 'ga', feed: 'ga', soil: 'nc', pets: 'nc tn cl fl', watch: 'nc' },
   },
   {
-    id: 'peperomia-argyraea', name: 'Peperomia argyraea', common: 'Watermelon peperomia', also: ['Watermelon begonia'],
-    find: 'Watermelon Plant, Peperomia argyreia, Peperomia arifolia var argyreia, Peperomia sandersii',
+    id: 'peperomia-argyraea', name: 'Peperomia argyreia', common: 'Watermelon peperomia', also: ['Watermelon begonia'],
+    find: 'Watermelon Plant, Peperomia argyraea, Peperomia arifolia var argyreia, Peperomia sandersii',
     light: ['medium', 'bright'], copes: ['medium', 'bright'], water: 'surface', lowest: 10, feed: 'monthly', soil: 'potting',
     pets: 'safe', effort: 'easy', watch: ['mealybugs', 'scale', 'aphids', 'rot'],
     about: 'Striped leaves like the rind of a watermelon, on red stems. It likes a tight pot, so it rarely needs repotting.',
@@ -749,7 +749,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'hoya-carnosa', name: 'Hoya carnosa', common: 'Wax plant', also: ['Porcelain flower'],
-    find: 'Honey Plant, Porcelainflower, Hoya compacta, Hoya intermedia, Hoya motoskei',
+    find: 'Hindu Rope, Honey Plant, Porcelainflower, Hoya compacta, Hoya intermedia, Hoya motoskei',
     light: ['medium', 'bright'], copes: ['medium', 'bright'], water: 'third', humidity: 'normal', lowest: 10, feed: 'monthly', soil: 'airy',
     pets: 'safe', effort: 'easy', watch: ['mealybugs', 'mites', 'gnats'],
     about: "A vine that grows on trees in the wild. Cold water shocks it, so use water at room temperature, and don't repot it while it is in bud.",
@@ -932,7 +932,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'haworthiopsis-attenuata', name: 'Haworthiopsis attenuata', common: 'Zebra haworthia', also: ['Haworthia'],
-    find: 'Zebra Plant, Aloe attenuata, Haworthia attenuata, Haworthia pumila subsp. attenuata, Haworthia fasciata',
+    find: 'Zebra Cactus, Zebra Plant, Aloe attenuata, Haworthia attenuata, Haworthia pumila subsp. attenuata, Haworthia fasciata',
     light: ['bright', 'bright'], copes: ['low', 'bright'], water: 'dry', humidity: 'dry', lowest: 10, feed: 'little', soil: 'gritty',
     pets: 'safe', effort: 'easy', watch: ['mealybugs', 'scale', 'rot', 'spots'],
     about: 'A small, slow succulent with white stripes that can live for 50 years. It puts up with less light than most succulents.',

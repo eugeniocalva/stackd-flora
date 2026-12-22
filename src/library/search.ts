@@ -22,7 +22,7 @@ export interface Name {
 }
 
 /** How many names names.txt holds. A test counts them. */
-export const NAME_COUNT = 52_809;
+export const NAME_COUNT = 52_810;
 
 /** Each line is a genus, a tab, then its species: "gloriosum=Velvet philodendron/Another name;hastatum". */
 export function readNames(lines: string): Name[] {
@@ -35,7 +35,7 @@ export function readNames(lines: string): Name[] {
       return species.split(';').map((entry) => {
         const [epithet, common] = entry.split('=');
         const rest = /^[a-z]+$/.test(entry) ? entry : plain(entry);
-        return { genus, name: `${genus} ${epithet}`, common: common?.split('/')[0], text: start + rest };
+        return { genus, name: `${genus} ${epithet}`, common: common?.split('/')[0], text: `${start}${rest} ` };
       });
     });
 }
@@ -44,18 +44,21 @@ let names: Name[] | undefined;
 /** Read once, at the first search. */
 export const allNames = () => (names ??= readNames(file));
 
-/** Every word has to start a word of the plant's names. */
-const has = (text: string, words: string[]) => words.every((word) => text.includes(` ${word}`));
-const wordsOf = (query: string) => plain(query).split(' ').filter(Boolean);
+/** Every word has to start a word of the plant's names, or be the plural of one: "air plants" finds the air plant. */
+const has = (text: string, words: string[]) =>
+  words.every((word) => text.includes(` ${word}`) || (/[^s]s$/.test(word) && text.includes(` ${word.slice(0, -1)} `)));
+/** People type the × of a hybrid as the letter x, and the names here have neither. */
+const wordsOf = (query: string) => plain(query).split(' ').filter((word, at) => word && (word !== 'x' || at === 0));
 
 const byCommon = [...GUIDES].sort((a, b) => a.common.localeCompare(b.common, 'en'));
-const texts = new Map(byCommon.map((guide) => [guide, ` ${plain([guide.common, guide.name, ...guide.also, guide.find].join(' '))}`]));
+const texts = new Map(byCommon.map((guide) => [guide, ` ${plain([guide.common, guide.name, ...guide.also, guide.find].join(' '))} `]));
 
 /** Guides in alphabetical order; those whose everyday name starts with the query come first. */
 export function findGuides(query: string): Guide[] {
   const words = wordsOf(query);
   const found = byCommon.filter((guide) => has(texts.get(guide)!, words));
-  const first = (guide: Guide) => plain(guide.common).startsWith(words.join(' '));
+  const start = words.join(' ').replace(/([^s])s$/, '$1');
+  const first = (guide: Guide) => plain(guide.common).startsWith(start);
   return words.length ? [...found.filter(first), ...found.filter((guide) => !first(guide))] : found;
 }
 
