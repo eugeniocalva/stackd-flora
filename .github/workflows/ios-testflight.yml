@@ -1,0 +1,176 @@
+# Builds Flora for the iPhone and sends it to TestFlight, on GitHub's Macs.
+# Adapted from Stack'd Finance. Setup and first run: docs/testflight.md.
+#
+# MANUAL ONLY. There is deliberately no push or pull_request trigger here, so
+# nothing a fork or a pull request does can reach the signing secrets.
+#
+# Secrets (Settings > Secrets and variables > Actions), the same as Finance:
+#   APPSTORE_API_KEY_ID      Key ID
+#   APPSTORE_API_ISSUER_ID   Issuer ID
+#   APPSTORE_API_KEY_P8      the whole AuthKey_XXXXXXXXXX.p8 file
+# The key needs the ADMIN role. An App Manager key builds, then fails at export
+# with "Cloud signing permission error".
+#
+# The version comes from package.json, the build number from this run's number.
+name: iOS to TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: 'Send it to TestFlight (off = only build, sign and check)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      TEAM_ID: YA3DTZR26U
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Paths
+        run: |
+          echo "ARCHIVE=$RUNNER_TEMP/App.xcarchive" >> "$GITHUB_ENV"
+          echo "EXPORT_DIR=$RUNNER_TEMP/export" >> "$GITHUB_ENV"
+          echo "KEY_PATH=$RUNNER_TEMP/private_keys/AuthKey.p8" >> "$GITHUB_ENV"
+          echo "VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
+
+      - name: Check the secrets are present
+        env:
+          KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          KEY_P8: ${{ secrets.APPSTORE_API_KEY_P8 }}
+        run: |
+          missing=0
+          [ -n "$KEY_ID" ] || { echo "::error::secret APPSTORE_API_KEY_ID is not set"; missing=1; }
+          [ -n "$ISSUER_ID" ] || { echo "::error::secret APPSTORE_API_ISSUER_ID is not set"; missing=1; }
+          case "$KEY_P8" in
+            *"BEGIN PRIVATE KEY"*"END PRIVATE KEY"*) ;;
+            *) echo "::error::secret APPSTORE_API_KEY_P8 must be the whole .p8 file, BEGIN and END lines included"; missing=1 ;;
+          esac
+          exit $missing
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npx cap sync ios
+
+      - name: Install the API key and a build keychain
+        env:
+          KEY_P8: ${{ secrets.APPSTORE_API_KEY_P8 }}
+        run: |
+          mkdir -p "$(dirname "$KEY_PATH")"
+          umask 077
+          printf '%s\n' "$KEY_P8" > "$KEY_PATH"
+          KEYCHAIN="$RUNNER_TEMP/build.keychain-db"
+          KC_PASS="$(uuidgen)"
+          echo "::add-mask::$KC_PASS"
+          security create-keychain -p "$KC_PASS" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KC_PASS" "$KEYCHAIN"
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          security default-keychain -s "$KEYCHAIN"
+          echo "KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
+
+      # Signed "ad hoc" here and for real at export. Automatic signing at this
+      # point made a new certificate on every run until Finance hit Apple's limit.
+      - name: Archive
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$ARCHIVE" \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            PROVISIONING_PROFILE_SPECIFIER= | tail -n 200
+
+      - name: Check the archive
+        run: |
+          APP="$ARCHIVE/Products/Applications/App.app"
+          read_plist() { /usr/libexec/PlistBuddy -c "Print $1" "$APP/Info.plist"; }
+          fail() { echo "::error::$1"; exit 1; }
+          sdk="$(read_plist DTSDKName)"
+          echo "$sdk, version $(read_plist CFBundleShortVersionString), build $(read_plist CFBundleVersion)"
+          # Apple refuses apps built with an older SDK (ITMS-90725).
+          [ "$(echo "$sdk" | sed -E 's/^iphoneos([0-9]+).*/\1/')" -ge 27 ] || fail "built with $sdk, not iOS 27"
+          [ "$(read_plist CFBundleIdentifier)" = com.stackd.flora ] || fail "the bundle ID is not com.stackd.flora"
+          [ "$(read_plist CFBundleShortVersionString)" = "$VERSION" ] || fail "the version is not $VERSION"
+          [ -f "$APP/public/index.html" ] || fail "the app's screens are missing"
+          ls "$APP"/AppIcon*.png >/dev/null 2>&1 || fail "no app icon: App Store Connect would refuse it"
+          [ -n "$(read_plist NSCameraUsageDescription)" ] || fail "no camera text: iOS would end the app at the first reading"
+          [ -f "$APP/PrivacyInfo.xcprivacy" ] || fail "PrivacyInfo.xcprivacy is not in the app"
+          grep -q LightMeterPlugin "$APP/capacitor.config.json" || fail "the light meter is not registered"
+
+      - name: Export and sign (nothing is sent yet)
+        env:
+          KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          xcodebuild -exportArchive \
+            -archivePath "$ARCHIVE" \
+            -exportPath "$EXPORT_DIR" \
+            -exportOptionsPlist ios/ExportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER_ID" | tail -n 100
+
+      - name: Check the signed app
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          IPA="$(ls "$EXPORT_DIR"/*.ipa | head -n 1)"
+          [ -f "$IPA" ] || fail "no .ipa was exported"
+          unzip -q "$IPA" -d "$RUNNER_TEMP/ipa"
+          APP="$(ls -d "$RUNNER_TEMP"/ipa/Payload/*.app | head -n 1)"
+          codesign -dvv "$APP" 2>&1 | grep -q 'Authority=Apple Distribution' || fail "not signed with an Apple Distribution certificate"
+          ENTS="$RUNNER_TEMP/entitlements.plist"
+          codesign -d --entitlements "$ENTS" --xml "$APP" 2>/dev/null
+          [ "$(plutil -extract get-task-allow raw -o - "$ENTS" 2>/dev/null || echo absent)" != "true" ] || fail "this is a development build"
+          echo "ipa OK: $(du -h "$IPA" | cut -f1), version $VERSION, build $GITHUB_RUN_NUMBER"
+
+      - name: Send to TestFlight
+        if: ${{ inputs.upload }}
+        env:
+          KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          cp ios/ExportOptions.plist "$RUNNER_TEMP/ExportOptions-upload.plist"
+          /usr/libexec/PlistBuddy -c 'Set :destination upload' "$RUNNER_TEMP/ExportOptions-upload.plist"
+          xcodebuild -exportArchive \
+            -archivePath "$ARCHIVE" \
+            -exportPath "$RUNNER_TEMP/upload" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions-upload.plist" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER_ID" | tail -n 100
+
+      - name: Remove the key and the keychain
+        if: ${{ always() }}
+        run: |
+          rm -f "$KEY_PATH"
+          if [ -n "${KEYCHAIN:-}" ]; then security delete-keychain "$KEYCHAIN" || true; fi

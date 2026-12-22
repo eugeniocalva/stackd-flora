@@ -1,0 +1,69 @@
+# Compiles the iPhone app and starts it on a pretend iPhone, light and dark.
+# No Apple account and no secrets needed.
+#
+# Mac minutes are free on a public repository and count against the plan on a
+# private one, so this only runs when the iPhone side changed, or by hand.
+name: iPhone
+
+on:
+  push:
+    paths:
+      - 'ios/**'
+      - 'plugins/**'
+      - 'capacitor.config.json'
+      - 'package-lock.json'
+      - '.github/workflows/iphone.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync ios
+
+      - name: Compile
+        run: |
+          set -o pipefail
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          DEVICE="$(xcrun simctl list devices available -j | node tools/simulator.mjs)"
+          [ -n "$DEVICE" ] || { echo "::error::no iPhone simulator on this Mac"; exit 1; }
+          echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
+          xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination "id=$DEVICE" -derivedDataPath "$RUNNER_TEMP/build" | tail -n 150
+
+      - name: Start it and take pictures
+        run: |
+          APP="$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/App.app"
+          grep -q LightMeterPlugin "$APP/capacitor.config.json" || { echo "::error::the light meter is not registered"; exit 1; }
+          mkdir pictures
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" "$APP"
+          for look in light dark; do
+            xcrun simctl ui "$DEVICE" appearance "$look"
+            PID="$(xcrun simctl launch --terminate-running-process "$DEVICE" com.stackd.flora | awk '{print $2}')"
+            sleep 20
+            xcrun simctl io "$DEVICE" screenshot "pictures/$look.png"
+            kill -0 "$PID" || { echo "::error::the app closed itself after starting"; exit 1; }
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures
+          path: pictures
+          if-no-files-found: ignore

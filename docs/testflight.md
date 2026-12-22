@@ -1,0 +1,64 @@
+# FL-0 on your iPhone
+
+Flora is built on GitHub's Macs, because Apple's tools do not run on Windows. No build has been
+made yet, so the first run may turn up something to fix.
+
+- Name under the icon: **Flora**
+- Bundle ID: `com.stackd.flora`, permanent once a build is uploaded
+- Version: `version` in `package.json`. The build number is the number of the workflow run
+
+## Once
+
+1. **GitHub repository.** Pushing the project starts two checks that need nothing from Apple:
+   *Check* runs all tests, and *iPhone* compiles the app and takes two pictures of it on a
+   pretend iPhone. Both should be green before you go on.
+2. **App ID.** In [Apple's developer portal](https://developer.apple.com/account/resources/identifiers/list),
+   Identifiers > + > App IDs > App, with the bundle ID above ("Explicit"). Tick WeatherKit twice:
+   once in the Capabilities tab and once in the App Services tab. Apple
+   [needs both](https://developer.apple.com/help/account/services/weatherkit). Flora only uses
+   weather from FL-5, but this saves you a second visit.
+3. **App record.** In App Store Connect, Apps > + > New App: iOS, name Stack'd Flora, the bundle
+   ID above, any SKU. The name must be free in the whole App Store. If it is taken, add a word;
+   the name under the icon stays Flora.
+4. **Secrets.** In the GitHub repository, Settings > Secrets and variables > Actions, add the
+   three values Stack'd Finance uses: `APPSTORE_API_KEY_ID`, `APPSTORE_API_ISSUER_ID` and
+   `APPSTORE_API_KEY_P8` (the whole file). GitHub never shows a saved secret again, and Apple
+   offers the `.p8` file for download only once. If you no longer have it, make a new key with
+   the Admin role in App Store Connect > Users and Access > Integrations.
+5. **Encryption.** `ITSAppUsesNonExemptEncryption` is `false` in `Info.plist`, because Flora has
+   no encryption of its own. That is your declaration to Apple, so check that you agree.
+
+## Each build
+
+1. Actions > iOS to TestFlight > Run workflow, with **upload** off. It builds, signs and checks
+   the app, and sends nothing to TestFlight.
+2. If that is green, run it again with **upload** on. The build shows up in App Store Connect >
+   TestFlight within the hour. Add yourself to an internal group there once.
+
+A build stops opening 90 days after its upload.
+
+## The experiment: 30 readings
+
+You need a lux meter and one sheet of white printer paper. Use the same sheet, and the same phone
+case, for every reading.
+
+1. Pick at least 3 spots, and spread the readings from a dark corner to direct sun: about six in
+   each light band. The log on the Light tab counts them.
+2. Set the meter to **lux**, not fc. If its display says ×10 or ×100, type the whole number.
+3. Lay the phone flat, screen up, with the meter beside it at the same height. Cover the front
+   camera with the paper. The meter stays uncovered.
+4. Tap Measure light and step back. When the phone buzzes, read the meter and type its number.
+5. If Flora says the light kept changing, tap **Throw this reading away** and measure again.
+
+After 30 readings the Light tab gives the verdict. 9 in 10 must be within 25% of the meter or in
+the right band. Then tap **Share the log** and send me the text: it holds the raw camera numbers,
+so I can try a better formula without you measuring again.
+
+## What only a real iPhone can show
+
+- The camera question appears once. After "Don't Allow", Flora says where to switch it on.
+- The screen is fully black while it measures, and the phone buzzes at the end.
+- In a very dark spot, "Off target by" is below zero. If it is above zero, the formula has that
+  sign the wrong way round.
+- Share the log opens the iPhone's share sheet.
+- The readings are still there after you close the app and restart the phone.

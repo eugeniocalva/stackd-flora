@@ -1,0 +1,90 @@
+/* The same names as Stack'd Finance (src/styles/variables.css), with Flora's values.
+   Each colour has one job: green acts or says "good", blue is water, amber is light,
+   terracotta is danger. An icon or a word always says it too.
+   Every text colour is at least 4.5:1 on every background, with one exception:
+   never put --text-tertiary on --bg-surface-dim. */
+:root {
+  color-scheme: light dark;
+
+  --bg-base: #f4f7f2;
+  --bg-surface: #ffffff;
+  --bg-surface-sunken: #e9f0e6;
+  --bg-surface-dim: #dae5d6;
+  --bg-quiet: var(--bg-surface-sunken);
+
+  --text-primary: #17211b;
+  --text-secondary: #45584b;
+  --text-tertiary: #586b5d;
+
+  --color-primary: #1f5c3a;
+  --color-primary-dim: #17472d;
+  --color-primary-bg: #e0eee3;
+  --text-on-primary: #ffffff;
+  --color-water: #2b5f9e;
+  --color-water-bg: #e5eef8;
+  --color-sun: #7d5300;
+  --color-sun-bg: #fbf0d9;
+  --sun-fill: #e0a526;
+  --color-alert: #a63f22;
+  --color-alert-bg: #fbe9e3;
+
+  --color-border: #dde6da;
+  --color-field: #7d9183; /* 3:1 on a card, so an empty field is visible */
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --shadow-float: 0 12px 32px rgba(23, 33, 27, 0.12);
+
+  --leaf: #2f7a4f;
+  --leaf-2: #6fae84;
+  --leaf-line: #1d5a37;
+
+  --font-body: Inter, system-ui, -apple-system, sans-serif;
+  --font-display: Manrope, system-ui, -apple-system, sans-serif;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-base: #000000;
+    --bg-surface: #121814;
+    --bg-surface-sunken: #0a0e0b;
+    --bg-surface-dim: #212b24;
+    --bg-quiet: var(--bg-surface-dim); /* sunken all but vanishes on a dark card */
+
+    --text-primary: #f1f5f1;
+    --text-secondary: #a6b4a9;
+    --text-tertiary: #8b998e;
+
+    --color-primary: #8fd3a2;
+    --color-primary-dim: #7cc592;
+    --color-primary-bg: #15301f;
+    --text-on-primary: #06240f;
+    --color-water: #8ab4f0;
+    --color-water-bg: #142236;
+    --color-sun: #f0c060;
+    --color-sun-bg: #2e2410;
+    --sun-fill: #d9a336;
+    --color-alert: #f39a7d;
+    --color-alert-bg: #361a12;
+
+    --color-border: #232d26;
+    --color-field: #5f7165;
+    --glass-bg: rgba(18, 24, 20, 0.86);
+    --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.5);
+
+    --leaf: #4f9f70;
+    --leaf-2: #8cc9a0;
+    --leaf-line: #2b6b45;
+  }
+}

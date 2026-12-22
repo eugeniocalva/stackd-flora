@@ -1,0 +1,49 @@
+# Stack'd Flora
+
+An iPhone app that keeps indoor and balcony plants alive. You register your plants, measure the
+light where they stand, and get told which ones to check today. Everything stays on the phone, and
+there is no account.
+
+> **Not open source.** © 2026 Stack'd Development Studio. All rights reserved. No licence to use,
+> copy or redistribute the code is granted.
+>
+> The fonts in `src/fonts/` are not ours: Inter (© 2016 The Inter Project Authors) and Manrope
+> (© 2019 The Manrope Project Authors), both under the
+> [SIL Open Font License](https://openfontlicense.org).
+
+**Now: FL-0**, an experiment to find out whether an iPhone camera can measure light well enough.
+Everything else is still a plan: [docs/flora-poc-plan.md](docs/flora-poc-plan.md).
+
+## Run it
+
+```
+npm install
+npm run dev
+```
+
+Open http://localhost:5190. A browser cannot measure light, so there you choose a pretend place.
+
+| Command | What it does |
+|---|---|
+| `npm test` | Tests the light maths, the score and the measuring steps |
+| `npm run test:e2e` | Builds the app and tries it at two iPhone sizes. Needs `npx playwright install chromium` once |
+| `npm run lint` | Checks the code style |
+| `node tools/icons.mjs` | Redraws the app icon and launch pictures from `public/icon.svg` |
+
+## On the iPhone
+
+See [docs/testflight.md](docs/testflight.md). Do not run `npx cap sync` on Windows: it needs a kind
+of link that Windows refuses. GitHub's Macs run it for every build.
+
+## Where things are
+
+```
+src/engine/            light maths and the score: plain functions, no screens
+src/native/            the light meter: the iPhone's, or a pretend one in the browser
+src/store/             what is saved on the phone
+src/screens/, src/ui/  screens and their parts
+src/text/en.ts         every word the app shows
+plugins/stackd-flora/  the Swift light meter
+ios/                   the Xcode project
+tests/e2e/             whole flows at iPhone size
+```

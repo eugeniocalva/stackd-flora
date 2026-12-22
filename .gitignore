@@ -1,0 +1,18 @@
+node_modules
+dist/
+*.log
+*.local
+.DS_Store
+.claude/
+.idea/
+.vscode/
+test-results/
+playwright-report/
+vite.config.ts.timestamp-*
+
+# Secrets never belong here. The App Store keys live in GitHub's secrets.
+.env*
+*.p8
+
+# A link that `cap sync ios` makes on the Mac
+ios/App/CapApp-SPM/symlinks/

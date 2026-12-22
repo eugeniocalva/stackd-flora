@@ -1,0 +1,309 @@
+# Stack'd Flora POC: plan
+
+Status: approved 2026-12-22. FL-0 is built but not on an iPhone yet, see section 8. The look
+is in [flora-look.html](flora-look.html) (four static screens, light and dark).
+
+Stack'd Flora is an iPhone app that keeps indoor and balcony plants alive. You register
+your plants, measure the light where they stand, and get told which ones to check today.
+Everything stays on the phone. There is no account.
+
+**The idea that ties it together:** most apps remind you to *water*. Flora reminds you to
+*check the soil*, asks "dry or still moist?", and learns from the answer. Overwatering is
+the most common way houseplants die [1], and university guidance is explicit: do not
+water by the calendar [2].
+
+## 1. What the POC has to prove
+
+| Question | We say yes when |
+|---|---|
+| Can an iPhone read light well enough? | It is within 25% of a lux meter, or at least in the right light band, in 9 of 10 readings |
+| Are the reminders well timed? | By the second week, 7 of 10 checks find dry soil |
+| Is adding a plant quick? | Under 30 seconds with a name, a spot and a pot |
+| Is it safe to rely on? | Two weeks of real use with no lost data |
+
+## 2. Decisions (owner, 2026-12-22)
+
+| # | Decision |
+|---|---|
+| D1 | A real app, **iPhone only**. Builds go to TestFlight through GitHub, as Finance does |
+| D2 | React, TypeScript and Capacitor, like Stack'd Trip. A small Swift plugin does light and weather |
+| D3 | Plant data: about 150 care guides we write, plus open-data names that take their care from their genus |
+| D4 | Collection, wishlist, ordered and past plants, with share cards. No accounts and no server |
+| D5 | No photo AI. Finding a problem works by rules on the phone |
+| D6 | For everyday owners. Collector fields are optional and out of the way |
+| D7 | Indoor and balcony plants. Each spot is marked indoor or outdoor |
+
+## 3. What we take from the apps you linked
+
+| App | What it does well | What Flora does |
+|---|---|---|
+| **GrowSpot** [3] | Reads light with paper over the front camera, scores a plant against a spot, warns when it is a bad time to measure | Same method. We turn it round too: measure a spot, then see which of your plants and wishlist plants would live there |
+| **Pollinator Patch** [4] | "Keep it alive": frost alerts, "skip watering, it rained", a check-in days after planting. Care is free | All three, plus a rescue plan when something looks wrong |
+| **Rare plant tracker** (Reddit) | Not readable, see Q1. Closest match found: Cucullata and Leafolio [5][6], with wishlist, ordered and archived plants, price, seller and cuttings | The same statuses, and those fields in an optional Collector section |
+| **Plant Passage** (Reddit) | Not readable, and no trace of it elsewhere. See Q1 | Weather-aware watering, designed from the other apps and university sources |
+
+What people complain about elsewhere, and how we avoid it:
+
+- **Planta** (4.8 stars, about 115,000 ratings) [7]: reviews say schedules ignore repeated
+  snoozes, and a plant's type cannot be changed once added. In Flora, "still moist"
+  changes the schedule, and everything about a plant can be edited.
+- **GrowSpot**: the one written review is about hitting the paywall at the third plant.
+  The POC has no limits, and I suggest care never sits behind a paywall later.
+
+## 4. Features
+
+### In the POC
+
+| Area | What you can do |
+|---|---|
+| **Today** | See which plants to check, answer "dry" or "still moist", see weather alerts and new-plant check-ins |
+| **Plants** | Add a plant from the library or by hand. Move it between At home, Wishlist, Ordered and Past. Keep dated photos, notes and a care history |
+| **Library** | Search about 35,000 plant names offline. Filter by light, pet safety and difficulty |
+| **Light** | Measure a spot, save it, see who would live there. Asks for a new reading when the season has changed |
+| **Watering** | A date per plant that explains itself: "December +3 days, terracotta pot −2 days" |
+| **Weather** | Frost and heat alerts for balcony plants, rain counted as watering, slower watering on short days |
+| **Keep it alive** | Settling-in check-ins on days 3, 7, 14 and 30, a symptom check, rescue plans with follow-ups |
+| **Share and backup** | A picture card of a plant or your wishlist, and a backup file with your data and photos |
+
+### Suggested next, in this order
+
+1. **Holiday mode:** a card for whoever waters while you are away.
+2. **Home Screen widget:** today's checks. Finance already has the widget groundwork.
+3. **Photo identification** with Pl@ntNet: free up to 500 a day, commercial use allowed [8].
+   Needs a small server to protect the key.
+4. **Grow-light mode** for the light meter, and cuttings tracked from their mother plant.
+5. **Connecting with growers.** Apple requires filtering, reporting, blocking and published
+   contact details for any user content [9], so this is a project of its own.
+
+### Left out on purpose
+
+- **Streaks and points for watering.** They reward the habit that kills plants.
+- **A health score in percent.** A plant is "doing well", "to watch" or "needs help",
+  always with the reason next to it.
+
+## 5. How the hard parts work
+
+### Watering
+
+`days until next check = base × light × season × pot size × pot material × air × learned`
+
+- **Base** comes from the care guide. The rest are multipliers, held between 0.4 and 2.5
+  in total. Example: 8 days × 1.4 (December) × 0.8 (terracotta) × 1.15 (moist last time)
+  = 10 days. The plant page shows each step in days.
+- **The direction of each factor is sourced** [2]: more light, heat and dry air shorten
+  the wait; clay pots dry faster; oversized pots stay wet. **The numbers are my starting
+  values.** No source publishes them, so the trial in FL-7 tunes them.
+- **Learning:** "still moist" stretches the interval by 15% and asks again after a few days.
+  "It was bone dry" shortens it by 15%. The learned part stays between 0.5 and 2.
+- **Rain on an open balcony** counts in proportion to the pot: a full soak is about 15% of
+  the pot's depth. On an 18 cm deep pot that is 27 mm, so 11 mm of rain covers 40%.
+- Due dates are worked out from the care history and never stored, the same way Finance
+  never stores balances.
+
+### Light reading
+
+Apple does not open the iPhone's light sensor to ordinary apps; only approved research
+studies get it [10]. So Flora uses the front camera as the meter:
+
+1. Lay the phone where the plant will stand, with white printer paper over the camera.
+2. The plugin reads aperture, exposure time and ISO for about two seconds and works out
+   lux. No picture is taken or kept.
+3. The result is a band, with the number beside it, always called an estimate.
+
+| Band | Lux | Based on Maryland Extension [11] |
+|---|---|---|
+| Too dark | under 250 | under 25 foot-candles |
+| Low | 250 to 1,000 | 25 to 100 |
+| Medium | 1,000 to 5,000 | 100 to 500 |
+| Bright | 5,000 to 10,000 | 500 to 1,000 |
+| Direct sun | over 10,000 | over 1,000 |
+
+Extension services disagree on these limits (Illinois puts "medium" at 150 foot-candles
+[12]), so we use one source throughout. If the sun is low, the app says so and suggests
+midday. It does not promise a daily light total: one reading cannot give that honestly.
+
+**This is the riskiest part, so it comes first (FL-0).** If the camera is not accurate
+enough, we fall back to window direction and distance, plus typing in a lux meter value.
+
+### Weather
+
+- **Apple WeatherKit.** 500,000 calls a month are included in your developer membership,
+  and it needs iOS 16 or later [13]. We must show Apple's Weather mark and source link.
+- Open-Meteo is out: its free service does not allow commercial use [14].
+- Only a location goes to Apple. You type a city, or allow approximate location.
+- **Limit to know about:** without a server, alerts are planned from the last forecast the
+  phone fetched. iOS refreshes apps in the background only when it chooses, so someone who
+  has not opened Flora for days could miss a frost alert. The app will say this.
+
+### Keep it alive
+
+- **Settling in:** check-ins on days 3, 7, 14 and 30 after a plant arrives or is repotted.
+- **Symptom check:** what you see, where on the plant, wet or dry soil. The app combines
+  this with what it knows (last watering, light, season) and names the likely cause. The
+  soil question matters most, because overwatered plants look thirsty [15].
+- **Rescue plan:** three to five steps, with follow-ups until you mark it recovered or lost.
+- **Past plants** keep their history and the cause, so you can see a pattern.
+
+### Plant data
+
+I counted what open data really holds, for 68 houseplant genera on Wikidata (public domain):
+
+| | Species |
+|---|---|
+| Names | 35,475 |
+| With a photo | 5,357 |
+| With an English common name | 938 |
+| With an Italian common name | 13 |
+
+So open data gives us scientific names, not everyday ones. The plan:
+
+- **150 care guides** written by us, each fact with its source: light, watering, humidity,
+  lowest temperature, feeding, soil, toxicity, difficulty, common problems and everyday
+  names. A build check rejects a guide with a missing source.
+- **About 70 genus guides**, so any of the 35,000 names has sensible care, labelled
+  "Care based on its genus".
+- **Photos** from Wikimedia Commons for the 150, only with licences that allow it, with a
+  credits page like Stack'd Trip's.
+- **Pet safety** from university and veterinary sources. ASPCA's well-known list may not be
+  copied without written permission [16]. If we have no source, the app says "not known",
+  never "safe".
+
+Not used: Perenual (sells a commercial plan, but its terms forbid commercial use [17][18])
+and Trefle (growth data for about 1.5% of species [19]).
+
+### Reminders
+
+One notification a day at a time you choose ("3 plants to check: Monstera, Snake plant,
+Calathea"), plus frost and heat alerts the evening before. iOS holds at most 64 pending
+notifications per app [20]. Stack'd Minimalist already solves this in `src/reminders.js`;
+we reuse its approach.
+
+## 6. Design
+
+Flora keeps Finance's skeleton: the floating tab pill with a round + button, small
+uppercase section labels, 20 px cards, Inter for text and Manrope for headings and figures,
+and a dark theme on pure black. What changes:
+
+| Token | Finance | Flora light | Flora dark |
+|---|---|---|---|
+| Page | `#f4f7f9` cool grey | `#f4f7f2` sage white | `#000000` |
+| Card | `#ffffff` | `#ffffff` | `#121814` |
+| Main action | `#111111` black | `#1f5c3a` leaf | `#8fd3a2` |
+| Text | `#1a1e21` | `#17211b` | `#f1f5f1` |
+| Water | – | `#2b5f9e` | `#8ab4f0` |
+| Light | – | `#7d5300` | `#f0c060` |
+| Alert | `#ef4444` red | `#a63f22` terracotta | `#f39a7d` |
+
+- **Each colour has one job.** Green means act or good, blue is water, amber is light,
+  terracotta is danger. An icon or word always says it too.
+- **Your photos bring the colour.** Everything around them stays quiet.
+- **Improvements over Finance:** tabs have names, cards are flat with a thin border instead
+  of glass and shadow, and the + button is filled so it reads as the main action.
+- Text is at least 4.5:1 on every background, measured. The one exception found, tertiary
+  text on the dimmest green (4.4:1), is not allowed.
+
+Tabs: **Today, Plants, Light, Library**, and **+** to add a plant.
+
+## 7. How it is built
+
+```
+src/engine/     watering, light, weather, symptoms, reminders: plain functions, no screens
+src/data/       guides, genera, names (built and checked by tools/plants/)
+src/store/      state, saving, backup
+src/native/     light and weather: the iPhone plugin, or a simulator in the browser
+src/screens/    Today, Plants, Plant, Add, Light, Library, Symptoms, Settings
+src/ui/         cards, rows, buttons, sheets, tab bar
+plugins/stackd-flora/   the Swift plugin
+```
+
+- **Everything but light and weather runs in your PC's browser.** Those two get a simulator
+  there, so every screen can be reviewed without a phone.
+- **Saved as files, not browser storage.** iOS can clear a web view's storage; Finance
+  learned that the hard way. Each save writes a new file first, then swaps it in. This
+  comes with FL-2; the FL-0 light log sits in the iPhone's app settings (UserDefaults).
+- **Main records:** plant, spot, light reading, care event, rescue plan.
+- **Swift Package Manager, not CocoaPods.** CocoaPods stopped taking new versions on
+  2 December 2026 [21], and Capacitor 9 already defaults to Swift packages. Finance's
+  TestFlight workflow needs small changes for this.
+- **Versions checked today:** Capacitor 9.2, React 19.3, Vite 8.4, TypeScript 7.1.
+
+## 8. Phases
+
+Each phase ends with something you can try. FL-0 and FL-1 do not depend on each other.
+
+| Phase | What you get | Done when |
+|---|---|---|
+| **FL-0 Light experiment** | The app shell in the new look, on your iPhone, with a raw light screen | 30 readings against a lux meter in at least 3 spots. Then we decide: go or fall back |
+| **FL-1 Plant library** | 150 guides, genus guides, 35,000 names, search | Every guide passes the source check. You spot-check the plants you own |
+| **FL-2 Your plants** | Add, edit, photos, spots, wishlist, collector details | Data survives closing the app, a restart and an update |
+| **FL-3 Watering and Today** | Checks, learning, "why this date", the daily reminder | Engine tests cover every factor. A reminder arrives on a locked phone |
+| **FL-4 Light** | Guided reading, saved spots, "Who would live here" | The right band in 9 of 10 readings on your phone |
+| **FL-5 Weather** | Frost, heat, rain, short days | Alerts are right on replayed frost, heat and rain weeks, and on your real balcony |
+| **FL-6 Keep it alive** | Settling in, symptom check, rescue plans, past plants | Each common problem leads to the right cause in tests |
+| **FL-7 Trial** | Share cards, backup, accessibility pass, security review, TestFlight build | Two weeks with your real plants, checked against section 1 |
+
+Tests: engine rules in Vitest, whole flows in Playwright at iPhone size, and a short
+checklist on the phone for camera, notifications and weather.
+
+**FL-0 so far (2026-12-22)**
+
+- Built: the four tabs in the new look, the light screen, the Swift light meter, the score
+  and the GitHub builds. In a browser, a pretend light meter stands in for the camera.
+- Tested in the browser only. The Swift part has not been compiled yet, because that needs
+  GitHub's Mac.
+- Left: a GitHub repository, your Apple steps, and the 30 readings with a lux meter. All of
+  it is in [testflight.md](testflight.md).
+
+## 9. Risks
+
+| Risk | What we do |
+|---|---|
+| The camera is not accurate enough | Tested first, with a fallback ready |
+| iPhone models read differently | Calibrate on yours; other models show "not calibrated" until tested |
+| A care guide is wrong | Sources on every fact, and "Report a mistake" on each guide |
+| Someone relies on a frost alert that never came | Say plainly when the forecast is old. A server later removes the limit |
+| Writing 150 guides drags on | Ship the 60 most common first; the rest can follow during the trial |
+
+## 10. Questions for you
+
+Q1 is the one only you can answer. For the others, I go with the default unless you say
+otherwise.
+
+| # | Question | Default |
+|---|---|---|
+| **Q1** | Reddit blocks me, so I could not read your three threads. What did you like in the rare plant tracker and in Plant Passage? A few screenshots would do | I use the closest apps I could read |
+| Q2 | Public or private repository? Public means free Mac builds. Private uses up your GitHub plan's minutes | Public, all rights reserved, like Finance. The guides ship inside the app, so a private repository would not really hide them |
+| Q3 | Which iPhone and iOS version do you use? | iOS 17 or later |
+| Q4 | Which languages? | English in the POC, with all text ready to translate |
+| Q5 | Which plants do you own? They go into the first 60 guides and the trial | The most common houseplants |
+| Q6 | Do you have, or will you get, a lux meter? | Yes. Without one we can only compare spots with each other |
+| Q7 | When should the daily reminder come? | 09:00, changeable |
+| Q8 | How will it earn money later? | Nothing in the POC. Later a one-time unlock like Finance, never for care |
+| Q9 | Should we ask ASPCA for permission to use its list? | Not for the POC |
+| Q10 | Is the name "Stack'd Flora" final? | Yes, but we check the App Store for clashes first |
+
+## 11. Sources
+
+Read on 2026-12-22, except number 20, where I only saw a search summary.
+
+1. [Maryland Extension: ways to kill a houseplant](https://marylandgrows.umd.edu/2021/01/22/top-10-ways-to-kill-a-houseplant/)
+2. [UConn: houseplant watering recommendations](https://homegarden.cahnr.uconn.edu/factsheets/houseplant-watering-recommendations)
+3. [GrowSpot on the App Store](https://apps.apple.com/us/app/growspot-plant-care-light/id6780212433)
+4. [Pollinator Patch](https://www.thepollinatorpatchgarden.com/) and its [care page](https://www.thepollinatorpatchgarden.com/care)
+5. [Cucullata](https://cucullata.com/?lang=en)
+6. [Leafolio](https://leafolio.app/)
+7. [Planta on the App Store](https://apps.apple.com/us/app/planta-plant-garden-care/id1410126781). The reviews shown date from 2021 and 2024
+8. [Pl@ntNet API pricing](https://my.plantnet.org/pricing)
+9. [App Review Guidelines, 1.2](https://developer.apple.com/app-store/review/guidelines/)
+10. [Apple: SensorKit access](https://developer.apple.com/documentation/sensorkit/configuring-your-project-for-sensor-reading.md)
+11. [Maryland Extension: natural lighting for indoor plants](https://extension.umd.edu/resource/natural-lighting-indoor-plants)
+12. [Illinois Extension: houseplant lighting](https://extension.illinois.edu/houseplants/lighting)
+13. [Apple WeatherKit](https://developer.apple.com/weatherkit/)
+14. [Open-Meteo terms](https://open-meteo.com/en/terms)
+15. [Maryland Extension: overwatered indoor plants](https://extension.umd.edu/resource/overwatered-indoor-plants)
+16. [ASPCA legal information](https://www.aspca.org/about-us/legal-information)
+17. [Perenual API pricing](https://perenual.com/subscription-api-pricing)
+18. [Perenual terms of service](https://perenual.com/terms-of-service)
+19. [Trefle](https://trefle.io/). The 1.5% is read from the order of figures on its home page
+20. [Apple forums: 64 pending notifications](https://developer.apple.com/forums/thread/811171)
+21. [RevenueCat: CocoaPods to Swift Package Manager](https://www.revenuecat.com/docs/sdk-guides/capacitor-cocoapods-to-spm-migration)
