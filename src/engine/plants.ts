@@ -20,6 +20,16 @@ export interface Photo {
   on: Day;
 }
 
+/** What you found when you looked at a plant. It got water every time, unless it was still moist. */
+export const FINDINGS = ['dry', 'parched', 'unseen', 'moist'] as const;
+export type Finding = (typeof FINDINGS)[number];
+export interface Check {
+  id: string;
+  on: Day;
+  /** `parched` is bone dry. `unseen` means it was watered without a look at the soil. */
+  found: Finding;
+}
+
 export interface Spot {
   id: string;
   name: string;
@@ -44,6 +54,8 @@ export interface Plant {
   /** The id of the photo to show first. Otherwise that is the newest. */
   cover?: string;
   notes?: string;
+  /** In the order you noted them, which is not always the order of their days. */
+  checks?: Check[];
 
   /** For collectors. All of it is optional. */
   cultivar?: string;
@@ -71,6 +83,9 @@ export const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)),
 
 const two = (value: number) => String(value).padStart(2, '0');
 export const dayOf = (now: Date): Day => `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+/** Counted in Greenwich, where every day has 24 hours. */
+export const daysBetween = (from: Day, to: Day): number => (Date.parse(to) - Date.parse(from)) / 86_400_000;
+export const addDays = (day: Day, days: number): Day => new Date(Date.parse(day) + days * 86_400_000).toISOString().slice(0, 10);
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'en', { numeric: true });
 
@@ -102,10 +117,10 @@ export function freeName(name: string, plants: Plant[]): string {
 /** Whether a name is only what the kind of plant is called, perhaps with a number. Then it may change with the kind. */
 export const isNameOf = (name: string, kind: string) => name.startsWith(kind) && /^( \d+)?$/.test(name.slice(kind.length));
 
-/** Adds a plant, or replaces the one with the same id. That one keeps its photos: some may have been added since the form was opened. */
+/** Adds a plant, or replaces the one with the same id. That one keeps its photos and checks: some may have been added since the form was opened. */
 export function withPlant({ plants, spots }: Garden, plant: Plant): Garden {
   const there = plants.some((one) => one.id === plant.id);
-  return { spots, plants: there ? plants.map((one) => (one.id === plant.id ? { ...plant, photos: one.photos, cover: one.cover } : one)) : [...plants, plant] };
+  return { spots, plants: there ? plants.map((one) => (one.id === plant.id ? { ...plant, photos: one.photos, cover: one.cover, checks: one.checks } : one)) : [...plants, plant] };
 }
 
 export const withoutPlant = ({ plants, spots }: Garden, id: string): Garden => ({ spots, plants: plants.filter((plant) => plant.id !== id) });
@@ -115,6 +130,19 @@ export const changePlant = (garden: Garden, id: string, change: (plant: Plant) =
   ...garden,
   plants: garden.plants.map((plant) => (plant.id === id ? change(plant) : plant)),
 });
+
+/** Oldest first. Two of the same day stay in the order you noted them. */
+export const inOrder = (checks: Check[] = []): Check[] => checks.toSorted((a, b) => a.on.localeCompare(b.on));
+
+/** Adds a check, or replaces the one with the same id. */
+export const withCheck = (garden: Garden, id: string, check: Check): Garden =>
+  changePlant(garden, id, ({ checks = [], ...plant }) => ({
+    ...plant,
+    checks: checks.some((one) => one.id === check.id) ? checks.map((one) => (one.id === check.id ? check : one)) : [...checks, check],
+  }));
+
+export const withoutCheck = (garden: Garden, id: string, check: string): Garden =>
+  changePlant(garden, id, ({ checks = [], ...plant }) => ({ ...plant, checks: checks.filter((one) => one.id !== check) }));
 
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 

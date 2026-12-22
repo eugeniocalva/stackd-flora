@@ -57,5 +57,5 @@ export function keepGarden(files: Files) {
 }
 
 const kept = keepGarden(gardenFiles);
-export const { change: changeGarden, retry: retryGarden, opened: openedGarden } = kept;
+export const { change: changeGarden, retry: retryGarden, opened: openedGarden, watch: watchGarden, state: gardenNow } = kept;
 export const useGarden = (): GardenState => useSyncExternalStore(kept.watch, kept.state);

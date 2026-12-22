@@ -1,22 +1,37 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Plant } from './engine/plants.ts';
 import { Library, LIBRARY_START } from './screens/Library.tsx';
 import { Light } from './screens/Light.tsx';
+import type { Opened } from './screens/Opened.tsx';
 import { Plants, PLANTS_START } from './screens/Plants.tsx';
 import { PlantSheet, type Start } from './screens/PlantSheet.tsx';
 import { Today } from './screens/Today.tsx';
 import { openedGarden, useGarden } from './store/garden.ts';
+import { startReminders } from './store/reminder.ts';
 import { TabBar, type Tab } from './ui/TabBar.tsx';
+import type { Trail } from './ui/trail.ts';
 
 export default function App() {
   const { garden } = useGarden();
   const [tab, setTab] = useState<Tab>('today');
+  const [today, setToday] = useState<Trail<Opened>>([]);
   const [adding, setAdding] = useState<Start>();
   const [plants, setPlants] = useState(PLANTS_START);
   const [library, setLibrary] = useState(LIBRARY_START);
 
+  useEffect(
+    () =>
+      startReminders(() => {
+        setToday([]);
+        setTab('today');
+        window.scrollTo(0, 0);
+      }),
+    [],
+  );
+
   function go(next: Tab) {
     // As in other iPhone apps, tapping the open tab goes back to its first screen.
+    if (next === tab && tab === 'today') setToday([]);
     if (next === tab && tab === 'library') setLibrary((view) => ({ ...view, trail: [] }));
     if (next === tab && tab === 'plants') setPlants((view) => ({ ...view, trail: [] }));
     setTab(next);
@@ -37,7 +52,7 @@ export default function App() {
   return (
     <>
       <main>
-        {tab === 'today' && <Today openLight={() => go('light')} />}
+        {tab === 'today' && <Today trail={today} change={setToday} add={() => add({ status: 'home' })} openLight={() => go('light')} />}
         {tab === 'plants' && <Plants view={plants} change={(part) => setPlants((view) => ({ ...view, ...part }))} add={(status) => add({ status })} />}
         {tab === 'light' && <Light />}
         {tab === 'library' && <Library view={library} change={(part) => setLibrary((view) => ({ ...view, ...part }))} add={(kind) => add({ kind })} />}

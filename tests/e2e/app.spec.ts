@@ -26,7 +26,7 @@ async function measure(page: Page, spot: string) {
 test('the four tabs open and say which one is open', async ({ page }) => {
   await open(page);
   await expect(page.getByText('Tuesday 22 December')).toBeVisible();
-  for (const [name, title] of [['Plants', 'Your plants'], ['Light', 'Light meter'], ['Library', 'Plant library'], ['Today', 'One thing to test']]) {
+  for (const [name, title] of [['Plants', 'Your plants'], ['Light', 'Light meter'], ['Library', 'Plant library'], ['Today', 'Your plants, day by day']]) {
     await tab(page, name).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
     await expect(tab(page, name)).toHaveAttribute('aria-current', 'page');
@@ -106,7 +106,7 @@ for (const [place, title] of [
 
 test('gives a verdict after 30 readings, and deleting one takes it back', async ({ page }) => {
   await open(page, Array.from({ length: 30 }, (_, i) => sample(i, i < 3)));
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The test is done');
+  await expect(page.getByText('Compare the light meter')).toHaveCount(0); // it has done its work
   await tab(page, 'Light').click();
   await expect(page.getByText('The camera is accurate enough')).toBeVisible();
   await expect(page.getByText('27 of 30 good')).toBeVisible();

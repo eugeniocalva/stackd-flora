@@ -1,6 +1,6 @@
 // Taps through the app on GitHub's pretend iPhone, because nothing else there can (.github/workflows/iphone.yml
 // puts it in the page; no other build has it). It only runs when the app is started with a step to do:
-// "added" adds a plant with a photo, every other step expects to find that plant again.
+// "added" adds a plant with a photo and notes that it got water, every other step expects to find that plant again.
 (async () => {
   const { Filesystem, Preferences } = window.Capacitor.Plugins;
   const step = (await Preferences.get({ key: 'trial' })).value;
@@ -15,7 +15,7 @@
     throw new Error(`no ${what} on: ${document.body.innerText.replace(/\s+/g, ' ').slice(0, 300)}`);
   }
   const tap = async (name) =>
-    (await until(name, () => [...document.querySelectorAll('button')].findLast((one) => (one.ariaLabel ?? one.textContent).trim() === name))).click();
+    (await until(name, () => [...document.querySelectorAll('button')].findLast((one) => (one.ariaLabel ?? one.textContent).trim() === name && one.ariaDisabled !== 'true'))).click();
   const see = (part) => until(part, () => document.querySelector(part));
 
   async function add() {
@@ -44,6 +44,8 @@
     await until('pot', () => document.body.innerText.includes('Terracotta, 11 to 17 cm'));
     // Its own photo, from the phone's files: the guide's photo has another address.
     const photo = await until('photo', () => [...document.querySelectorAll('img.hero')].find((one) => one.complete && one.naturalWidth && !one.src.includes('/plants/')));
+    if (step === 'added') await tap('Dry, I watered it');
+    await until('watering', () => document.body.innerText.includes('Watered, it was dry'));
     report = `ok, photo ${photo.naturalWidth} x ${photo.naturalHeight} from ${photo.src.slice(0, 40)}`;
   } catch (error) {
     report = `failed: ${error.message}`;

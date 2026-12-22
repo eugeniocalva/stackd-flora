@@ -1,7 +1,7 @@
 import { BookOpen, ChevronRight, Droplet, ImagePlus, PawPrint, Pencil, Thermometer } from 'lucide-react';
 import { useState } from 'react';
 import { changePlant, dayOf, newestFirst, type Garden, type Photo, type Plant } from '../engine/plants.ts';
-import { careOfGenus, knownAs } from '../library/library.ts';
+import { careOf, knownAs } from '../library/library.ts';
 import type { Name } from '../library/search.ts';
 import type { Guide } from '../library/types.ts';
 import { changeGarden } from '../store/garden.ts';
@@ -13,6 +13,7 @@ import { PhotoInput } from '../ui/PhotoInput.tsx';
 import { PlantPicture } from '../ui/PlantPicture.tsx';
 import { useToday } from '../ui/useToday.ts';
 import { Page } from './Page.tsx';
+import { History, NextCheck } from './NextCheck.tsx';
 import { PhotoSheet } from './PhotoSheet.tsx';
 import { Fact, petsOfGenus, petsTone } from './PlantPage.tsx';
 import { PlantSheet } from './PlantSheet.tsx';
@@ -93,6 +94,8 @@ export function MyPlant({ garden, plant, back, open }: Props) {
         </button>
       )}
 
+      {plant.status === 'home' && <NextCheck garden={garden} plant={plant} today={today} />}
+
       <h2 className="label">{t.photos}</h2>
       <ul className="strip">
         <li>
@@ -109,6 +112,7 @@ export function MyPlant({ garden, plant, back, open }: Props) {
       </ul>
 
       <CareOf plant={plant} open={open} choose={() => setEditing(plant)} />
+      <History plant={plant} today={today} />
 
       {plant.notes && (
         <>
@@ -161,7 +165,8 @@ function Shot({ plant, photo, open }: { plant: Plant; photo: Photo; open: () => 
 /** The few things to know at a glance. The rest is in the guide. */
 function CareOf({ plant, open, choose }: { plant: Plant; open: (page: Guide | Name) => void; choose: () => void }) {
   const known = knownAs(plant);
-  if (!known) {
+  const care = careOf(plant);
+  if (!known || !care) {
     return (
       <>
         <h2 className="label">{t.care}</h2>
@@ -176,7 +181,6 @@ function CareOf({ plant, open, choose }: { plant: Plant; open: (page: Guide | Na
     );
   }
   const byGenus = 'genus' in known;
-  const care = byGenus ? careOfGenus(known.genus).care : known;
   const [pets, petsMore] = byGenus ? petsOfGenus(care) : text.care.pets[care.pets];
   return (
     <>

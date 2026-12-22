@@ -1,0 +1,121 @@
+-78 Antarctica/McMurdo Antarctica/Vostok
+-72 Antarctica/Troll
+-69 Antarctica/Davis Antarctica/Syowa
+-68 Antarctica/Mawson Antarctica/Rothera
+-67 Antarctica/DumontDUrville
+-66 Antarctica/Casey
+-65 Antarctica/Palmer
+-55 America/Argentina/Ushuaia
+-54 Antarctica/Macquarie Atlantic/South_Georgia
+-53 America/Punta_Arenas
+-52 America/Argentina/Rio_Gallegos Atlantic/Stanley
+-49 Indian/Kerguelen
+-46 America/Coyhaique
+-44 NZ-CHAT Pacific/Chatham
+-43 Australia/Currie Australia/Hobart Australia/Tasmania
+-38 Australia/Melbourne Australia/Victoria
+-37 Antarctica/South_Pole NZ Pacific/Auckland
+-35 America/Argentina/Buenos_Aires America/Buenos_Aires America/Montevideo Australia/Adelaide Australia/South
+-34 Australia/ACT Australia/Canberra Australia/NSW Australia/Sydney
+-33 America/Argentina/Mendoza America/Argentina/San_Luis America/Mendoza America/Santiago Chile/Continental
+-32 America/Argentina/San_Juan Australia/Broken_Hill Australia/Eucla Australia/LHI Australia/Lord_Howe Australia/Perth Australia/West Australia/Yancowinna
+-31 America/Argentina/Cordoba America/Cordoba America/Rosario
+-29 Africa/Maseru America/Argentina/La_Rioja Pacific/Norfolk
+-28 America/Argentina/Catamarca America/Argentina/ComodRivadavia America/Catamarca
+-27 America/Argentina/Tucuman Australia/Brisbane Australia/Queensland Chile/EasterIsland Pacific/Easter
+-26 Africa/Johannesburg Africa/Maputo Africa/Mbabane
+-25 Africa/Gaborone America/Argentina/Salta America/Asuncion Pacific/Pitcairn
+-24 America/Argentina/Jujuy America/Jujuy America/Sao_Paulo Brazil/East
+-23 Africa/Windhoek Pacific/Gambier
+-22 Pacific/Noumea
+-21 Indian/Reunion Pacific/Rarotonga Pacific/Tongatapu
+-20 America/Campo_Grande Australia/Lindeman Indian/Mauritius
+-19 Indian/Antananarivo Pacific/Niue
+-18 Africa/Harare Pacific/Efate Pacific/Fiji Pacific/Tahiti
+-16 Africa/Blantyre America/Cuiaba America/La_Paz Atlantic/St_Helena
+-15 Africa/Lusaka
+-14 Pacific/Apia Pacific/Pago_Pago Pacific/Samoa US/Samoa
+-13 America/Bahia Indian/Mayotte Pacific/Wallis
+-12 Africa/Lubumbashi America/Lima Australia/Darwin Australia/North Indian/Cocos Indian/Comoro
+-10 America/Maceio America/Porto_Acre America/Rio_Branco Brazil/Acre Indian/Christmas Pacific/Guadalcanal Pacific/Ponape Pacific/Port_Moresby Pacific/Truk Pacific/Yap
+-9 Africa/Luanda America/Porto_Velho Asia/Dili Pacific/Fakaofo Pacific/Funafuti Pacific/Marquesas
+-8 America/Recife
+-7 Africa/Dar_es_Salaam America/Araguaina America/Eirunepe Indian/Chagos
+-6 Asia/Jakarta Pacific/Bougainville
+-5 Asia/Makassar Asia/Ujung_Pandang Indian/Mahe
+-4 Africa/Brazzaville Africa/Kinshasa America/Fortaleza America/Noronha Brazil/DeNoronha
+-3 Africa/Bujumbura America/Manaus Asia/Jayapura Brazil/West Pacific/Enderbury Pacific/Kanton
+-2 Africa/Kigali America/Guayaquil America/Santarem
+-1 Africa/Asmera Africa/Nairobi America/Belem Pacific/Galapagos Pacific/Nauru
+0 Africa/Kampala Africa/Libreville Africa/Sao_Tome Asia/Pontianak
+1 Asia/Singapore Pacific/Tarawa Singapore
+2 Africa/Mogadishu Asia/Kuching Pacific/Kiritimati
+3 America/Boa_Vista Asia/Kuala_Lumpur
+4 Africa/Bangui Africa/Douala Africa/Malabo Indian/Maldives
+5 Africa/Abidjan Africa/Juba Africa/Timbuktu America/Bogota America/Cayenne Asia/Brunei Iceland Pacific/Kosrae
+6 Africa/Accra Africa/Lagos Africa/Lome Africa/Monrovia Africa/Porto-Novo America/Paramaribo
+7 America/Guyana Asia/Colombo Pacific/Chuuk Pacific/Majuro Pacific/Palau Pacific/Pohnpei
+8 Africa/Freetown
+9 Africa/Addis_Ababa America/Coral_Harbour America/Panama EST Kwajalein Pacific/Kwajalein
+10 Africa/Conakry America/Caracas America/Costa_Rica
+11 America/Port_of_Spain Asia/Ho_Chi_Minh Asia/Saigon
+12 Africa/Bissau Africa/Djibouti Africa/Ndjamena Africa/Ouagadougou America/Aruba America/Curacao America/Grenada America/Kralendijk America/Managua Asia/Phnom_Penh
+13 Africa/Bamako Africa/Banjul America/Barbados America/St_Vincent Asia/Aden Pacific/Guam
+14 Africa/Niamey America/El_Salvador America/St_Lucia America/Tegucigalpa Asia/Bangkok
+15 Africa/Asmara Africa/Dakar America/Dominica America/Guatemala America/Martinique Asia/Manila Atlantic/Cape_Verde Pacific/Saipan
+16 Africa/Khartoum America/Guadeloupe
+17 America/Antigua America/Montserrat America/St_Kitts Asia/Rangoon Asia/Yangon
+18 Africa/Nouakchott America/Anguilla America/Belize America/Jamaica America/Lower_Princes America/Marigot America/Puerto_Rico America/Santo_Domingo America/St_Barthelemy America/St_Thomas America/Tortola America/Virgin Asia/Vientiane Jamaica
+19 America/Cayman America/Mexico_City America/Port-au-Prince Mexico/General Pacific/Wake
+21 America/Bahia_Banderas America/Cancun America/Grand_Turk America/Merida HST Pacific/Honolulu Pacific/Johnston US/Hawaii
+22 Asia/Hong_Kong Asia/Macao Asia/Macau Hongkong
+23 America/Havana America/Mazatlan Asia/Calcutta Asia/Kolkata Cuba Mexico/BajaSur
+24 Asia/Dacca Asia/Dhaka Asia/Muscat
+25 America/Nassau Asia/Dubai Asia/Karachi Asia/Qatar Asia/Riyadh Asia/Taipei ROC
+26 America/Matamoros America/Monterrey Asia/Bahrain
+27 Africa/El_Aaiun Asia/Thimbu Asia/Thimphu
+28 Asia/Kathmandu Asia/Katmandu Atlantic/Canary Pacific/Midway
+29 America/Chihuahua America/Hermosillo Asia/Kuwait
+30 Africa/Cairo America/Ojinaga Egypt
+31 Asia/Chongqing Asia/Chungking Asia/Harbin Asia/Shanghai PRC
+32 America/Ciudad_Juarez Asia/Amman Asia/Gaza Asia/Hebron Asia/Jerusalem Asia/Tel_Aviv Atlantic/Bermuda Israel
+33 Africa/Tripoli America/Ensenada America/Phoenix America/Santa_Isabel America/Tijuana Asia/Baghdad Atlantic/Madeira Libya MST Mexico/BajaNorte US/Arizona
+34 Africa/Casablanca America/Los_Angeles Asia/Beirut Asia/Damascus PST8PDT US/Pacific
+35 Asia/Famagusta Asia/Kabul Asia/Nicosia Europe/Nicosia
+36 Africa/Ceuta Asia/Tehran Asia/Tokyo Europe/Gibraltar Europe/Malta Iran Japan
+37 Africa/Algiers Africa/Tunis America/Kentucky/Monticello
+38 America/Indiana/Marengo America/Indiana/Petersburg America/Indiana/Tell_City America/Kentucky/Louisville America/Louisville Asia/Ashgabat Asia/Ashkhabad Asia/Seoul Atlantic/Azores EET Europe/Athens ROK
+39 America/Indiana/Vevay America/Indiana/Vincennes Asia/Dushanbe Asia/Pyongyang Europe/Lisbon Portugal WET
+40 America/Denver America/Fort_Wayne America/Indiana/Indianapolis America/Indianapolis America/Shiprock Asia/Baku Asia/Samarkand Asia/Yerevan Europe/Madrid MST7MDT Navajo US/East-Indiana US/Mountain
+41 America/Indiana/Knox America/Indiana/Winamac America/Knox_IN America/New_York Asia/Istanbul Asia/Tashkent EST5EDT Europe/Istanbul Europe/Tirane Turkey US/Eastern US/Indiana-Starke
+42 America/Chicago America/Detroit Asia/Tbilisi CST6CDT Europe/Andorra Europe/Podgorica Europe/Rome Europe/Skopje Europe/Vatican US/Central US/Michigan
+43 Asia/Almaty Asia/Bishkek Asia/Vladivostok Europe/Sofia
+44 America/Boise America/Montreal America/Nipigon America/Thunder_Bay America/Toronto Asia/Kashgar Asia/Urumqi Canada/Eastern Europe/Bucharest Europe/Monaco Europe/San_Marino Europe/Sarajevo
+45 America/Halifax America/Menominee Asia/Aqtau Asia/Qyzylorda Canada/Atlantic Europe/Belgrade Europe/Simferopol
+46 America/Glace_Bay America/Moncton Europe/Astrakhan Europe/Ljubljana Europe/Zagreb
+47 America/Miquelon America/North_Dakota/Beulah America/North_Dakota/Center America/North_Dakota/New_Salem Asia/Atyrau Asia/Sakhalin Europe/Chisinau Europe/Tiraspol Europe/Vaduz Europe/Zurich
+48 America/St_Johns Asia/Choibalsan Asia/Hovd Asia/Ulaanbaatar Asia/Ulan_Bator Canada/Newfoundland Europe/Bratislava Europe/Budapest Europe/Busingen Europe/Vienna
+49 America/Atikokan America/Creston America/Vancouver Canada/Pacific Europe/Guernsey Europe/Jersey Europe/Paris Europe/Volgograd
+50 America/Rainy_River America/Regina America/Swift_Current America/Winnipeg Asia/Aqtobe Canada/Central Canada/Saskatchewan Europe/Kiev Europe/Kyiv Europe/Luxembourg Europe/Prague Europe/Uzhgorod Europe/Zaporozhye
+51 America/Blanc-Sablon Asia/Oral CET Europe/Brussels MET
+52 America/Adak America/Atka Asia/Chita Asia/Irkutsk Atlantic/Jan_Mayen Europe/Amsterdam Europe/Belfast Europe/Berlin Europe/London Europe/Saratov Europe/Warsaw GB GB-Eire Poland US/Aleutian
+53 America/Goose_Bay Asia/Barnaul Asia/Kamchatka Asia/Qostanay Eire Europe/Dublin Europe/Samara
+54 America/Edmonton America/Yellowknife Asia/Novokuznetsk Canada/Mountain Europe/Isle_of_Man Europe/Minsk Europe/Ulyanovsk
+55 America/Metlakatla Asia/Novosibirsk Asia/Omsk Europe/Kaliningrad Europe/Vilnius
+56 America/Dawson_Creek Asia/Krasnoyarsk Asia/Tomsk Europe/Copenhagen Europe/Moscow W-SU
+57 America/Sitka Asia/Yekaterinburg Europe/Riga
+58 America/Juneau
+59 America/Fort_Nelson Europe/Kirov Europe/Stockholm Europe/Tallinn
+60 America/Yakutat Asia/Magadan Europe/Helsinki Europe/Mariehamn Europe/Oslo
+61 America/Anchorage America/Whitehorse Canada/Yukon US/Alaska
+62 Asia/Yakutsk Atlantic/Faeroe Atlantic/Faroe
+63 America/Rankin_Inlet Asia/Khandyga
+64 America/Dawson America/Godthab America/Iqaluit America/Nome America/Nuuk America/Pangnirtung Atlantic/Reykjavik
+65 Asia/Anadyr Asia/Ust-Nera
+67 Asia/Srednekolymsk
+68 America/Inuvik
+69 America/Cambridge_Bay
+70 America/Scoresbysund
+75 America/Resolute
+77 America/Danmarkshavn America/Thule
+78 Arctic/Longyearbyen

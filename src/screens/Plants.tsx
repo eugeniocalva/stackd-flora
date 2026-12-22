@@ -1,24 +1,16 @@
 import { ChevronRight, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { bySpot, STATUSES, withStatus, type Garden, type Plant, type Spot, type Status } from '../engine/plants.ts';
-import type { Name } from '../library/search.ts';
-import type { Guide } from '../library/types.ts';
-import { retryGarden, useGarden } from '../store/garden.ts';
+import { useGarden } from '../store/garden.ts';
 import { text } from '../text/en.ts';
-import { Alert } from '../ui/Alert.tsx';
 import { Choice } from '../ui/Choice.tsx';
 import { Empty, Monstera } from '../ui/Empty.tsx';
 import { PlantPicture } from '../ui/PlantPicture.tsx';
-import { walk, type Trail } from '../ui/trail.ts';
-import { MyPlant } from './MyPlant.tsx';
-import { GuidePage, NamePage } from './PlantPage.tsx';
-import { idOf } from './Results.tsx';
+import type { Trail } from '../ui/trail.ts';
+import { CannotOpen, openedPage, walkPlants, type Opened } from './Opened.tsx';
 import { SpotSheet } from './SpotSheet.tsx';
 
 const t = text.plants;
-
-/** One of your plants by its id, or a page of the library opened from it. */
-type Opened = string | Guide | Name;
 
 export interface PlantsView {
   status: Status;
@@ -36,32 +28,19 @@ interface Props {
 /** The app keeps the view, so the same plant is still open after a look at another tab. */
 export function Plants({ view, change, add }: Props) {
   const { garden, fault } = useGarden();
-  const { open, back } = walk<Opened>(
-    view.trail,
-    (trail) => change({ trail }),
-    (page) => (typeof page === 'string' ? page : idOf(page)),
-  );
+  const steps = walkPlants(view.trail, (trail) => change({ trail }));
   if (fault) {
     return (
       <>
         <h1>{t.title}</h1>
-        <Alert words={t.cannotOpen[fault]}>
-          <button type="button" className="btn quiet first" onClick={retryGarden}>
-            {t.retry}
-          </button>
-        </Alert>
+        <CannotOpen fault={fault} />
       </>
     );
   }
   if (!garden) return null;
-
-  const page = view.trail.at(-1)?.page;
-  if (page && typeof page !== 'string') {
-    return 'genus' in page ? <NamePage key={page.name} plant={page} back={back} open={open} /> : <GuidePage key={page.id} guide={page} back={back} />;
-  }
-  const plant = garden.plants.find((one) => one.id === page);
-  if (plant) return <MyPlant key={plant.id} garden={garden} plant={plant} back={back} open={open} />;
-  return <List garden={garden} status={view.status} show={(status) => change({ status })} open={open} add={add} />;
+  const page = openedPage(garden, view.trail, steps);
+  if (page) return page;
+  return <List garden={garden} status={view.status} show={(status) => change({ status })} open={steps.open} add={add} />;
 }
 
 interface ListProps {

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
-  bySpot, changePlant, coverOf, dayOf, EMPTY, freeName, isNameOf, newestFirst, newId, spotCalled, takenOn, tidy, withoutPlant, withoutSpot,
-  withPlant, withSpot, withStatus, type Garden, type Plant,
+  addDays, bySpot, changePlant, coverOf, dayOf, daysBetween, EMPTY, freeName, inOrder, isNameOf, newestFirst, newId, spotCalled, takenOn, tidy, withCheck,
+  withoutCheck, withoutPlant, withoutSpot, withPlant, withSpot, withStatus, type Garden, type Plant,
 } from './plants.ts';
 
 const plant = (name: string, more: Partial<Plant> = {}): Plant => ({ id: name, name, status: 'home', photos: [], ...more });
@@ -65,6 +65,15 @@ describe('changing the garden', () => {
     expect(fern).toMatchObject({ name: 'Boston fern', photos, cover: 'p' });
     expect(withPlant(full, plant('New', { photos })).plants.at(-1)!.photos).toBe(photos);
   });
+  test('checks are added, changed and deleted, and a form that was open meanwhile keeps them', () => {
+    const [dry, moist] = [{ id: 'd', on: '2026-12-10', found: 'dry' }, { id: 'm', on: '2026-12-09', found: 'moist' }] as const;
+    const two = withCheck(withCheck(full, 'Fern', dry), 'Fern', moist);
+    expect(two.plants.map((one) => one.checks)).toEqual([[dry, moist], undefined]);
+    expect(inOrder(two.plants[0].checks)).toEqual([moist, dry]);
+    expect(withCheck(two, 'Fern', { ...dry, found: 'parched' }).plants[0].checks).toEqual([{ ...dry, found: 'parched' }, moist]);
+    expect(withoutCheck(two, 'Fern', 'd').plants[0].checks).toEqual([moist]);
+    expect(withPlant(two, plant('Fern', { name: 'Boston fern' })).plants[0].checks).toEqual([dry, moist]);
+  });
   test('deleting a plant leaves the others, deleting a spot keeps its plants', () => {
     expect(names(withoutPlant(full, 'Fern').plants)).toEqual(['Aloe']);
     const left = withoutSpot(full, 'k');
@@ -114,6 +123,12 @@ describe('tidying before a save', () => {
     expect(tidy({ ...full, status: 'past' }, '2026-12-22').end).toEqual({ why: 'sold', on: '2026-01-01' });
     expect(tidy(plant('Fern', { status: 'past' }), '2026-12-22').end).toEqual({ why: 'other', on: '2026-12-22' });
   });
+});
+
+test('counts days over months, years and summer time', () => {
+  expect(daysBetween('2026-12-22', '2027-01-01')).toBe(10);
+  expect(daysBetween('2026-03-28', '2026-03-30')).toBe(2);
+  expect([addDays('2026-12-30', 3), addDays('2028-02-28', 1), addDays('2026-10-26', -2)]).toEqual(['2027-01-02', '2028-02-29', '2026-10-24']);
 });
 
 test('a day is the day on the phone, not in Greenwich', () => {

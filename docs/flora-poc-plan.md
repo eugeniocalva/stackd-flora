@@ -1,6 +1,6 @@
 # Stack'd Flora POC: plan
 
-Status: approved 2026-12-22. FL-0, FL-1 and FL-2 are built, but not on a real iPhone yet, see
+Status: approved 2026-12-22. FL-0 to FL-3 are built, but not on a real iPhone yet, see
 section 8. The look is in [flora-look.html](flora-look.html) (four static screens, light and dark).
 
 Stack'd Flora is an iPhone app that keeps indoor and balcony plants alive. You register
@@ -87,14 +87,19 @@ What people complain about elsewhere, and how we avoid it:
 
 `days until next check = base × light × season × pot size × pot material × air × learned`
 
-- **Base** comes from the care guide. The rest are multipliers, held between 0.4 and 2.5
-  in total. Example: 8 days × 1.4 (December) × 0.8 (terracotta) × 1.15 (moist last time)
-  = 10 days. The plant page shows each step in days.
+- **Base** comes from the care guide: 3 days for a plant that stands in water, 5 to keep moist,
+  8 when the top 2 cm may dry, 11 for the top third, 18 to dry out. The rest are multipliers.
+  Our guesses together stay between 0.4 and 2.5; what you taught Flora comes on top. Example:
+  11 days × 1.3 (December in Italy) × 0.9 (heated rooms) × 0.8 (terracotta) = 10 days. The
+  plant page shows each step in days.
+- **Short days and heating** come from the phone's time zone, so Flora does not ask where you
+  live. Every hour of daylight under 12 makes the wait 10% longer, 40% at most.
 - **The direction of each factor is sourced** [2]: more light, heat and dry air shorten
   the wait; clay pots dry faster; oversized pots stay wet. **The numbers are my starting
   values.** No source publishes them, so the trial in FL-7 tunes them.
-- **Learning:** "still moist" stretches the interval by 15% and asks again after a few days.
-  "It was bone dry" shortens it by 15%. The learned part stays between 0.5 and 2.
+- **Learning:** "still moist" stretches the interval by 15% and asks again two days later or
+  more. "It was bone dry" shortens it by 15%, and dry before the day makes it as short as it
+  really was. Water without a look teaches nothing. The learned part stays between 0.5 and 2.
 - **Rain on an open balcony** counts in proportion to the pot: a full soak is about 15% of
   the pot's depth. On an 18 cm deep pot that is 27 mm, so 11 mm of rain covers 40%.
 - Due dates are worked out from the care history and never stored, the same way Finance
@@ -282,11 +287,28 @@ checklist on the phone for camera, notifications and weather.
 - Photos come from the iPhone's own menu (take one or choose), so Flora never sees the photo
   library. They are made smaller, and the place they were taken is removed.
 - A change shows only once it is saved. On a full phone Flora says so and keeps what you typed.
-- Not in it yet: the watering history (FL-3), and spots shared with the light meter (FL-4).
+- Not in it yet: spots shared with the light meter (FL-4).
 - Left: a real iPhone, see [testflight.md](testflight.md). GitHub's pretend iPhone checks that
-  plants survive closing, updating and restarting; that first runs when FL-2 is published.
+  plants survive closing, updating and restarting: they do.
 - For the security review in FL-7: `npm audit` warns about `plist`, which Capacitor's build tool
   uses. It is not in the app, and the fix would force another version of that tool.
+
+**FL-3 so far (2026-12-22)**
+
+- Built: the Today tab with the plants to check, what you did today and what comes next. The
+  question fits the plant: a finger, a stick, the saucer, the leaves of an air plant, or the tank
+  of a self-watering pot. "It was bone dry" and "On another day" are one tap away.
+- The plant page shows the next check, why that day, and a history that can be corrected.
+- A plant with no known watering is checked on the first day. Without care tips it is treated
+  like most houseplants: 8 days.
+- In a test household of 600 plants whose soil dries up to 40% sooner or 65% later than we guess,
+  8 of 10 checks find dry soil after the first week. Without learning it is 6 of 10. The numbers
+  of that household are made up too, so only the trial in FL-7 can prove it.
+- Reminder: silent, once a day, at 09:00 unless you change it, planned up to 90 days ahead. If
+  nothing new is due, it comes back every third day.
+- Not in it yet: the light where a plant stands (FL-4, the rule for it is there and tested), and
+  rain, heat and frost (FL-5). After a flight the reminder keeps the old time until Flora is opened.
+- Left: a reminder on a locked iPhone, see [testflight.md](testflight.md).
 
 ## 9. Risks
 

@@ -33,6 +33,12 @@ export function knownAs(plant: Named): Guide | Name | undefined {
   return guideCalled(first);
 }
 
+/** The care one of your plants needs, from its own guide or its genus. */
+export function careOf(plant: Named): Care | undefined {
+  const known = knownAs(plant);
+  return known && ('genus' in known ? careOfGenus(known.genus).care : known);
+}
+
 /** What to fill in when you add a plant from the library. */
 export const kindOf = (plant: Guide | Name): Kind =>
   'genus' in plant ? { name: plant.common ?? plant.name, species: plant.name } : { name: plant.common, species: plant.name, guide: plant.id };

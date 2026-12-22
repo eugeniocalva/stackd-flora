@@ -70,6 +70,14 @@ Your plants:
 - After a new TestFlight build and after a restart, your plants and photos are still there.
 - Adding a plant with its name, spot and pot takes under 30 seconds. Please time one.
 
+Checks and the reminder:
+
+- **Remind me** makes the iPhone ask once. After "Don't Allow", Flora says where to switch it on.
+- Set the time two minutes ahead with a plant to check, lock the iPhone and wait: the reminder
+  shows on the locked screen, without a sound. Tapping it opens Today.
+- Answer everything before the time: no reminder comes.
+- The dates of your own plants feel right. Tell me the ones that do not.
+
 The light meter:
 
 - The camera question appears once. After "Don't Allow", Flora says where to switch it on.

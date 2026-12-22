@@ -411,7 +411,8 @@ textarea.input {
   resize: none;
   field-sizing: content; /* grows with what you write, where the phone can do that */
 }
-.input[type='date'] {
+.input[type='date'],
+.input[type='time'] {
   display: block;
   min-width: 0;
   -webkit-appearance: none;
@@ -420,7 +421,8 @@ textarea.input {
 }
 @supports (-webkit-touch-callout: none) {
   /* Only iOS. It centres the day by itself, but not in a block. */
-  .input[type='date'] {
+  .input[type='date'],
+  .input[type='time'] {
     display: flex;
     line-height: normal;
   }
@@ -695,6 +697,69 @@ article {
   font-weight: 600;
   text-align: right;
   overflow-wrap: anywhere;
+}
+
+/* Checking the soil */
+.ask {
+  margin-top: var(--space-3);
+  font-weight: 500;
+}
+.row + .ask {
+  margin-top: 0;
+  padding-bottom: var(--space-2);
+}
+.ask .pair {
+  gap: 0 var(--space-2);
+  grid-template-columns: 5fr 4fr; /* the answer with the drop is the longer one */
+  margin-top: var(--space-3);
+}
+.ask .btn {
+  padding: var(--space-1) var(--space-2);
+}
+.ask .bare {
+  margin-top: var(--space-1);
+}
+.split + .btn {
+  margin-top: var(--space-3);
+}
+.why {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  font-size: 0.9375rem;
+}
+.why li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+}
+.why b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wet {
+  color: var(--color-water);
+}
+.noted {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-left: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-bg);
+  font-size: 0.875rem;
+}
+.noted svg {
+  color: var(--color-primary);
+}
+.noted .main {
+  padding: var(--space-2) 0;
+}
+.noted .btn {
+  width: auto;
 }
 
 /* Messages */

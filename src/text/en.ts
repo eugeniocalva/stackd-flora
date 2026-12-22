@@ -1,7 +1,8 @@
 // Every word the app shows. Another language is another file of this shape.
 import type { Entry } from '../engine/experiment.ts';
 import { BANDS, type Band } from '../engine/light.ts';
-import type { End, Material, Plant, PotSize, Spot, Status } from '../engine/plants.ts';
+import { addDays, daysBetween, type Day, type End, type Finding, type Material, type Plant, type PotSize, type Spot, type Status } from '../engine/plants.ts';
+import type { Reason } from '../engine/watering.ts';
 import type { Filter } from '../library/library.ts';
 import type { Care, Effort, Fact, Feed, Guide, Humidity, Pets, Soil, Trouble, Water } from '../library/types.ts';
 import type { LightFault } from '../native/light.ts';
@@ -15,6 +16,9 @@ const list = new Intl.ListFormat('en-GB', { type: 'conjunction' });
 const day = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const shortDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const dayMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
+const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long' });
+const month = new Intl.DateTimeFormat('en-GB', { month: 'long' });
 const moment = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 /** The phone only estimates, so its numbers show two digits: 1,875 becomes 1,900. */
@@ -26,6 +30,21 @@ const stops = (value: number) => `${value < 0 ? '−' : ''}${Math.abs(value).toF
 
 /** A day has no time, so it is read as noon: the same day in every time zone. */
 const noon = (on: string) => new Date(`${on}T12:00`);
+
+const inDays = (days: number) => (days === 1 ? '1 day' : `${whole.format(days)} days`);
+/** "today", "tomorrow", "on Friday", "on 1 January". Anything overdue is for today. */
+function when(on: Day, today: Day): string {
+  const days = daysBetween(today, on);
+  if (days < 1) return 'today';
+  return days === 1 ? 'tomorrow' : `on ${(days < 7 ? weekday : dayMonth).format(noon(on))}`;
+}
+function ago(on: Day, today: Day): string {
+  const days = daysBetween(on, today);
+  return days < 1 ? 'today' : days === 1 ? 'yesterday' : `${inDays(days)} ago`;
+}
+const toCheck = (count: number) => (count === 1 ? '1 plant to check' : `${whole.format(count)} plants to check`);
+/** A finger reaches about 6 cm down. */
+const thirdOf: Record<PotSize, string> = { small: 'a finger 3 cm', medium: 'a finger 5 cm', large: 'a stick 7 cm', huge: 'a stick 10 cm' };
 
 const capital = (words: string) => words[0].toUpperCase() + words.slice(1);
 
@@ -65,11 +84,101 @@ export const text = {
 
   today: {
     date: (now: Date) => day.format(now).replace(',', ''),
-    title: { collecting: 'One thing to test', done: 'The test is done' },
+    title: (due: number, done: number) => (due ? toCheck(due) : done ? 'All done for today' : 'Nothing to check today'),
+    welcome: 'Your plants, day by day',
+    soil: 'Check the soil',
+    done: 'Done today',
+    soon: 'Coming up',
     test: 'Compare the light meter',
-    soil: 'Soil checks',
-    empty: 'No plants to check yet',
-    emptyMore: 'Each day Flora will list the plants to look at and ask if their soil is dry.',
+    testing: 'Help test Flora',
+    empty: 'No plants at home yet',
+    emptyMore: 'Add your first one, and Flora tells you which soil to check each day.',
+    add: 'Add a plant',
+  },
+  check: {
+    /** Where it stands and when it got water, to find it and to spot a watering you forgot to note. */
+    since: (spot: Spot | undefined, watered: Day | undefined, today: Day) =>
+      capital([...(spot ? [spot.name] : []), watered ? `watered ${ago(watered, today)}` : 'first check'].join(', ')),
+    ask: (water: Water, { potSize = 'medium', material }: Plant): string => {
+      if (material === 'selfWatering' && water !== 'soak') return 'Look at its water tank. Is it empty?';
+      const questions: Record<Water, string> = {
+        wet: 'Look at its saucer. Is the water gone?',
+        moist: 'Touch the soil. Does the top feel dry?',
+        surface: 'Push a finger 2 cm in. Is it dry?',
+        third: `Push ${thirdOf[potSize]} in. Is it dry?`,
+        dry: 'Push a stick down to the bottom. Does it come out dry?',
+        soak: 'Look at its leaves. Are they starting to curl in?',
+      };
+      return questions[water];
+    },
+    answers: (water: Water, { material }: Plant): [string, string] => {
+      if (water === 'soak') return ['Yes, I soaked it', 'Not yet'];
+      return water === 'wet' || material === 'selfWatering' ? ['Yes, I refilled it', 'Not yet'] : ['Dry, I watered it', 'Still moist'];
+    },
+    parched: 'It was bone dry',
+    otherDay: 'On another day',
+    noted: (found: Finding, on: Day, today: Day) => `${found === 'moist' ? 'Still moist' : 'Watered'}. Next check ${when(on, today)}.`,
+    undo: 'Undo',
+
+    next: 'Next check',
+    day: (on: Day, today: Day) => capital(when(on, today).replace(/^on /, '')),
+    dayAndSpot: (on: Day, today: Day, spot?: Spot) => [capital(when(on, today).replace(/^on /, '')), ...(spot ? [spot.name] : [])].join(', '),
+    every: (days: number) => (days === 1 ? 'About every day' : `About every ${inDays(days)}`),
+    now: 'Check it now',
+    change: (days: number) => (days < 0 ? `−${-days}` : `+${days}`),
+    days: inDays,
+    why: (reason: Reason, { potSize, material }: Plant, kind: string | undefined, since: Day): string => {
+      const reasons: Record<Reason, string> = {
+        usual: kind ? `${kind}, in the light it likes` : 'Most houseplants',
+        light: 'The light where it stands',
+        season: `${month.format(noon(since))}, short days`,
+        air: 'Heated rooms, dry air',
+        potSize: potSize === 'small' ? 'A small pot dries faster' : 'A large pot stays moist longer',
+        material: material === 'terracotta' ? 'Terracotta dries faster' : 'Its water tank lasts longer',
+        limit: 'Flora does not guess longer than this',
+        learned: 'Learned from your checks',
+      };
+      return reasons[reason];
+    },
+    /** Why the day is not simply the last watering and the wait. */
+    note: ({ watered, moist, on, wait }: { watered?: Day; moist?: Day; on: Day; wait: { days: number } }): string | undefined => {
+      if (!watered) return moist ? 'Flora looks more often until it knows when you watered it.' : 'Flora does not know yet when you watered it, so look today.';
+      return moist && on > addDays(watered, wait.days) ? `Still moist on ${dayMonth.format(noon(moist))}, so look again two days later.` : undefined;
+    },
+
+    history: 'Watering',
+    found: { dry: 'Watered, it was dry', parched: 'Watered, it was bone dry', unseen: 'Watered without checking', moist: 'Still moist' } satisfies Record<Finding, string>,
+    dated: (on: Day) => date.format(noon(on)),
+    all: (count: number) => `Show all ${whole.format(count)}`,
+    addTitle: 'Watered on another day',
+    editTitle: 'Edit check',
+    what: 'What did you find?',
+    options: [
+      ['dry', 'Dry, I watered it'],
+      ['parched', 'Bone dry, I watered it'],
+      ['unseen', 'I watered it without checking'],
+      ['moist', 'Still moist, no water'],
+    ] satisfies [Finding, string][],
+    when: 'When?',
+    remove: 'Delete this check',
+  },
+  reminder: {
+    title: 'Daily reminder',
+    offer: 'Shall Flora remind you?',
+    offerMore: 'Once a day at 09:00, and only when there is something to check.',
+    yes: 'Remind me',
+    no: 'Not now',
+    state: ({ on, at, allowed }: { on?: boolean; at: string; allowed: string }) => (!on ? 'Off' : allowed === 'granted' ? `On, at ${at}` : 'Not allowed in iPhone Settings'),
+    more: 'Once a day, and only when there is something to check.',
+    switch: 'Remind me',
+    sides: [['on', 'On'], ['off', 'Off']] as const,
+    at: 'At',
+    next: (on: Day, at: string, plants: string[], today: Day) => `Next one ${when(on, today)} at ${at}: ${list.format(plants)}.`,
+    refused: ['Notifications are off for Flora', 'Open iPhone Settings, search for Flora and turn on Notifications.'] as const,
+    done: 'Done',
+    /** What the iPhone shows. It reads a % as the start of a code, so that becomes another sign that looks the same. */
+    shown: toCheck,
+    names: (plants: string[]) => (plants.length > 4 ? `${plants.slice(0, 3).join(', ')} and ${plants.length - 3} more` : list.format(plants)).replaceAll('%', '\uff05'),
   },
   plants: {
     title: 'Your plants',
