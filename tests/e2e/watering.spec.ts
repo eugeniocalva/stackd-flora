@@ -219,6 +219,7 @@ test('every new screen fits and is readable', async ({ page }) => {
   await button(page, 'Cancel').click();
   await button(page, 'Remind me').click();
   await row(page, 'Daily reminder').click();
+  await expect(page.getByRole('dialog').getByRole('heading')).toBeFocused(); // on a button, iPhones draw a ring
   await look('Reminder');
   await button(page, 'Done').click();
   await row(page, 'Monstera').click();

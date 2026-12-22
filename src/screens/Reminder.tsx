@@ -65,7 +65,9 @@ function ReminderSheet({ garden, reminder: { on, at, allowed }, close }: { garde
   const [next] = on && allowed === 'granted' ? planReminders(dueDays(garden, now), at, now) : [];
   return (
     <Dialog className="sheet" label={t.title} onClose={close}>
-      <h2 className="big">{t.title}</h2>
+      <h2 className="big" tabIndex={-1} data-focus>
+        {t.title}
+      </h2>
       <p className="sub">{t.more}</p>
       {on && allowed === 'denied' && <Alert words={t.refused} />}
       <div className="form">
@@ -78,7 +80,7 @@ function ReminderSheet({ garden, reminder: { on, at, allowed }, close }: { garde
         )}
         {next && <p className="note">{t.next(next.on, at, next.plants, dayOf(now))}</p>}
       </div>
-      <button type="button" className="btn primary" data-focus onClick={close}>
+      <button type="button" className="btn primary" onClick={close}>
         {t.done}
       </button>
     </Dialog>
