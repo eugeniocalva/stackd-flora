@@ -30,7 +30,9 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
-        if: failure()
+        # Pictures of every screen from WebKit, and a recording of each failed test.
+        if: ${{ !cancelled() }}
         with:
-          name: failed-tests
+          name: test-results
           path: test-results
+          if-no-files-found: ignore

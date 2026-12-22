@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 export async function open(page: Page, readings: object[] = []) {
   await page.clock.install({ time: new Date('2026-12-22T12:40:00') });
@@ -11,6 +11,10 @@ export const tab = (page: Page, name: string) => page.getByRole('navigation').ge
 
 /** Nothing on this screen may scroll sideways, be too small to tap, or end behind the tab bar. */
 export async function expectFits(page: Page, name: string) {
+  // This PC has no WebKit, so pictures from GitHub are the only way to see how it draws the app.
+  if (test.info().project.name === 'webkit') {
+    await page.screenshot({ path: test.info().outputPath(`${name}.png`), fullPage: true, scale: 'css' });
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${name} scrolls sideways`).toBe(0);
   // Chips look smaller than they are: their ::after adds 8 px above and below.
   const small = await page.locator('button:visible, a:visible, summary:visible, input:visible, select:visible').evaluateAll((parts) =>
