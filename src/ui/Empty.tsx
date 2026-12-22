@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react';
 import { text } from '../text/en.ts';
 
-/** What a screen shows before it has anything to show, and when that will change. */
-export function Empty({ drawing, title, more, phase }: { drawing: ReactNode; title: string; more: string; phase: string }) {
+/** What a screen shows before it has anything to show, and what will change that: you, or a later version. */
+export function Empty({ drawing, title, more, phase, children }: { drawing: ReactNode; title: string; more: string; phase?: string; children?: ReactNode }) {
   return (
     <section className="card empty">
       <span className="tile big">{drawing}</span>
       <h2 className="name">{title}</h2>
       <p className="meta">{more}</p>
-      <span className="chip">{text.comesIn(phase)}</span>
+      {phase && <span className="chip">{text.comesIn(phase)}</span>}
+      {children}
     </section>
   );
 }

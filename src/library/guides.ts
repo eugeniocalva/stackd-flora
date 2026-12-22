@@ -20,7 +20,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'epipremnum-aureum', name: 'Epipremnum aureum', common: 'Golden pothos', also: ["Devil's ivy", 'Marble queen'],
-    find: "Devil's Vine, Ivy Arum, Taro Vine, Neon Pothos, Epipremnum pinnatum cv. aureum, Scindapsus aureus",
+    find: "Devil's Vine, Ivy Arum, Taro Vine, Neon Pothos, Epipremnum pinnatum cv. aureum, Scindapsus aureus, Pothos, Pothos aureus",
     light: ['medium', 'bright'], copes: ['low', 'bright'], water: 'third', humidity: 'normal', lowest: 10, feed: 'little', soil: 'potting',
     pets: 'toxic', effort: 'easy', watch: ['mealybugs', 'scale', 'rot'],
     about: 'Its vines trail from a shelf or climb a pole, and cuttings root in a glass of water. It survives low light, but the leaves lose their marbling.',
@@ -58,7 +58,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'philodendron-bipinnatifidum', name: 'Philodendron bipinnatifidum', common: 'Tree philodendron', also: ['Lacy tree philodendron', 'Selloum'],
-    find: 'Cut-leaf Philodendron, Fiddle-Leaf Philodendron, Heartleaf Philodendron, Horsehead Philodendron, Panda Plant, Split Leaf Philodendron, Philodendron selloanum, Thaumatophyllum bipinnatifidum',
+    find: 'Cut-leaf Philodendron, Fiddle-Leaf Philodendron, Heartleaf Philodendron, Horsehead Philodendron, Panda Plant, Split Leaf Philodendron, Philodendron selloanum, Thaumatophyllum bipinnatifidum, Philodendron selloum',
     light: ['medium', 'bright'], copes: ['low', 'bright'], water: 'surface', humidity: 'normal', lowest: 16, feed: 'monthly', soil: 'potting',
     pets: 'toxic', effort: 'easy', watch: ['mealybugs', 'mites', 'scale', 'aphids', 'thrips'],
     about: 'A big plant with deeply cut leaves that needs floor space: up to 3 metres across. In low light new leaves come out smaller and less cut.',
@@ -114,7 +114,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'anthurium-andraeanum', name: 'Anthurium andraeanum', common: 'Flamingo flower', also: ['Laceleaf', 'Anthurium'],
-    find: "Flamingo Lily, Painter's Palette, Tail Flower, Anthurium andraeanum var. atrosanguineum, Anthurium venustum",
+    find: "Flamingo Lily, Painter's Palette, Tail Flower, Anthurium andraeanum var. atrosanguineum, Anthurium venustum, Anthurium andreanum",
     light: ['medium', 'bright'], copes: ['medium', 'bright'], water: 'surface', humidity: 'high', lowest: 16, feed: 'often', soil: 'potting',
     pets: 'toxic', effort: 'some', watch: ['mealybugs', 'mites', 'scale', 'aphids', 'rot'],
     about: 'A rainforest plant that grows on trees in Colombia and Ecuador. Fewer flowers usually mean too little light or food.',
@@ -203,7 +203,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'dracaena-fragrans', name: 'Dracaena fragrans', common: 'Corn plant', also: ['Janet Craig', 'Warneckii', 'Massangeana'],
-    find: 'Cornstalk Plant, Dragon Tree, Janet Craig Plant, Ribbon Plant, Striped Dracaena, Striped Dragon Palm, Warneckei Dracaena, Dracaena deremensis, Dracaena massangeana',
+    find: 'Cornstalk Plant, Dragon Tree, Janet Craig Plant, Ribbon Plant, Striped Dracaena, Striped Dragon Palm, Warneckei Dracaena, Dracaena deremensis, Dracaena massangeana, Dracaena warneckii',
     light: ['medium', 'bright'], copes: ['low', 'bright'], water: 'surface', humidity: 'normal', lowest: 10, feed: 'monthly', soil: 'potting',
     pets: 'toxic', effort: 'easy', watch: ['mealybugs', 'thrips'],
     about: 'Its tall stem and broad, strappy leaves look like a maize plant. If the light is too low the leaves get narrower, and dry winter air browns the tips.',
@@ -253,7 +253,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'beaucarnea-recurvata', name: 'Beaucarnea recurvata', common: 'Ponytail palm', also: ["Elephant's foot"],
-    find: 'Bottle Palm, Elephant-foot Tree, Pony Tail Plant',
+    find: 'Bottle Palm, Elephant-foot Tree, Pony Tail Plant, Nolina recurvata',
     light: ['bright', 'direct'], copes: ['medium', 'direct'], water: 'dry', humidity: 'dry', lowest: 10, feed: 'little', soil: 'gritty',
     pets: 'safe', effort: 'easy', watch: ['mealybugs', 'mites', 'scale', 'rot', 'spots'], outdoors: true,
     about: 'Not a palm. The swollen base stores water, so water it deeply and then wait until the soil is dry. It hardly needs any in winter.',
@@ -301,7 +301,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'ficus-microcarpa', name: 'Ficus microcarpa', common: 'Ginseng ficus', also: ['Indian laurel', 'Ficus bonsai'],
-    find: 'Chinese Banyan, Curtain Fig, Gajumaru, Gajumaru Indian Laurel, Laurel Fig, Malayan Banyan, Urostigma microcarpum, Ficus retusa',
+    find: 'Chinese Banyan, Curtain Fig, Gajumaru, Gajumaru Indian Laurel, Laurel Fig, Malayan Banyan, Urostigma microcarpum, Ficus retusa, Ficus ginseng',
     light: ['medium', 'bright'], copes: ['medium', 'direct'], water: 'surface', humidity: 'normal', lowest: 16, feed: 'monthly', soil: 'potting',
     pets: 'toxic', effort: 'some', watch: ['mealybugs', 'mites', 'scale', 'aphids', 'rot'],
     about: 'A fig tree that is often grown as a bonsai. Warm, humid air encourages it to grow aerial roots.',
@@ -444,7 +444,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'chrysalidocarpus-lutescens', name: 'Chrysalidocarpus lutescens', common: 'Areca palm', also: ['Butterfly palm', 'Dypsis lutescens'],
-    find: 'Bamboo Palm, Golden Butterfly Palm, Golden Feather Palm, Yellow Palm, Chrysalidocarpus glaucescens',
+    find: 'Bamboo Palm, Golden Butterfly Palm, Golden Feather Palm, Yellow Palm, Chrysalidocarpus glaucescens, Areca, Areca lutescens',
     light: ['medium', 'bright'], copes: ['medium', 'bright'], water: 'moist', humidity: 'high', lowest: 16, feed: 'monthly', soil: 'potting',
     pets: 'safe', effort: 'some', watch: ['mites', 'scale', 'whiteflies'],
     about: 'A bushy palm with many stems. It likes a bright, humid room and soil that stays lightly moist while it grows.',
@@ -717,7 +717,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'tradescantia-zebrina', name: 'Tradescantia zebrina', common: 'Inch plant', also: ['Wandering dude', 'Silver inch plant'],
-    find: 'Zebra Plant, Commelina zebrina, Cyanotis zebrina, Tradescantia pendula',
+    find: 'Zebra Plant, Commelina zebrina, Cyanotis zebrina, Tradescantia pendula, Zebrina pendula',
     light: ['medium', 'bright'], copes: ['medium', 'direct'], water: 'third', humidity: 'normal', lowest: 10, feed: 'monthly', soil: 'potting',
     pets: 'toxic', effort: 'easy', watch: ['mealybugs', 'mites', 'scale', 'aphids', 'whiteflies'],
     about: 'Silver-striped leaves with purple undersides on trailing stems. When it gets leggy, cut it back hard in spring and root the cuttings.',
@@ -869,7 +869,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'schlumbergera-truncata', name: 'Schlumbergera truncata', common: 'Christmas cactus', also: ['Thanksgiving cactus', 'Crab cactus'],
-    find: "Claw Cactus, Crab's Claw Cactus, False Christmas Cactus, Holiday Cactus, Lobster Cactus, Cactus truncatus, Epiphyllum truncatum, Zygocactus truncatus",
+    find: "Claw Cactus, Crab's Claw Cactus, False Christmas Cactus, Holiday Cactus, Lobster Cactus, Cactus truncatus, Epiphyllum truncatum, Zygocactus truncatus, Zygocactus",
     light: ['medium', 'bright'], copes: ['medium', 'bright'], water: 'surface', humidity: 'high', lowest: 4, feed: 'monthly', soil: 'gritty',
     pets: 'safe', effort: 'easy', watch: ['mealybugs', 'mites', 'scale', 'aphids', 'rot'],
     about: 'A cactus from the Brazilian rainforest, so it wants humid air and some shade. A few cool nights help it to bloom in winter.',
@@ -1070,7 +1070,7 @@ export const GUIDES: Guide[] = [
   {
     id: 'pelargonium-x-hortorum', name: 'Pelargonium × hortorum', common: 'Geranium', also: ['Zonal pelargonium'],
     page: 'pelargonium-x-hybridum',
-    find: 'Bedding Pelargonium, Pelargonium zonal',
+    find: 'Bedding Pelargonium, Pelargonium zonal, Pelargonium zonale',
     light: ['direct', 'direct'], copes: ['bright', 'direct'], water: 'third', humidity: 'normal', lowest: 5, feed: 'monthly', soil: 'potting',
     pets: 'toxic', effort: 'easy', watch: ['mealybugs', 'mites'], outdoors: true,
     about: 'The classic balcony flower: with full sun and moderate water it blooms until the frost. It can spend the winter indoors, bright or almost dry.',
@@ -1103,6 +1103,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'salvia-rosmarinus', name: 'Salvia rosmarinus', common: 'Rosemary', also: ['Rosmarinus officinalis'],
+    find: 'Rosmarinus',
     light: ['direct', 'direct'], copes: ['bright', 'direct'], water: 'third', lowest: 0, soil: 'gritty',
     pets: 'safe', effort: 'easy', watch: ['mealybugs', 'mites', 'aphids', 'whiteflies', 'rot'], outdoors: true,
     about: 'Sun, good drainage and not much water. Overwatering is what usually kills it, and a winter indoors is hard on it.',

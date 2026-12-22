@@ -22,6 +22,16 @@
 				<string>CA92.1</string>
 			</array>
 		</dict>
+		<dict>
+			<!-- @capacitor/filesystem keeps the plants and photos in files and
+			     can read their dates. C617.1: only files of this app. -->
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>C617.1</string>
+			</array>
+		</dict>
 	</array>
 </dict>
 </plist>

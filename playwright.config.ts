@@ -8,6 +8,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // Generous, so a busy computer does not count as a fault. What a test waits for must still come true.
+  timeout: 90_000,
+  expect: { timeout: 15_000 },
   // Recording every step is slow, so on this PC it is off: add `--trace on` to look into a failure.
   use: { baseURL: 'http://localhost:5191', trace: process.env.CI ? 'retain-on-failure' : 'off' },
   // The app runs in WebKit on the iPhone. That engine is only installed on GitHub,
@@ -18,5 +21,5 @@ export default defineConfig({
     ...(process.env.CI ? [{ name: 'webkit', use: { ...devices['iPhone 15'] } }] : []),
   ],
   // The finished build, because that is what goes on the iPhone.
-  webServer: { command: 'npx vite build && npx vite preview --port 5191 --strictPort', url: 'http://localhost:5191' },
+  webServer: { command: 'npx vite build && npx vite preview --port 5191 --strictPort', url: 'http://localhost:5191', timeout: 240_000 },
 });

@@ -1,16 +1,20 @@
 // Every word the app shows. Another language is another file of this shape.
 import type { Entry } from '../engine/experiment.ts';
 import { BANDS, type Band } from '../engine/light.ts';
+import type { End, Material, Plant, PotSize, Spot, Status } from '../engine/plants.ts';
 import type { Filter } from '../library/library.ts';
 import type { Care, Effort, Fact, Feed, Guide, Humidity, Pets, Soil, Trouble, Water } from '../library/types.ts';
 import type { LightFault } from '../native/light.ts';
 import type { Scene } from '../native/lightSimulator.ts';
+import type { LoadFault } from '../store/saving.ts';
 
 const whole = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
 const tenth = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
 const signed = new Intl.NumberFormat('en-GB', { style: 'percent', maximumFractionDigits: 0, signDisplay: 'exceptZero' });
 const list = new Intl.ListFormat('en-GB', { type: 'conjunction' });
 const day = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const shortDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const moment = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 /** The phone only estimates, so its numbers show two digits: 1,875 becomes 1,900. */
@@ -19,6 +23,9 @@ const exact = (lux: number) => `${tenth.format(lux)} lx`;
 const shutter = (seconds: number) => (seconds < 0.3 ? `1/${whole.format(1 / seconds)} s` : `${tenth.format(seconds)} s`);
 const share = (part: number) => `${tenth.format(part * 100)}%`;
 const stops = (value: number) => `${value < 0 ? '−' : ''}${Math.abs(value).toFixed(2)} stops`;
+
+/** A day has no time, so it is read as noon: the same day in every time zone. */
+const noon = (on: string) => new Date(`${on}T12:00`);
 
 const capital = (words: string) => words[0].toUpperCase() + words.slice(1);
 
@@ -45,6 +52,9 @@ const troubles: Record<Trouble, string> = {
   rust: 'rust',
 };
 
+const potSizes: Record<PotSize, string> = { small: 'Up to 10 cm', medium: '11 to 17 cm', large: '18 to 25 cm', huge: 'Over 25 cm' };
+const materials: Record<Material, string> = { plastic: 'Plastic', terracotta: 'Terracotta', glazed: 'Glazed', selfWatering: 'Self-watering' };
+
 export type RawNumbers = Pick<Entry, 'lux' | 'spread' | 'aperture' | 'exposure' | 'iso' | 'offset' | 'brightness' | 'luma'>;
 
 export const text = {
@@ -63,8 +73,150 @@ export const text = {
   },
   plants: {
     title: 'Your plants',
-    empty: 'No plants yet',
-    emptyMore: 'A plant needs a name, a spot and a pot. Photos and care history come with it.',
+    show: 'Which plants',
+    lists: { home: 'At home', wishlist: 'Wishlist', ordered: 'Ordered', past: 'Past' } satisfies Record<Status, string>,
+    count: (name: string, count: number) => (count ? `${name} ${whole.format(count)}` : name),
+    add: 'Add a plant',
+    empty: ['No plants yet', 'Add your first one. All it takes is a name, a spot and a pot.'] as const,
+    none: {
+      home: ['No plants at home', 'The plants you have are listed here by spot.'],
+      wishlist: ['Your wishlist is empty', 'Keep the plants you would like to have here.'],
+      ordered: ['Nothing on its way', 'Plants you ordered wait here until they arrive.'],
+      past: ['No past plants', 'Plants that died, or that you gave away or sold, stay here with their photos.'],
+    } satisfies Record<Status, [string, string]>,
+    noSpot: 'No spot yet',
+    emptySpot: 'No plants here',
+    editSpot: (name: string) => `Edit the spot ${name}`,
+    cannotOpen: {
+      unreadable: ['Flora cannot open your plants', 'Nothing was deleted. Try again, and if that does not help, restart your iPhone.'],
+      newer: ['Your plants need a newer Flora', 'A newer version saved them. Update Flora to see them again.'],
+    } satisfies Record<LoadFault, [string, string]>,
+    retry: 'Try again',
+  },
+
+  myPlant: {
+    edit: 'Edit',
+    /** Written the way growers do: a cultivar stands in single quotes. */
+    cultivar: (name: string) => `‘${name.replace(/^['‘’"“”]+|['‘’"“”]+$/g, '')}’`,
+    standing: ({ status, end }: Plant) => {
+      if (status === 'wishlist') return 'On your wishlist';
+      if (status !== 'past' || !end) return 'Ordered';
+      const left: Record<End, string> = { died: 'Died', given: 'Given away', sold: 'Sold', other: 'Gone' };
+      return `${left[end.why]} on ${date.format(noon(end.on))}`;
+    },
+    spot: ({ name, outdoors }: Spot) => (outdoors ? `${name}, outdoors` : name),
+    pot: ({ potSize, material }: Plant) => {
+      if (!material) return `${potSizes[potSize!]} pot`;
+      return potSize ? `${materials[material]}, ${potSizes[potSize].toLowerCase()}` : `${materials[material]} pot`;
+    },
+    have: 'I have it now',
+    ordered: 'I ordered it',
+    arrived: 'It has arrived',
+    again: 'I have it again',
+    gone: 'I no longer have it',
+
+    photos: 'Photos',
+    addPhoto: 'Add',
+    care: 'Care',
+    guide: 'Full care guide',
+    noCare: 'No care tips yet',
+    noCareMore: 'Choose its kind of plant, and Flora shows how to look after it.',
+    choose: 'Choose its kind',
+    notes: 'Notes',
+    collector: 'Collector details',
+    collectorFacts: ({ gotOn, seller, price, cuttings }: Plant): [string, string][] => [
+      ...(gotOn ? [['Got it on', date.format(noon(gotOn))] as [string, string]] : []),
+      ...(seller ? [['Seller', seller] as [string, string]] : []),
+      ...(price ? [['Price', price] as [string, string]] : []),
+      ...(cuttings ? [['Cuttings taken', whole.format(cuttings)] as [string, string]] : []),
+    ],
+  },
+
+  photo: {
+    title: 'Photo',
+    add: 'Add a photo',
+    opening: 'Opening…',
+    unreadable: ['Flora cannot open this photo', 'Choose another one, or take a new one.'] as const,
+    day: (on: string) => shortDate.format(noon(on)),
+    of: (name: string, on: string) => `${name} on ${date.format(noon(on))}`,
+    taken: 'Taken on',
+    makeMain: 'Use as the main photo',
+    isMain: 'This is the main photo.',
+    remove: 'Delete this photo',
+    removeAsk: { title: 'Delete this photo?', more: 'You cannot undo this.', yes: 'Delete', no: 'Keep it' },
+    done: 'Done',
+  },
+
+  form: {
+    add: 'Add a plant',
+    edit: 'Edit plant',
+    kind: 'Kind of plant',
+    cancel: 'Cancel',
+    save: 'Save',
+    notSaved: ['Flora could not save this', 'Your iPhone may be full. Free some space, then try again.'] as const,
+
+    byHand: 'Not listed? Add it by hand',
+    change: 'Change',
+    find: 'Find it in the library',
+    name: 'Name',
+    nameMissing: 'Give it a name first, for example: Monstera',
+    species: 'Scientific name',
+    speciesHelp: 'Only if you know it. The first word is enough for care tips.',
+    have: 'Do you have it?',
+
+    why: 'What happened?',
+    ends: { died: 'It died', given: 'Gave it away', sold: 'Sold it', other: 'Something else' } satisfies Record<End, string>,
+    when: 'When?',
+
+    spot: 'Spot',
+    newSpot: 'New spot',
+    spotName: 'Name of the spot',
+    spotHelp: 'For example: kitchen, south window',
+    spotIdeas: [
+      { name: 'Living room', outdoors: false },
+      { name: 'Kitchen', outdoors: false },
+      { name: 'Bedroom', outdoors: false },
+      { name: 'Bathroom', outdoors: false },
+      { name: 'Balcony', outdoors: true },
+    ],
+    where: 'Indoors or outdoors?',
+    sides: [['in', 'Indoors'], ['out', 'Outdoors']] as const,
+    outdoorsHelp: 'A balcony, a terrace or a window sill outside.',
+    editSpot: 'Edit spot',
+    spotMissing: ['The spot needs a name', 'For example: kitchen, south window.'] as const,
+    spotTaken: (name: string) => [`You already have a spot called ${name}`, 'Give this one another name.'] as const,
+    removeSpot: 'Delete this spot',
+    removeSpotAsk: (name: string, plants: number) => ({
+      title: `Delete ${name}?`,
+      more: plants === 1 ? 'Its plant stays, without a spot.' : `Its ${whole.format(plants)} plants stay, without a spot.`,
+      yes: 'Delete',
+      no: 'Keep it',
+    }),
+
+    potSize: 'Pot size, across the top',
+    sizes: potSizes,
+    material: 'Pot material',
+    materials,
+    photo: 'Photo',
+    removePhoto: 'Remove',
+    notes: 'Notes',
+
+    collector: 'Collector details',
+    cultivar: 'Cultivar',
+    cultivarHelp: 'For example: Thai Constellation',
+    gotOn: 'Got it on',
+    seller: 'Seller',
+    price: 'Price',
+    cuttings: 'Cuttings taken',
+
+    remove: 'Delete this plant',
+    removeAsk: (name: string) => ({
+      title: `Delete ${name}?`,
+      more: 'Its photos and notes go too, and you cannot undo this. To remember it, choose Past instead.',
+      yes: 'Delete',
+      no: 'Keep it',
+    }),
+    discard: { title: 'Leave without saving?', more: 'What you changed here will be lost.', yes: 'Leave', no: 'Keep editing' },
   },
   library: {
     title: 'Plant library',
@@ -81,6 +233,7 @@ export const text = {
     more: 'Show more names',
     noMatch: (query: string) => `No plant called “${query}”`,
     noMatchMore: 'Try its scientific name, or only the first letters.',
+    byHand: 'Add it by hand',
     didYouMean: 'Did you mean',
     noFit: 'No care guide fits',
     noFitMore: 'Turn off a filter or change the search.',
@@ -150,6 +303,7 @@ export const text = {
       safe: ['Its genus is safe for pets', 'It can still upset a stomach if they eat a lot of it.'],
     } satisfies Partial<Record<Pets, [string, string]>>,
 
+    add: 'Add to your plants',
     byGenus: 'Care based on its genus',
     byGenusMore: (genus: string, like?: Guide) =>
       like
@@ -186,11 +340,6 @@ export const text = {
     photos: 'Photos',
     photosMore: 'Cropped and made smaller for the app. Each keeps its own licence.',
     licences: 'Licences of the photos',
-  },
-  add: {
-    title: 'Add a plant',
-    more: 'Adding plants comes in FL-2. The light meter is ready to test now.',
-    go: 'Test the light meter',
   },
 
   light: {

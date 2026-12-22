@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { GENERA } from './genera.ts';
 import { GUIDES } from './guides.ts';
-import { FILTERS } from './library.ts';
+import { FILTERS, guideOf, kindOf, knownAs, ownGuide } from './library.ts';
 import { allNames, findGuides, findNames, NAME_COUNT, plain, readNames, suggest } from './search.ts';
 
 const ids = (query: string) => findGuides(query).map((guide) => guide.id);
@@ -52,8 +52,15 @@ describe('finding a guide', () => {
   test('only by the start of a word', () => {
     expect(ids('onstera')).toEqual([]);
   });
-  test('everyday names that start with the query come first, and no query lists all from A to Z', () => {
+  test('everyday names that start with the query come first, then scientific names, then the rest', () => {
     expect(ids('snake')[0]).toBe('dracaena-trifasciata');
+    const place = (id: string) => (plain(guideOf(id).common).startsWith('monst') ? 0 : id.startsWith('monst') ? 1 : 2);
+    const found = ids('monst').map(place);
+    expect(found).toContain(1); // Monstera deliciosa, which everyday lists call the Swiss cheese plant
+    expect(found).toContain(2); // others that are only sometimes called so
+    expect(found).toEqual(found.toSorted());
+  });
+  test('no query lists all from A to Z', () => {
     const all = findGuides('');
     expect(all).toHaveLength(150);
     expect(all.map((guide) => guide.common)).toEqual(all.map((guide) => guide.common).toSorted((a, b) => a.localeCompare(b, 'en')));
@@ -116,6 +123,68 @@ describe('a misspelt query', () => {
     expect(suggest('monstra cactus'), 'both words exist, but no plant has both').toBeUndefined();
     expect(suggest('monstera')).toBeUndefined();
     expect(suggest('')).toBeUndefined();
+  });
+});
+
+describe('one of your own plants', () => {
+  const guide = (species: string) => {
+    const found = knownAs({ species });
+    return found && 'id' in found ? found.id : undefined;
+  };
+  test.each([
+    ['Monstera deliciosa', 'monstera-deliciosa'],
+    [' monstera  deliciosa ‘Albo’', 'monstera-deliciosa'],
+    ['Sansevieria trifasciata', 'dracaena-trifasciata'],
+    ['Dracaena marginata', 'dracaena-reflexa-var-angustifolia'],
+    ['Scindapsus aureus', 'epipremnum-aureum'],
+    ['Pothos aureus', 'epipremnum-aureum'],
+    ['Areca lutescens', 'chrysalidocarpus-lutescens'],
+    ['Nolina recurvata', 'beaucarnea-recurvata'],
+    ['Zebrina pendula', 'tradescantia-zebrina'],
+    ['Senecio rowleyanus', 'curio-rowleyanus'],
+    ['Philodendron selloum', 'philodendron-bipinnatifidum'],
+    ['Pelargonium x hortorum', 'pelargonium-x-hortorum'],
+    ['Pelargonium × hortorum', 'pelargonium-x-hortorum'],
+  ])('called %s on its label has a guide', (species, id) => {
+    expect(ownGuide({ species })?.id).toBe(id);
+    expect(guide(species)).toBe(id);
+  });
+  test('every guide is found by its own scientific name', () => {
+    for (const { id, name } of GUIDES) if (name.includes(' ')) expect(guide(name), name).toBe(id);
+  });
+  test('an older genus has the care of its best known plant, which is not always that of its new genus', () => {
+    for (const [species, id] of [
+      ['Sansevieria', 'dracaena-trifasciata'],
+      ['sansevieria kirkii', 'dracaena-trifasciata'],
+      ['Saintpaulia', 'streptocarpus-ionanthus'],
+      ['Rosmarinus', 'salvia-rosmarinus'],
+      ['Zygocactus', 'schlumbergera-truncata'],
+    ]) {
+      expect(guide(species), species).toBe(id);
+      expect(ownGuide({ species }), `${species} is not that very plant, so its photo would be wrong`).toBeUndefined();
+    }
+  });
+  test('without a guide of its own it has the care of its genus', () => {
+    for (const [species, genus] of [
+      ['philodendron ‘Moonlight’', 'Philodendron'],
+      ['CALATHEA', 'Calathea'],
+      ['Caladium', 'Caladium'], // taro is sometimes called that too
+      ['Dracaena reflexa', 'Dracaena'], // Song of India, not the dragon tree
+    ])
+      expect(knownAs({ species }), species).toMatchObject({ genus, name: species });
+  });
+  test('nothing is made up for a plant nobody knows', () => {
+    for (const species of [undefined, '', '  ', 'Persea americana', 'constructor', 'money plant', '×']) expect(knownAs({ species }), species).toBeUndefined();
+  });
+  test('keeps the guide it was added with, and falls back when a later version has lost that', () => {
+    expect(knownAs({ guide: 'ficus-lyrata', species: 'Monstera deliciosa' })).toBe(guideOf('ficus-lyrata'));
+    expect(knownAs({ guide: 'gone', species: 'Monstera deliciosa' })).toBe(guideOf('monstera-deliciosa'));
+    expect(knownAs({ guide: 'gone' })).toBeUndefined();
+  });
+  test('is filled in from the library', () => {
+    expect(kindOf(guideOf('monstera-deliciosa'))).toEqual({ name: 'Swiss cheese plant', species: 'Monstera deliciosa', guide: 'monstera-deliciosa' });
+    expect(kindOf(findNames('peppermint')[0])).toEqual({ name: 'Peppermint', species: 'Mentha ×piperita' });
+    expect(kindOf(findNames('philodendron gloriosum')[0]).species).toBe('Philodendron gloriosum');
   });
 });
 

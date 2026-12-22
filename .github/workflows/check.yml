@@ -15,7 +15,7 @@ concurrency:
 jobs:
   tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30 # usually 2, but the download of the browsers is sometimes very slow
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

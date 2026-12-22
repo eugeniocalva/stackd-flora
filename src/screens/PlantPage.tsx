@@ -1,18 +1,20 @@
-import { Bug, ChevronDown, Droplet, Droplets, FlaskConical, PawPrint, Shovel, Thermometer, type LucideIcon } from 'lucide-react';
-import { careOfGenus, relatives } from '../library/library.ts';
+import { Bug, ChevronDown, Droplet, Droplets, FlaskConical, PawPrint, Plus, Shovel, Thermometer, type LucideIcon } from 'lucide-react';
+import type { Kind } from '../engine/plants.ts';
+import { careOfGenus, kindOf, relatives } from '../library/library.ts';
 import { CREDITS, photoOf } from '../library/photos.ts';
 import type { Name } from '../library/search.ts';
 import { SOURCES, sourcesOf, sourceUrl } from '../library/sources.ts';
 import type { Care, Guide, Pets } from '../library/types.ts';
 import { text } from '../text/en.ts';
-import { Calathea } from '../ui/Empty.tsx';
 import { LightScale } from '../ui/LightScale.tsx';
-import { GuideRows } from './GuideRows.tsx';
+import { NoPhoto } from '../ui/PlantPicture.tsx';
 import { OutLink, Page } from './Page.tsx';
+import { GuideRows } from './Results.tsx';
 
 const t = text.care;
 
-export function GuidePage({ guide, back }: { guide: Guide; back: () => void }) {
+/** Opened from one of your own plants, there is nothing to add. */
+export function GuidePage({ guide, back, add }: { guide: Guide; back: () => void; add?: (kind: Kind) => void }) {
   const [title, more] = t.pets[guide.pets];
   return (
     <Page title={guide.common} back={back} picture={<img className="hero" src={photoOf(guide.id)} alt={t.photo(guide.common)} />}>
@@ -23,6 +25,7 @@ export function GuidePage({ guide, back }: { guide: Guide; back: () => void }) {
         <li className="chip">{t.effort[guide.effort]}</li>
         {guide.outdoors && <li className="chip">{t.outdoors}</li>}
       </ul>
+      {add && <AddButton add={() => add(kindOf(guide))} />}
       <p className="about">{guide.about}</p>
       {guide.also.length > 0 && <p className="note">{t.also(guide.also)}</p>}
       <CareCards care={guide} pets={[title, guide.petsNote, more]} />
@@ -31,26 +34,26 @@ export function GuidePage({ guide, back }: { guide: Guide; back: () => void }) {
   );
 }
 
+/** What we say about pets when we only know the genus. */
+export const petsOfGenus = ({ pets }: Care) => (t.petsOfGenus as Partial<Record<Pets, [string, string]>>)[pets] ?? t.pets[pets];
+
 /** A plant we only know by name, with the care of its genus. */
-export function NamePage({ plant, back, open }: { plant: Name; back: () => void; open: (guide: Guide) => void }) {
+export function NamePage({ plant, back, open, add }: { plant: Name; back: () => void; open: (guide: Guide) => void; add?: (kind: Kind) => void }) {
   const { care, like } = careOfGenus(plant.genus);
-  const [title, more] = (t.petsOfGenus as Partial<Record<Pets, [string, string]>>)[care.pets] ?? t.pets[care.pets];
+  const [title, more] = petsOfGenus(care);
   const guides = relatives(plant.genus);
   const scientific = <i lang="la">{plant.name}</i>;
   return (
     <Page
       title={plant.common ?? scientific}
       back={back}
-      picture={
-        <span className="tile big">
-          <Calathea />
-        </span>
-      }
+      picture={<NoPhoto />}
     >
       {plant.common && <p className="sub">{scientific}</p>}
       <ul className="chips">
         <li className="chip">{t.byGenus}</li>
       </ul>
+      {add && <AddButton add={() => add(kindOf(plant))} />}
       <p className="about">{t.byGenusMore(plant.genus, like)}</p>
       <CareCards care={care} pets={[title, like?.petsNote, more]} />
       <Sources care={care} page={care.page} name={plant.name} />
@@ -64,8 +67,14 @@ export function NamePage({ plant, back, open }: { plant: Name; back: () => void;
   );
 }
 
+const AddButton = ({ add }: { add: () => void }) => (
+  <button type="button" className="btn primary first" onClick={add}>
+    <Plus aria-hidden />
+    {t.add}
+  </button>
+);
+
 function CareCards({ care, pets: [title, ...why] }: { care: Care & Partial<Guide>; pets: [string, ...(string | undefined)[]] }) {
-  const tone = care.pets === 'safe' ? undefined : care.pets === 'unknown' ? 'plain' : 'alert';
   return (
     <>
       <section className="card first">
@@ -74,7 +83,7 @@ function CareCards({ care, pets: [title, ...why] }: { care: Care & Partial<Guide
         <p className="note">{t.lightBest(care)}</p>
       </section>
       <ul className="card rows">
-        <Fact icon={PawPrint} tone={tone} title={title} more={why.filter(Boolean).join(' ')} />
+        <Fact icon={PawPrint} tone={petsTone(care)} title={title} more={why.filter(Boolean).join(' ')} />
         <Fact icon={Droplet} tone="water" title={t.water} more={t.waterWhen[care.water]} />
         {care.humidity && <Fact icon={Droplets} tone="water" title={t.humidity} more={t.humidityNeeds[care.humidity]} />}
         <Fact icon={Thermometer} title={t.lowest} more={t.lowestAbove(care.lowest)} />
@@ -86,7 +95,9 @@ function CareCards({ care, pets: [title, ...why] }: { care: Care & Partial<Guide
   );
 }
 
-function Fact({ icon: Icon, tone = '', title, more }: { icon: LucideIcon; tone?: string; title: string; more: string }) {
+export const petsTone = ({ pets }: Care) => (pets === 'safe' ? undefined : pets === 'unknown' ? 'plain' : 'alert');
+
+export function Fact({ icon: Icon, tone = '', title, more }: { icon: LucideIcon; tone?: string; title: string; more: string }) {
   return (
     <li className="row">
       <span className={`tile ${tone}`}>

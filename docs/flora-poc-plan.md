@@ -1,6 +1,6 @@
 # Stack'd Flora POC: plan
 
-Status: approved 2026-12-22. FL-0 and FL-1 are built, but not on a real iPhone yet, see
+Status: approved 2026-12-22. FL-0, FL-1 and FL-2 are built, but not on a real iPhone yet, see
 section 8. The look is in [flora-look.html](flora-look.html) (four static screens, light and dark).
 
 Stack'd Flora is an iPhone app that keeps indoor and balcony plants alive. You register
@@ -222,8 +222,11 @@ plugins/stackd-flora/   the Swift plugin
 - **Everything but light and weather runs in your PC's browser.** Those two get a simulator
   there, so every screen can be reviewed without a phone.
 - **Saved as files, not browser storage.** iOS can clear a web view's storage; Finance
-  learned that the hard way. Each save writes a new file first, then swaps it in. This
-  comes with FL-2; the FL-0 light log sits in the iPhone's app settings (UserDefaults).
+  learned that the hard way. Two files take turns: a save always goes into the older one, so
+  the last good one is never touched, even if the phone switches off halfway. (Swapping in a
+  new file, as first planned, is not safe with Capacitor's file plugin.) Files that cannot be
+  read, or come from a newer Flora, are never saved over. The FL-0 light log still sits in the
+  iPhone's app settings (UserDefaults).
 - **Main records:** plant, spot, light reading, care event, rescue plan.
 - **Swift Package Manager, not CocoaPods.** CocoaPods stopped taking new versions on
   2 December 2026 [21], and Capacitor 9 already defaults to Swift packages. Finance's
@@ -266,7 +269,24 @@ checklist on the phone for camera, notifications and weather.
 - "Hard to kill" means: easy, happy to dry out, and not in need of humid air. 41 plants fit.
 - The guides are plain files in `src/library/`, to be edited by hand. `library.test.ts` checks
   them against `evidence.json`, a short record of the ratings and numbers in each source.
-- Left: your spot-check of the plants you own. "Add it by hand" comes with FL-2.
+- Left: your spot-check of the plants you own.
+
+**FL-2 so far (2026-12-22)**
+
+- Built: add a plant from the library or by hand. With a spot and a pot that is six taps and
+  one search word. Lists for At home (by spot), Wishlist, Ordered and Past. A page per plant with
+  dated photos, notes, its care and optional collector details. Everything can be edited, also
+  the kind of plant.
+- Only a name is required. A scientific name typed by hand finds its guide, also under the older
+  name on many labels: "Sansevieria trifasciata" is the snake plant.
+- Photos come from the iPhone's own menu (take one or choose), so Flora never sees the photo
+  library. They are made smaller, and the place they were taken is removed.
+- A change shows only once it is saved. On a full phone Flora says so and keeps what you typed.
+- Not in it yet: the watering history (FL-3), and spots shared with the light meter (FL-4).
+- Left: a real iPhone, see [testflight.md](testflight.md). GitHub's pretend iPhone checks that
+  plants survive closing, updating and restarting; that first runs when FL-2 is published.
+- For the security review in FL-7: `npm audit` warns about `plist`, which Capacitor's build tool
+  uses. It is not in the app, and the fix would force another version of that tool.
 
 ## 9. Risks
 

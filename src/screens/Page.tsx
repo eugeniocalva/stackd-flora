@@ -2,15 +2,27 @@ import { ArrowLeft } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { text } from '../text/en.ts';
 
-/** A page opened from the library. Its title takes the focus, so VoiceOver starts there. */
-export function Page({ title, back, picture, children }: { title: ReactNode; back: () => void; picture?: ReactNode; children: ReactNode }) {
+interface Props {
+  title: ReactNode;
+  back: () => void;
+  /** A round button across from Back. */
+  action?: ReactNode;
+  picture?: ReactNode;
+  children: ReactNode;
+}
+
+/** A page opened from a list. Its title takes the focus, so VoiceOver starts there. */
+export function Page({ title, back, action, picture, children }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current!.focus({ preventScroll: true }), []);
   return (
     <article>
-      <button type="button" className="back" aria-label={text.back} onClick={back}>
-        <ArrowLeft aria-hidden />
-      </button>
+      <div className="over">
+        <button type="button" className="round" aria-label={text.back} onClick={back}>
+          <ArrowLeft aria-hidden />
+        </button>
+        {action}
+      </div>
       {picture}
       <h1 ref={heading} tabIndex={-1}>
         {title}

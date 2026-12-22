@@ -1,0 +1,158 @@
+// Your plants and where they stand. Plain data and plain functions: this is what the
+// phone keeps, so a field may be added later, but none may change its meaning.
+
+export const STATUSES = ['home', 'wishlist', 'ordered', 'past'] as const;
+export type Status = (typeof STATUSES)[number];
+/** Across the top: up to 10 cm, 11 to 17, 18 to 25, and wider. */
+export const POT_SIZES = ['small', 'medium', 'large', 'huge'] as const;
+export type PotSize = (typeof POT_SIZES)[number];
+export const MATERIALS = ['plastic', 'terracotta', 'glazed', 'selfWatering'] as const;
+export type Material = (typeof MATERIALS)[number];
+export const ENDS = ['died', 'given', 'sold', 'other'] as const;
+export type End = (typeof ENDS)[number];
+
+/** A day such as "2026-12-22", without a time, so it is the same day in every time zone. */
+export type Day = string;
+
+export interface Photo {
+  /** Also the name of its two files. */
+  id: string;
+  on: Day;
+}
+
+export interface Spot {
+  id: string;
+  name: string;
+  /** A balcony, a terrace or a window sill outside. */
+  outdoors: boolean;
+}
+
+export interface Plant {
+  id: string;
+  /** What you call it. */
+  name: string;
+  /** Scientific name, or only the genus. Missing when nobody knows what it is. */
+  species?: string;
+  /** The id of our care guide, when there is one for exactly this plant. */
+  guide?: string;
+  status: Status;
+  /** The id of a spot. */
+  spot?: string;
+  potSize?: PotSize;
+  material?: Material;
+  photos: Photo[];
+  /** The id of the photo to show first. Otherwise that is the newest. */
+  cover?: string;
+  notes?: string;
+
+  /** For collectors. All of it is optional. */
+  cultivar?: string;
+  gotOn?: Day;
+  seller?: string;
+  /** As you typed it, with its currency. */
+  price?: string;
+  cuttings?: number;
+
+  /** For a past plant: when it went, and why. */
+  end?: { why: End; on: Day };
+}
+
+/** What you choose first when you add a plant. By hand it is only a name. */
+export type Kind = Pick<Plant, 'name' | 'species' | 'guide'>;
+
+export interface Garden {
+  plants: Plant[];
+  spots: Spot[];
+}
+
+export const EMPTY: Garden = { plants: [], spots: [] };
+
+export const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+
+const two = (value: number) => String(value).padStart(2, '0');
+export const dayOf = (now: Date): Day => `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+
+const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'en', { numeric: true });
+
+/** The plants at home by spot, from A to Z. Those without a spot come last, and empty spots are listed too. */
+export function bySpot({ plants, spots }: Garden): { spot?: Spot; plants: Plant[] }[] {
+  const home = plants.filter((plant) => plant.status === 'home').sort(byName);
+  const known = new Set(spots.map((spot) => spot.id));
+  const lost = home.filter((plant) => !plant.spot || !known.has(plant.spot));
+  return [
+    ...[...spots].sort(byName).map((spot) => ({ spot, plants: home.filter((plant) => plant.spot === spot.id) })),
+    ...(lost.length ? [{ plants: lost }] : []),
+  ];
+}
+
+/** Plants of one status. Past plants come newest first, the others from A to Z. */
+export function withStatus(plants: Plant[], status: Status): Plant[] {
+  const found = plants.filter((plant) => plant.status === status).sort(byName);
+  return status === 'past' ? found.sort((a, b) => (b.end?.on ?? '').localeCompare(a.end?.on ?? '')) : found;
+}
+
+/** "Monstera", or "Monstera 2" when you already have one of that name. */
+export function freeName(name: string, plants: Plant[]): string {
+  const taken = new Set(plants.filter((plant) => plant.status !== 'past').map((plant) => plant.name.trim().toLowerCase()));
+  let free = name;
+  for (let i = 2; taken.has(free.toLowerCase()); i++) free = `${name} ${i}`;
+  return free;
+}
+
+/** Whether a name is only what the kind of plant is called, perhaps with a number. Then it may change with the kind. */
+export const isNameOf = (name: string, kind: string) => name.startsWith(kind) && /^( \d+)?$/.test(name.slice(kind.length));
+
+/** Adds a plant, or replaces the one with the same id. That one keeps its photos: some may have been added since the form was opened. */
+export function withPlant({ plants, spots }: Garden, plant: Plant): Garden {
+  const there = plants.some((one) => one.id === plant.id);
+  return { spots, plants: there ? plants.map((one) => (one.id === plant.id ? { ...plant, photos: one.photos, cover: one.cover } : one)) : [...plants, plant] };
+}
+
+export const withoutPlant = ({ plants, spots }: Garden, id: string): Garden => ({ spots, plants: plants.filter((plant) => plant.id !== id) });
+
+/** Changes one plant as it is now, not as it was when the screen was drawn. */
+export const changePlant = (garden: Garden, id: string, change: (plant: Plant) => Plant): Garden => ({
+  ...garden,
+  plants: garden.plants.map((plant) => (plant.id === id ? change(plant) : plant)),
+});
+
+const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** The spot of that name when there is one, so nobody ends up with two kitchens. */
+export const spotCalled = (name: string, spots: Spot[]): Spot | undefined => spots.find((spot) => sameName(spot.name, name));
+
+/** Adds a spot, or replaces the one with the same id. */
+export function withSpot({ plants, spots }: Garden, spot: Spot): Garden {
+  const there = spots.some((one) => one.id === spot.id);
+  return { plants, spots: there ? spots.map((one) => (one.id === spot.id ? spot : one)) : [...spots, spot] };
+}
+
+/** Its plants stay, without a spot. */
+export const withoutSpot = ({ plants, spots }: Garden, id: string): Garden => ({
+  spots: spots.filter((spot) => spot.id !== id),
+  plants: plants.map(({ spot, ...plant }) => (spot && spot !== id ? { ...plant, spot } : plant)),
+});
+
+/** Newest first. Two of the same day stay in the order they were added, the later one first. */
+export const newestFirst = (photos: Photo[]): Photo[] => photos.toReversed().sort((a, b) => b.on.localeCompare(a.on));
+
+export const coverOf = (plant: Pick<Plant, 'photos' | 'cover'>): Photo | undefined => plant.photos.find((photo) => photo.id === plant.cover) ?? newestFirst(plant.photos)[0];
+
+/** A plant that is not past has no end, and one that is not at home has no spot or pot. */
+export function tidy(plant: Plant, today: Day): Plant {
+  const { spot, potSize, material, end, ...rest } = plant;
+  const clean: Plant = { ...rest, ...(plant.status === 'home' && { spot, potSize, material }), ...(plant.status === 'past' && { end: end ?? { why: 'other', on: today } }) };
+  const trimmed = Object.entries(clean).map(([field, value]) => [field, typeof value === 'string' ? value.trim() : value]);
+  // Empty fields are left out, so the file only holds what you filled in.
+  return Object.fromEntries(trimmed.filter(([, value]) => value !== undefined && value !== '')) as Plant;
+}
+
+/**
+ * The day a photo was taken, from the notes the camera leaves near the start of the file
+ * ("2026:05:14 09:30:11"). The earliest one counts: later ones say when it was edited.
+ */
+export function takenOn(start: Uint8Array): Day | undefined {
+  const words = new TextDecoder('latin1').decode(start);
+  const days = [...words.matchAll(/((?:19|20)\d\d):(0[1-9]|1[0-2]):(0[1-9]|[12]\d|3[01]) [0-2]\d:[0-5]\d:[0-5]\d/g)].map(([, year, month, date]) => `${year}-${month}-${date}`);
+  return days.sort()[0];
+}

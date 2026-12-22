@@ -25,10 +25,11 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<!-- The light meter (plugins/stackd-flora). iOS ends the app at the first
-	     camera request without this text. -->
+	<!-- The light meter (plugins/stackd-flora), and "Take Photo" when you add a
+	     photo of a plant. iOS ends the app at the first camera request without
+	     this text. Choosing a photo you already have needs no permission. -->
 	<key>NSCameraUsageDescription</key>
-	<string>Flora measures light through the front camera. No picture is taken or saved.</string>
+	<string>Flora measures light through the camera, without saving a picture, and takes the plant photos you ask for.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

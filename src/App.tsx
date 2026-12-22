@@ -1,44 +1,49 @@
 import { useState } from 'react';
+import type { Plant } from './engine/plants.ts';
 import { Library, LIBRARY_START } from './screens/Library.tsx';
 import { Light } from './screens/Light.tsx';
-import { Plants } from './screens/Plants.tsx';
+import { Plants, PLANTS_START } from './screens/Plants.tsx';
+import { PlantSheet, type Start } from './screens/PlantSheet.tsx';
 import { Today } from './screens/Today.tsx';
-import { text } from './text/en.ts';
-import { Dialog } from './ui/Dialog.tsx';
+import { openedGarden, useGarden } from './store/garden.ts';
 import { TabBar, type Tab } from './ui/TabBar.tsx';
 
 export default function App() {
+  const { garden } = useGarden();
   const [tab, setTab] = useState<Tab>('today');
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState<Start>();
+  const [plants, setPlants] = useState(PLANTS_START);
   const [library, setLibrary] = useState(LIBRARY_START);
+
   function go(next: Tab) {
     // As in other iPhone apps, tapping the open tab goes back to its first screen.
-    if (tab === 'library' && next === tab) setLibrary((view) => ({ ...view, trail: [] }));
+    if (next === tab && tab === 'library') setLibrary((view) => ({ ...view, trail: [] }));
+    if (next === tab && tab === 'plants') setPlants((view) => ({ ...view, trail: [] }));
     setTab(next);
-    setAdding(false);
     window.scrollTo(0, 0);
   }
+  function add(start: Start) {
+    if (garden) return setAdding(start);
+    // The files are still being read, or they cannot be. Then the Plants tab says why.
+    void openedGarden().then((state) => (state.garden ? setAdding(start) : go('plants')));
+  }
+  function added({ id, status }: Plant) {
+    setAdding(undefined);
+    setTab('plants');
+    setPlants({ status, trail: [{ page: id, scroll: 0 }] });
+    window.scrollTo(0, 0);
+  }
+
   return (
     <>
       <main>
         {tab === 'today' && <Today openLight={() => go('light')} />}
-        {tab === 'plants' && <Plants />}
+        {tab === 'plants' && <Plants view={plants} change={(part) => setPlants((view) => ({ ...view, ...part }))} add={(status) => add({ status })} />}
         {tab === 'light' && <Light />}
-        {tab === 'library' && <Library view={library} change={(part) => setLibrary((view) => ({ ...view, ...part }))} />}
+        {tab === 'library' && <Library view={library} change={(part) => setLibrary((view) => ({ ...view, ...part }))} add={(kind) => add({ kind })} />}
       </main>
-      <TabBar tab={tab} go={go} add={() => setAdding(true)} />
-      {adding && (
-        <Dialog className="sheet" label={text.add.title} onClose={() => setAdding(false)}>
-          <p className="big">{text.add.title}</p>
-          <p className="sub">{text.add.more}</p>
-          <button type="button" className="btn primary" onClick={() => go('light')}>
-            {text.add.go}
-          </button>
-          <button type="button" className="btn quiet" onClick={() => setAdding(false)}>
-            {text.close}
-          </button>
-        </Dialog>
-      )}
+      <TabBar tab={tab} go={go} add={() => add({})} />
+      {adding && garden && <PlantSheet garden={garden} start={adding} saved={added} close={() => setAdding(undefined)} />}
     </>
   );
 }

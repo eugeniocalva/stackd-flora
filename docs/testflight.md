@@ -10,9 +10,10 @@ and opens on a simulated iPhone. No build has gone to TestFlight yet: that needs
 ## Once
 
 1. **GitHub repository.** Done: [eugeniocalva/stackd-flora](https://github.com/eugeniocalva/stackd-flora).
-   Two checks there need nothing from Apple: *Check* runs all tests on every push, and *iPhone*
-   compiles the app and takes two pictures of it on a pretend iPhone when the iPhone part changes.
-   Both should be green before you make a build.
+   Two checks there need nothing from Apple: *Check* runs all tests on every push. *iPhone* runs when
+   the iPhone part changes: it compiles the app, opens it on a pretend iPhone, adds a plant with a
+   photo, and looks for it again after closing, updating and restarting. Both should be green
+   before you make a build.
 2. **App ID.** In [Apple's developer portal](https://developer.apple.com/account/resources/identifiers/list),
    Identifiers > + > App IDs > App, with the bundle ID above ("Explicit"). Tick WeatherKit twice:
    once in the Capabilities tab and once in the App Services tab. Apple
@@ -36,6 +37,10 @@ and opens on a simulated iPhone. No build has gone to TestFlight yet: that needs
 2. If that is green, run it again with **upload** on. The build shows up in App Store Connect >
    TestFlight within the hour. Add yourself to an internal group there once.
 
+If a run stops after 15 minutes with "The job was not acquired by Runner", GitHub had no free Mac.
+Nothing was built and nothing is wrong with the app: open the run and choose Re-run jobs. In December
+2026 this happens often.
+
 A build stops opening 90 days after its upload.
 
 ## The experiment: 30 readings
@@ -56,6 +61,16 @@ the right band. Then tap **Share the log** and send me the text: it holds the ra
 so I can try a better formula without you measuring again.
 
 ## What only a real iPhone can show
+
+Your plants:
+
+- **Take Photo** opens the camera, and the photo arrives upright. Photos you already have work too,
+  also several at once.
+- While you type, the keyboard does not cover the field, and **Save** stays in reach.
+- After a new TestFlight build and after a restart, your plants and photos are still there.
+- Adding a plant with its name, spot and pot takes under 30 seconds. Please time one.
+
+The light meter:
 
 - The camera question appears once. After "Don't Allow", Flora says where to switch it on.
 - The screen is fully black while it measures, and the phone buzzes at the end.

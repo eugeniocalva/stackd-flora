@@ -1,0 +1,52 @@
+// Taps through the app on GitHub's pretend iPhone, because nothing else there can (.github/workflows/iphone.yml
+// puts it in the page; no other build has it). It only runs when the app is started with a step to do:
+// "added" adds a plant with a photo, every other step expects to find that plant again.
+(async () => {
+  const { Filesystem, Preferences } = window.Capacitor.Plugins;
+  const step = (await Preferences.get({ key: 'trial' })).value;
+  if (!step) return;
+
+  async function until(what, find) {
+    for (let i = 0; i < 600; i++) { // a minute: GitHub's Macs can be slow
+      const found = find();
+      if (found) return found;
+      await new Promise((done) => setTimeout(done, 100));
+    }
+    throw new Error(`no ${what} on: ${document.body.innerText.replace(/\s+/g, ' ').slice(0, 300)}`);
+  }
+  const tap = async (name) =>
+    (await until(name, () => [...document.querySelectorAll('button')].findLast((one) => (one.ariaLabel ?? one.textContent).trim() === name))).click();
+  const see = (part) => until(part, () => document.querySelector(part));
+
+  async function add() {
+    await tap('Add a plant');
+    const search = await see('dialog input[type=search]');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(search, 'monstera deliciosa');
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    (await see('dialog [data-opens=monstera-deliciosa]')).click();
+    for (const chip of ['Living room', '11 to 17 cm', 'Terracotta']) await tap(chip);
+    const files = new DataTransfer();
+    files.items.add(new File([await (await fetch('/plants/monstera-deliciosa.webp')).blob()], 'photo.webp', { type: 'image/webp' }));
+    const photo = await see('dialog input[type=file]');
+    photo.files = files.files;
+    photo.dispatchEvent(new Event('change', { bubbles: true }));
+    await see('dialog img[src^="data:image/jpeg"]');
+    await tap('Save');
+  }
+
+  let report;
+  try {
+    await tap('Plants');
+    await until('list', () => document.querySelector('main h1')?.textContent === 'Your plants');
+    if (step === 'added') await add();
+    else (await see('main .row')).click();
+    await until('plant page', () => document.querySelector('main h1')?.textContent === 'Swiss cheese plant');
+    await until('pot', () => document.body.innerText.includes('Terracotta, 11 to 17 cm'));
+    // Its own photo, from the phone's files: the guide's photo has another address.
+    const photo = await until('photo', () => [...document.querySelectorAll('img.hero')].find((one) => one.complete && one.naturalWidth && !one.src.includes('/plants/')));
+    report = `ok, photo ${photo.naturalWidth} x ${photo.naturalHeight} from ${photo.src.slice(0, 40)}`;
+  } catch (error) {
+    report = `failed: ${error.message}`;
+  }
+  await Filesystem.writeFile({ directory: 'LIBRARY', path: `trial-${step}.txt`, data: report, encoding: 'utf8' });
+})();

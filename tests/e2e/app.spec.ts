@@ -34,18 +34,6 @@ test('the four tabs open and say which one is open', async ({ page }) => {
   }
 });
 
-test('the + button explains itself and leads to the light meter', async ({ page }) => {
-  await open(page);
-  const plus = page.getByRole('button', { name: 'Add a plant' });
-  await plus.click();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(plus).toBeFocused();
-  await plus.click();
-  await page.getByRole('button', { name: 'Test the light meter' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Light meter');
-});
-
 test('measures, compares with the lux meter, and still has the reading after a restart', async ({ page }) => {
   await open(page);
   await tab(page, 'Light').click();

@@ -9,21 +9,23 @@ export async function open(page: Page, readings: object[] = []) {
 }
 export const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true });
 
-/** Nothing on this screen may scroll sideways, be too small to tap, or end behind the tab bar. */
+/** Nothing on this screen, or in the sheet over it, may scroll sideways, be too small to tap, or end behind the tab bar. */
 export async function expectFits(page: Page, name: string) {
   // This PC has no WebKit, so pictures from GitHub are the only way to see how it draws the app.
   if (test.info().project.name === 'webkit') {
     await page.screenshot({ path: test.info().outputPath(`${name}.png`), fullPage: true, scale: 'css' });
   }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${name} scrolls sideways`).toBe(0);
+  const sideways = await page.evaluate(() => [document.documentElement, ...document.querySelectorAll('dialog[open]')].map((part) => part.scrollWidth - part.clientWidth));
+  expect(Math.max(...sideways), `${name} scrolls sideways`).toBe(0);
   // Chips look smaller than they are: their ::after adds 8 px above and below.
-  const small = await page.locator('button:visible, a:visible, summary:visible, input:visible, select:visible').evaluateAll((parts) =>
+  const small = await page.locator('button:visible, a:visible, summary:visible, input:visible, select:visible, textarea:visible').evaluateAll((parts) =>
     parts
       .map((part) => ({ part, height: part.getBoundingClientRect().height + (part.matches('.chip') ? 16 : 0) }))
-      .filter(({ height }) => height < 48)
+      .filter(({ height }) => height < 47.9) // browsers round
       .map(({ part, height }) => `${part.textContent} ${height}`),
   );
   expect(small, `${name} has small targets`).toEqual([]);
+  if (sideways.length > 1) return; // a sheet covers the tab bar
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   const gap = await page.evaluate(() => {
     const end = document.querySelector('main')!.lastElementChild!.getBoundingClientRect().bottom;

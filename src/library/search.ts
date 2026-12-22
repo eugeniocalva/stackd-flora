@@ -53,13 +53,28 @@ const wordsOf = (query: string) => plain(query).split(' ').filter((word, at) => 
 const byCommon = [...GUIDES].sort((a, b) => a.common.localeCompare(b.common, 'en'));
 const texts = new Map(byCommon.map((guide) => [guide, ` ${plain([guide.common, guide.name, ...guide.also, guide.find].join(' '))} `]));
 
-/** Guides in alphabetical order; those whose everyday name starts with the query come first. */
+/** Guides whose everyday name starts with the query, then those whose scientific name does, then the others, each from A to Z. */
 export function findGuides(query: string): Guide[] {
   const words = wordsOf(query);
   const found = byCommon.filter((guide) => has(texts.get(guide)!, words));
   const start = words.join(' ').replace(/([^s])s$/, '$1');
-  const first = (guide: Guide) => plain(guide.common).startsWith(start);
-  return words.length ? [...found.filter(first), ...found.filter((guide) => !first(guide))] : found;
+  const place = ({ common, name }: Guide) => (plain(common).startsWith(start) ? 0 : plain(name).startsWith(start) ? 1 : 2);
+  return found.sort((a, b) => place(a) - place(b));
+}
+
+/** Guides by each of their names, spelled out. A name that two of them share leads to neither. */
+const called = new Map<string, Guide | undefined>();
+for (const guide of GUIDES) {
+  for (const name of [guide.name, guide.common, ...guide.also, ...(guide.find?.split(', ') ?? [])]) {
+    const words = wordsOf(name).join(' ');
+    called.set(words, called.has(words) && called.get(words) !== guide ? undefined : guide);
+  }
+}
+
+/** The guide of a plant called exactly this, also by an older name. A cultivar after the species does not matter. */
+export function guideCalled(name: string): Guide | undefined {
+  const words = wordsOf(name);
+  return called.get(words.join(' ')) ?? called.get(words.slice(0, 2).join(' '));
 }
 
 /** Plants with an everyday name come first: those are the ones people grow. */
