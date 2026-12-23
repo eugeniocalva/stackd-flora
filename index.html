@@ -8,8 +8,8 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <style>
       /* The opening page. Here and not with the other styles, so it is there before anything else has loaded.
-         Its first moment is also the iPhone's launch picture (tools/icons.mjs), so the size follows the
-         height of the screen, as iOS does with that picture. */
+         Its first moment is also the iPhone's launch picture (tools/icons.mjs), which iOS shows in the
+         middle as it is. So the logo has one size on every screen. */
       #opening {
         --page: #f4f7f2;
         --mark: #1f5c3a;
@@ -34,8 +34,8 @@
       }
       #opening .logo {
         position: relative;
-        height: 5.2vh;
-        aspect-ratio: 329 / 94;
+        width: 154px;
+        height: 44px;
       }
       /* Each part is a layer of its own from the start, so nothing has to be drawn again once it moves. */
       #opening svg,

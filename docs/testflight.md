@@ -89,8 +89,9 @@ The weather, with a plant in a spot outdoors:
 
 The opening:
 
-- The logo and "Flora" stand still when the iPhone's own picture makes way for the app, then the
-  plant grows, then the app fades in. Nothing may jump or change its thickness. Try it in light and in dark.
+- The logo and "Flora" are there from the first moment, also while the app zooms open. They stand
+  still when the iPhone's own picture makes way for the app, then the plant grows, then the app fades
+  in. Nothing may jump or change its thickness. Try it in light and in dark.
 - The icon looks right in Light, Dark and Tinted (touch and hold the Home Screen > Edit > Customize).
 
 Cards, backup and text size:

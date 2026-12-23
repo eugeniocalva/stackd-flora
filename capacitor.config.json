@@ -4,7 +4,7 @@
   "webDir": "dist",
   "plugins": {
     "SplashScreen": {
-      "launchShowDuration": 8000,
+      "launchAutoHide": false,
       "launchFadeOutDuration": 0
     }
   }

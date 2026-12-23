@@ -7,13 +7,21 @@
   const step = (await Preferences.get({ key: 'trial' })).value;
   if (!step) return;
 
+  const seconds = () => `${Math.round(performance.now() / 100) / 10} s`;
+  const faults = []; // what the app itself may not show
+  addEventListener('securitypolicyviolation', ({ effectiveDirective, blockedURI }) => faults.push(`${effectiveDirective} refused ${blockedURI}`));
+  addEventListener('error', ({ message }) => faults.push(message));
+  addEventListener('unhandledrejection', ({ reason }) => faults.push(String(reason)));
+
   async function until(what, find) {
+    const start = seconds();
     for (let i = 0; i < 600; i++) { // a minute: GitHub's Macs can be slow
       const found = find();
       if (found) return found;
       await new Promise((done) => setTimeout(done, 100));
     }
-    throw new Error(`no ${what} on: ${document.body.innerText.replace(/\s+/g, ' ').slice(0, 300)}`);
+    const text = document.body.innerText.replace(/\s+/g, ' ');
+    throw new Error(`no ${what} from ${start} to ${seconds()} on: ${text.slice(0, 200)} ... ${text.slice(-300)}`);
   }
   const tap = async (name) =>
     (await until(name, () => [...document.querySelectorAll('button')].findLast((one) => (one.ariaLabel ?? one.textContent).trim() === name && one.ariaDisabled !== 'true'))).click();
@@ -27,12 +35,35 @@
     (await see('dialog [data-opens=monstera-deliciosa]')).click();
     for (const chip of ['Living room', '11 to 17 cm', 'Terracotta']) await tap(chip);
     const files = new DataTransfer();
-    files.items.add(new File([await (await fetch('/plants/monstera-deliciosa.webp')).blob()], 'photo.webp', { type: 'image/webp' }));
+    const file = new File([await (await fetch('/plants/monstera-deliciosa.webp')).blob()], 'photo.webp', { type: 'image/webp' });
+    files.items.add(file);
     const photo = await see('dialog input[type=file]');
     photo.files = files.files;
     photo.dispatchEvent(new Event('change', { bubbles: true }));
-    await see('dialog img[src^="data:image/jpeg"]');
+    await see('dialog img[src^="data:image/jpeg"]').catch(async ({ message }) => {
+      throw new Error(`${message}. The same photo step by step: ${await stepByStep(file)}`);
+    });
     await tap('Save');
+  }
+
+  /** What src/store/photos.ts does with a photo, saying how far it gets. */
+  async function stepByStep(file) {
+    const said = [`${file.size} bytes at ${seconds()}`];
+    try {
+      const image = new Image();
+      said.push(await new Promise((done) => {
+        image.onload = () => done(`opened ${image.naturalWidth} x ${image.naturalHeight}`);
+        image.onerror = () => done('refused to open');
+        setTimeout(() => done('did not open in 30 s'), 30_000);
+        image.src = URL.createObjectURL(file);
+      }), seconds());
+      const canvas = Object.assign(document.createElement('canvas'), { width: 288, height: 288 });
+      canvas.getContext('2d').drawImage(image, 0, 0, 288, 288);
+      said.push(`drawn as ${canvas.toDataURL('image/jpeg', 0.82).slice(0, 40)}`, seconds());
+    } catch (error) {
+      said.push(String(error));
+    }
+    return said.join(', ');
   }
 
   let report;
@@ -77,8 +108,10 @@
       if (lines.length !== 4 || !lines[1].includes('"large":"/9j/')) throw new Error(`the backup is not whole: ${lines.length} lines, ${file.length} letters`);
       report += `, text ${size}, card ${card.naturalWidth} x ${card.naturalHeight}, backup of ${file.length} letters`;
     }
+    report += `, done after ${seconds()}`;
   } catch (error) {
-    report = `failed: ${error.message}`;
+    report = `failed: ${error.message}, page ${document.visibilityState}`; // iOS slows a hidden page down
   }
+  if (faults.length) report += `, faults: ${faults.slice(0, 5).join(' | ')}`;
   await Filesystem.writeFile({ directory: 'LIBRARY', path: `trial-${step}.txt`, data: report, encoding: 'utf8' });
 })();

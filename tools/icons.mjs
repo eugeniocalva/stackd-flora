@@ -1,4 +1,5 @@
-// Draws the iPhone app icons from public/icon.svg and the launch pictures from the opening page in index.html.
+// Draws the iPhone app icons from public/icon.svg, and the launch pictures and their background from the
+// opening page in index.html.
 //   node tools/icons.mjs
 // Run it only when the logo or that page changes; the PNGs it writes are kept in the project.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -33,8 +34,23 @@ await draw('AppIcon.appiconset/AppIcon-512@2x.png', 1024, full(icon));
 await draw('AppIcon.appiconset/AppIcon-512@2x-dark.png', 1024, full(withHoles), { clear: true });
 await draw('AppIcon.appiconset/AppIcon-512@2x-tinted.png', 1024, full(bare.replaceAll(GREEN, '#000000').replaceAll(PLANT, '#b4b4b4').replaceAll(LAYERS, '#ffffff'), '#000000'));
 
+// Only the logo, because iOS may leave out a picture as large as the screen. The storyboard puts it in
+// the middle, on the colour of the page.
 const start = readFileSync('index.html', 'utf8');
-const opening = `<style>body{margin:0}</style>${start.match(/<style>[\s\S]*<\/style>/)[0]}${start.match(/<div id="opening"[\s\S]*(?=<div id="root")/)[0]}`;
-await draw('Splash.imageset/splash-light.png', 2732, opening);
-await draw('Splash.imageset/splash-dark.png', 2732, opening, { dark: true });
+const opening = `${start.match(/<style>[\s\S]*<\/style>/)[0]}<style>#opening{background:none}</style>${start.match(/<div id="opening"[\s\S]*(?=<div id="root")/)[0]}`;
+const colors = [];
+for (const look of ['light', 'dark']) {
+  const appearances = look === 'dark' ? { appearances: [{ appearance: 'luminosity', value: 'dark' }] } : {};
+  for (const scale of [2, 3]) {
+    const sharp = await browser.newPage({ deviceScaleFactor: scale, colorScheme: look });
+    await sharp.setContent(opening);
+    await sharp.locator('#opening .logo').screenshot({ path: `${assets}Splash.imageset/splash-${look}@${scale}x.png`, omitBackground: true });
+    if (scale === 2) {
+      const page = await sharp.evaluate(() => getComputedStyle(document.getElementById('opening')).getPropertyValue('--page'));
+      const [red, green, blue] = page.match(/[0-9a-f]{2}/gi).map((part) => `0x${part.toUpperCase()}`);
+      colors.push({ ...appearances, color: { 'color-space': 'srgb', components: { alpha: '1.000', blue, green, red } }, idiom: 'universal' });
+    }
+  }
+}
+writeFileSync(`${assets}Page.colorset/Contents.json`, `${JSON.stringify({ colors, info: { author: 'xcode', version: 1 } }, null, 2)}\n`);
 await browser.close();

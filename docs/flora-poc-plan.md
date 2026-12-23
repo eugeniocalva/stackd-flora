@@ -399,8 +399,14 @@ checklist on the phone for camera, notifications and weather.
 - `node tools/icons.mjs` draws the icons and Apple's launch picture from the same two drawings the app uses.
 - One new package: `@capacitor/splash-screen` (Capacitor's own, MIT), which keeps Apple's launch
   picture up until the page is drawn. `npm audit --omit=dev` finds nothing in it.
-- Not proven yet: the change from Apple's picture to the page on an iPhone. GitHub's simulated
-  iPhone films it (`opening-light.mp4` and `opening-dark.mp4` with the pictures of the run).
+- GitHub's simulated iPhone films the opening (`opening-light.mp4` and `opening-dark.mp4` with the
+  pictures of the run). The first films showed the plant growing smoothly and the logo in exactly the
+  same place in Apple's picture and in the page, and two faults. Both only show when the start is slow:
+  - Apple's picture left by itself after 8 seconds, before the page was drawn. It now stays until the
+    page asks for it to go, as in Finance.
+  - iOS showed its first picture without the logo, on white, probably because the picture was as large
+    as the screen: others report the same. It is now only the logo (12 KB), in the middle of the
+    page's own colour, and the logo has the same size on every iPhone.
 
 **Security review for FL-7 (2026-12-23)**
 

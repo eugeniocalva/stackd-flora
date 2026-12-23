@@ -190,7 +190,7 @@ test('the iPhone check on GitHub still finds its way through the app', async ({ 
     await page.addScriptTag({ url: '/trial.js', type: 'module' });
     const report = async () => (await files(page))[`/LIBRARY/trial-${step}.txt`];
     await expect.poll(report, { timeout: 75_000 }).toBeTruthy(); // it gives up by itself after a minute
-    expect(await report()).toMatch(step === 'restarted' ? /^ok, photo .*, text 120%, card 1080 x 1350, backup of \d+ letters$/ : /^ok, photo \d+ x \d+/);
+    expect(await report()).toMatch(step === 'restarted' ? /^ok, photo .*, text 120%, card 1080 x 1350, backup of \d+ letters, done after [\d.]+ s$/ : /^ok, photo \d+ x \d+ .*, done after [\d.]+ s$/);
   }
 });
 
