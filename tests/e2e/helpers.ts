@@ -79,3 +79,15 @@ export function lowContrast(where: string): string[] {
   }
   return found;
 }
+
+/** The size of a picture, and its colour at one point. WebKit unpacks pictures on the side and copies nothing until that is done, so ask with expect.poll. */
+export const look = (picture: Locator, x: number, y: number) =>
+  picture.evaluate(
+    (image: HTMLImageElement, [x, y]) => {
+      const pen = document.createElement('canvas').getContext('2d')!;
+      pen.drawImage(image, -x, -y);
+      const [red, , blue, solid] = pen.getImageData(0, 0, 1, 1).data;
+      return { size: [image.naturalWidth, image.naturalHeight], color: !solid ? 'nothing' : red > 200 && blue < 60 ? 'red' : `${red} ${blue}` };
+    },
+    [x, y],
+  );

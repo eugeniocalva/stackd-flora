@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import type { Garden } from '../../src/engine/plants.ts';
 import { HOME, openHome } from './garden.ts';
-import { expectFits, lowContrast, tab } from './helpers.ts';
+import { expectFits, look, lowContrast, tab } from './helpers.ts';
 import { cameraPhoto, files, fill, photosOf } from './phone.ts';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -152,16 +152,7 @@ test('a card shows the plant, and nothing private', async ({ page }) => {
   expect(name).toBe('Flora card.jpg');
   expect(content.subarray(0, 3).toString('hex')).toBe('ffd8ff');
   // Red is on top in the photo, so it fills the card from its first pixels.
-  const color = await page.getByRole('img', { name: 'Card of Monstera' }).evaluate((image: HTMLImageElement) => {
-    const canvas = document.createElement('canvas');
-    [canvas.width, canvas.height] = [image.naturalWidth, image.naturalHeight];
-    const pen = canvas.getContext('2d')!;
-    pen.drawImage(image, 0, 0);
-    return [canvas.width, canvas.height, ...pen.getImageData(540, 100, 1, 1).data.slice(0, 3)];
-  });
-  expect(color.slice(0, 2)).toEqual([1080, 1350]);
-  expect(color[2]).toBeGreaterThan(200);
-  expect(color[4]).toBeLessThan(60);
+  await expect.poll(() => look(page.getByRole('img', { name: 'Card of Monstera' }), 540, 100)).toEqual({ size: [1080, 1350], color: 'red' });
   await button(page, 'Close').click();
   await expect(button(page, 'Share a card')).toBeFocused();
 

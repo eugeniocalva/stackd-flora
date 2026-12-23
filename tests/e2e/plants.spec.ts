@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import type { Garden, Plant } from '../../src/engine/plants.ts';
-import { expectFits, lowContrast, open, tab, tapTwice } from './helpers.ts';
+import { expectFits, look, lowContrast, open, tab, tapTwice } from './helpers.ts';
 import { cameraPhoto, files, fill, openWith, photosOf, saved } from './phone.ts';
 
 const button = (page: Page | Locator, name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' });
@@ -262,16 +262,7 @@ test('photos are turned upright, dated by the camera, and can be deleted', async
   await expect(page.locator('.strip .meta')).toHaveText(['1 Aug 2026', '14 May 2025']);
   const hero = page.getByAltText('Photo of Bob');
   await drawn(hero);
-  const [width, height, top] = await hero.evaluate(async (image: HTMLImageElement) => {
-    await image.decode(); // the app lets the browser do that later, and WebKit would copy an empty picture
-    const canvas = document.createElement('canvas');
-    const pen = canvas.getContext('2d')!;
-    pen.drawImage(image, 0, 0);
-    return [image.naturalWidth, image.naturalHeight, [...pen.getImageData(100, 100, 1, 1).data]] as const;
-  });
-  expect([width, height]).toEqual([800, 1600]); // upright, and no larger than it needs to be
-  expect(top[0]).toBeGreaterThan(200); // red
-  expect(top[2]).toBeLessThan(60);
+  await expect.poll(() => look(hero, 100, 100)).toEqual({ size: [800, 1600], color: 'red' }); // upright, and no larger than it needs to be
   expect(await photosOf(page)).toHaveLength(4);
   expect(JSON.stringify(await files(page))).not.toContain(Buffer.from('2025:05:14').toString('base64').slice(0, 12)); // the camera's notes are gone
 
