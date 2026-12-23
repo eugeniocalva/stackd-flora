@@ -39,7 +39,8 @@ and opens on a simulated iPhone. No build has gone to TestFlight yet: that needs
 
 If a run stops after 15 minutes with "The job was not acquired by Runner", GitHub had no free Mac.
 Nothing was built and nothing is wrong with the app: open the run and choose Re-run jobs. In December
-2026 this happens often.
+2026 this happens often. "The hosted runner lost communication with the server" means that the Mac
+itself gave up halfway, most likely under the simulated iPhone: run it again too.
 
 A build stops opening 90 days after its upload.
 
@@ -92,11 +93,13 @@ The opening:
 - The logo and "Flora" are there from the first moment, also while the app zooms open. They stand
   still when the iPhone's own picture makes way for the app, then the plant grows, then the app fades
   in. Nothing may jump or change its thickness. Try it in light and in dark.
+- In light, the green may be a touch stronger in the first moment. That comes from iOS and is known.
 - The icon looks right in Light, Dark and Tinted (touch and hold the Home Screen > Edit > Customize).
 
 Cards, backup and text size:
 
 - **Share a card** on a plant opens the share sheet with the picture. Send one to yourself.
+- In the same sheet, **Save Image** makes the iPhone ask once, then the card is in Photos.
 - **Plants > Backup > Save a backup**, then Save to Files. Do this before every new build.
 - **Choose a backup** opens Files. Restore the one you just saved: all plants and photos are still there.
 - Settings > Accessibility > Display & Text Size > Larger Text: Flora's text grows along when you come back.

@@ -380,8 +380,8 @@ checklist on the phone for camera, notifications and weather.
   from a newer Flora changes nothing, and neither does a full phone.
 - There is no Settings screen: the backup is at the end of Plants, the reminder and the weather are on Today.
 - Text follows the size set on the iPhone, up to 160%. Beyond that, words no longer fit a small iPhone.
-- Not proven yet: saving through the iPhone's share sheet, the text size and the content policy on a
-  real iPhone. The check on GitHub's simulated iPhone now tries all three.
+- A simulated iPhone passed all three things that a browser cannot show (2026-12-23): a card and a whole
+  backup for the share sheet, larger text, and the content policy. A real iPhone still has to.
 - Still to do: the TestFlight build (your Apple steps in [testflight.md](testflight.md)) and the two weeks.
 
 **Logo and opening (2026-12-23)**
@@ -407,6 +407,32 @@ checklist on the phone for camera, notifications and weather.
   - iOS showed its first picture without the logo, on white, probably because the picture was as large
     as the screen: others report the same. It is now only the logo (12 KB), in the middle of the
     page's own colour, and the logo has the same size on every iPhone.
+- The next films (2026-12-23) showed both faults gone, in light and dark: the logo is there while the app
+  zooms open and does not move until the plant grows, even when the start takes 13 seconds.
+- Left as it is: in light, the green is a touch stronger in iOS's first picture and settles within a
+  quarter of a second. iOS shows that picture without converting its colours for the wide-colour
+  screen (the numbers in the film fit exactly). Others report the same since iOS 18. Colours made to
+  hide it would be wrong again as soon as Apple corrects it.
+- In the run with the first films, a test photo never appeared in the form for a new plant. That Mac took
+  minutes to start the app. The same photo code passed in the next run, so the slow Mac was very likely
+  the reason. The check now says where a photo gets stuck.
+
+**Looked over again before the first TestFlight build (2026-12-23)**
+
+- **Save Image** in the share sheet needs a permission text, and Flora had none. Other developers report
+  that iOS ends the app there. The text is in now, for adding only, and the build stops without it.
+- A double tap hit whatever had taken the place of the first tap. An answer in Today was saved, but the
+  plant's page opened too; "Delete this plant" asked, and the question vanished again. Nothing was lost.
+  The second tap now counts for nothing when something else lies there (`src/ui/secondTap.ts`). A test
+  in the iPhone's browser engine showed this by chance; the tests now double tap as a thumb does.
+- The light meter only asked for a wide camera in front. Apple describes the one in
+  [iPhone 17 and iPhone Air](https://developer.apple.com/videos/play/wwdc2026/341/) as ultra wide, and does
+  not say whether it also answers to the old name. Flora now takes whichever there is.
+- Left alone, Flora does next to nothing: about 3 ms of work per second, no timers, and the same 12 MB of
+  memory on every tab (measured in Chromium). So it is not what made GitHub's Mac give up, twice, during
+  the check on a simulated iPhone. The same version had passed that check before.
+- The Apple key is only read by the TestFlight workflow, which only starts by hand. It reaches the disk
+  after all packages are installed and tested, and is removed at the end. No encryption of its own.
 
 **Security review for FL-7 (2026-12-23)**
 

@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import type { Garden, Plant } from '../../src/engine/plants.ts';
-import { expectFits, lowContrast, open, tab } from './helpers.ts';
+import { expectFits, lowContrast, open, tab, tapTwice } from './helpers.ts';
 import { cameraPhoto, files, fill, openWith, photosOf, saved } from './phone.ts';
 
 const button = (page: Page | Locator, name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' });
@@ -262,7 +262,8 @@ test('photos are turned upright, dated by the camera, and can be deleted', async
   await expect(page.locator('.strip .meta')).toHaveText(['1 Aug 2026', '14 May 2025']);
   const hero = page.getByAltText('Photo of Bob');
   await drawn(hero);
-  const [width, height, top] = await hero.evaluate((image: HTMLImageElement) => {
+  const [width, height, top] = await hero.evaluate(async (image: HTMLImageElement) => {
+    await image.decode(); // the app lets the browser do that later, and WebKit would copy an empty picture
     const canvas = document.createElement('canvas');
     const pen = canvas.getContext('2d')!;
     pen.drawImage(image, 0, 0);
@@ -348,6 +349,20 @@ test('typing a spot you already have does not make a second one', async ({ page 
   await expect(page.locator('main .chip')).toHaveText('Hallway');
   await button(page, 'Back').click();
   await expect(page.locator('main h2')).toHaveText(['Balcony, outdoors', 'Hallway', 'Kitchen, south window']);
+});
+
+test('a double tap cannot answer the question before a plant is deleted', async ({ page }) => {
+  await openGarden(page);
+  await row(page, 'Bob').click();
+  await button(page, 'Edit').click();
+  const ask = page.getByRole('dialog', { name: 'Delete Bob?' });
+  await tapTwice(page, button(sheet(page), 'Delete this plant'));
+  await page.waitForTimeout(300);
+  await expect(ask).toBeVisible();
+  await tapTwice(page, button(ask, 'Keep it'));
+  await page.waitForTimeout(300);
+  await expect(ask).toHaveCount(0);
+  await expect(sheet(page).getByLabel('Name', { exact: true })).toHaveValue('Bob');
 });
 
 test('deleting a plant asks first and takes its photos with it', async ({ page }) => {

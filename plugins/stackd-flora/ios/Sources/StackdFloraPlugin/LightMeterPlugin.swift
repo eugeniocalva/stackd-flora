@@ -76,9 +76,10 @@ public class LightMeterPlugin: CAPPlugin, CAPBridgedPlugin {
     /// Connects the camera the first time; later starts reuse it.
     private func prepare() throws {
         if camera != nil { return }
-        guard let front = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front) else {
-            throw NoCamera()
-        }
+        // The front camera of an iPhone 17 is an ultra wide one. Older iPhones have a wide one.
+        let kinds: [AVCaptureDevice.DeviceType] = [.builtInWideAngleCamera, .builtInUltraWideCamera]
+        let found = AVCaptureDevice.DiscoverySession(deviceTypes: kinds, mediaType: .video, position: .front)
+        guard let front = found.devices.first else { throw NoCamera() }
         let input = try AVCaptureDeviceInput(device: front)
         let output = AVCaptureVideoDataOutput()
         output.videoSettings = [

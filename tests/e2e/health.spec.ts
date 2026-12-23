@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { Garden, Plant } from '../../src/engine/plants.ts';
 import { HOME, openHome } from './garden.ts';
-import { expectFits, lowContrast, tab } from './helpers.ts';
+import { expectFits, lowContrast, tab, tapTwice } from './helpers.ts';
 import { files, fill, pretend, shown } from './phone.ts';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -78,14 +78,16 @@ test('Today asks how a plant with a plan is doing, once for a double tap, and Un
   await expect(title(page)).toHaveText('1 plant to check');
   const better = button(page, 'Better');
   await expect(better).toHaveAttribute('aria-disabled', 'false');
-  await better.dblclick();
+  await tapTwice(page, better);
   await expect(page.locator('.noted')).toContainText('Monstera: Better. Keep going.');
-  await expect(page.locator('[data-noted]')).toBeFocused();
   await expect(title(page)).toHaveText('All done for today');
   expect((await saved(page)).rescues![0].looks).toEqual([{ on: '2026-12-12', how: 'same' }, { on: '2026-12-22', how: 'better' }]);
   await button(page, 'Undo').click();
   await expect(title(page)).toHaveText('1 plant to check');
   expect((await saved(page)).rescues![0].looks).toHaveLength(1);
+  await expect(better).toHaveAttribute('aria-disabled', 'false');
+  await better.click();
+  await expect(page.locator('[data-noted]')).toBeFocused();
 });
 
 test('Today shows only the last answer, whether it was about the soil or the plant', async ({ page }) => {

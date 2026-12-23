@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { Garden } from '../../src/engine/plants.ts';
 import { HOME, openHome } from './garden.ts';
-import { expectFits, lowContrast, open, tab } from './helpers.ts';
+import { expectFits, lowContrast, open, tab, tapTwice } from './helpers.ts';
 import { files, fill, pretend, shown } from './phone.ts';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -66,6 +66,24 @@ test('a double tap answers for one plant only, and Undo takes it back', async ({
   await expect(page.getByText('Look at its water tank. Is it empty?')).toBeVisible();
   await expect(button(page, 'Undo')).toHaveCount(0);
 });
+
+// What moves up under the thumb is each time something else: a plant, a question, or Undo.
+for (const [names, answer, left] of [
+  [['Monstera', 'Snake plant'], 'Dry, I watered it', 'All done for today'],
+  [['Monstera', 'Snake plant'], 'Still moist', 'All done for today'],
+  [['Rattlesnake plant', 'Bob'], 'It was bone dry', 'All done for today'],
+  [['Monstera', 'Rattlesnake plant', 'Snake plant'], 'Still moist', '1 plant to check'],
+] as const) {
+  test(`the second tap of a double tap on "${answer}" opens nothing and takes nothing back: ${names.join(', ')}`, async ({ page }) => {
+    await openHome(page, only(...names));
+    await expect(button(page, answer)).toHaveAttribute('aria-disabled', 'false');
+    await tapTwice(page, button(page, answer));
+    await page.waitForTimeout(300); // long enough for a page or a sheet to open
+    await expect(title(page)).toHaveText(left);
+    await expect(button(page, 'Undo')).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+}
 
 test('any plant in the list can be next, and a watering you forgot to note can be added', async ({ page }) => {
   await openHome(page);

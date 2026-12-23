@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 export async function open(page: Page, readings: object[] = []) {
   await page.clock.install({ time: new Date('2026-12-22T12:40:00') });
@@ -8,6 +8,15 @@ export async function open(page: Page, readings: object[] = []) {
   await page.goto('/');
 }
 export const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true });
+
+/** A double tap as a thumb does it: the second one comes in the same place when the screen has already changed. */
+export async function tapTwice(page: Page, part: Locator) {
+  await part.click({ trial: true }); // waits until nothing lies over it, such as the opening
+  const { x, y, width, height } = (await part.boundingBox())!;
+  await page.touchscreen.tap(x + width / 2, y + height / 2);
+  await page.waitForTimeout(150);
+  await page.touchscreen.tap(x + width / 2, y + height / 2);
+}
 
 /** Nothing on this screen, or in the sheet over it, may scroll sideways, be too small to tap, or end behind the tab bar. */
 export async function expectFits(page: Page, name: string) {
