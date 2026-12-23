@@ -1,7 +1,7 @@
 // Every word the app shows. Another language is another file of this shape.
 import type { Entry } from '../engine/experiment.ts';
-import { BANDS, type Band } from '../engine/light.ts';
-import { addDays, daysBetween, type Day, type End, type Finding, type Material, type Plant, type PotSize, type Spot, type Status } from '../engine/plants.ts';
+import { BANDS, bandOf, type Band, type Fit } from '../engine/light.ts';
+import { addDays, dayOf, daysBetween, type Day, type End, type Finding, type Material, type Measured, type Plant, type PotSize, type Spot, type Status } from '../engine/plants.ts';
 import type { Reason } from '../engine/watering.ts';
 import type { Filter } from '../library/library.ts';
 import type { Care, Effort, Fact, Feed, Guide, Humidity, Pets, Soil, Trouble, Water } from '../library/types.ts';
@@ -19,6 +19,9 @@ const shortDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'sho
 const dayMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
 const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long' });
 const month = new Intl.DateTimeFormat('en-GB', { month: 'long' });
+const monthYear = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' });
+const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
+const shortMoment = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const moment = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 /** The phone only estimates, so its numbers show two digits: 1,875 becomes 1,900. */
@@ -42,6 +45,20 @@ function ago(on: Day, today: Day): string {
   const days = daysBetween(on, today);
   return days < 1 ? 'today' : days === 1 ? 'yesterday' : `${inDays(days)} ago`;
 }
+/** What the season is called where you live. The tropics have none of these. */
+function seasonOf(on: Day, latitude = 0): string | undefined {
+  if (Math.abs(latitude) < 23.5) return undefined;
+  const quarter = Math.floor((Number(on.slice(5, 7)) % 12) / 3);
+  return ['winter', 'spring', 'summer', 'autumn'][latitude > 0 ? quarter : (quarter + 2) % 4];
+}
+/** For a reading from another season. */
+function measureAgain(measured: Day, today: Day, latitude?: number): string {
+  const season = seasonOf(today, latitude);
+  const then = (measured.slice(0, 4) === today.slice(0, 4) ? month : monthYear).format(noon(measured));
+  return `Measured in ${then}. Measure again${season ? ` for ${season}` : ''}.`;
+}
+const lightWords = (band: Band) => (band === 'dark' ? 'too dark' : band === 'direct' ? 'direct sun' : `${band} light`);
+const countPlants = (count: number) => (count === 1 ? '1 plant' : `${whole.format(count)} plants`);
 const toCheck = (count: number) => (count === 1 ? '1 plant to check' : `${whole.format(count)} plants to check`);
 /** A finger reaches about 6 cm down. */
 const thirdOf: Record<PotSize, string> = { small: 'a finger 3 cm', medium: 'a finger 5 cm', large: 'a stick 7 cm', huge: 'a stick 10 cm' };
@@ -89,7 +106,6 @@ export const text = {
     soil: 'Check the soil',
     done: 'Done today',
     soon: 'Coming up',
-    test: 'Compare the light meter',
     testing: 'Help test Flora',
     empty: 'No plants at home yet',
     emptyMore: 'Add your first one, and Flora tells you which soil to check each day.',
@@ -127,10 +143,10 @@ export const text = {
     now: 'Check it now',
     change: (days: number) => (days < 0 ? `−${-days}` : `+${days}`),
     days: inDays,
-    why: (reason: Reason, { potSize, material }: Plant, kind: string | undefined, since: Day): string => {
+    why: (reason: Reason, { potSize, material }: Plant, kind: string | undefined, since: Day, light: Band | undefined): string => {
       const reasons: Record<Reason, string> = {
         usual: kind ? `${kind}, in the light it likes` : 'Most houseplants',
-        light: 'The light where it stands',
+        light: light === 'dark' ? 'A dark spot' : `${capital(lightWords(light ?? 'medium'))} where it stands`,
         season: `${month.format(noon(since))}, short days`,
         air: 'Heated rooms, dry air',
         potSize: potSize === 'small' ? 'A small pot dries faster' : 'A large pot stays moist longer',
@@ -227,6 +243,10 @@ export const text = {
     photos: 'Photos',
     addPhoto: 'Add',
     care: 'Care',
+    lightHere: (lux: number, place: string) => `${text.light.bandLong[bandOf(lux)]} in ${place}`,
+    lightOld: measureAgain,
+    measure: 'Measure its light',
+    seeLight: 'See the light there',
     guide: 'Full care guide',
     noCare: 'No care tips yet',
     noCareMore: 'Choose its kind of plant, and Flora shows how to look after it.',
@@ -451,9 +471,72 @@ export const text = {
     licences: 'Licences of the photos',
   },
 
+  /** The Light tab and the light of a spot. */
+  measure: {
+    title: 'Light',
+    why: 'Measure where a plant stands, or where you would like one.',
+    steps: [
+      'Lay the phone flat, screen up, where the plant stands or would stand.',
+      'Cover the front camera with one sheet of white printer paper. Leave the button free.',
+      'Tap the button and step back, so you cast no shadow. The phone buzzes when it is done.',
+    ],
+    sun: {
+      low: 'The sun is low now. A reading around midday tells you more.',
+      down: 'It is dark outside. Measure by day, or the spot will seem darker than it is.',
+    },
+    sunThen: {
+      low: 'The sun was low. A reading around midday tells you more.',
+      down: 'It was dark outside, so by day this spot is brighter than this.',
+    },
+    again: 'Measure again',
+    yourSpots: 'Your spots',
+    spotMeta: (reading: Measured | undefined, old: boolean, count: number, today: Day, latitude?: number) =>
+      !reading ? `Not measured yet. ${capital(countPlants(count))}.` : old ? measureAgain(dayOf(new Date(reading.at)), today, latitude) : `${estimate(reading.lux)}, ${lightWords(bandOf(reading.lux))}. ${capital(countPlants(count))}.`,
+
+    reading: 'Light reading',
+    newReading: 'What would live here?',
+    taken: (at: string) => `An estimate, taken at ${clock.format(new Date(at))} with paper over the front camera.`,
+    trust: {
+      none: 'It has not been compared with a lux meter yet, so take it as a rough guide.',
+      collecting: 'It is adjusted to your lux meter, but there are too few comparisons to be sure.',
+      go: 'It is adjusted to your lux meter.',
+      fallBack: 'In your comparison this camera was too far off, so do not rely on it.',
+    },
+    where: 'Where was this?',
+    whereMissing: ['Which spot was it?', 'Choose one of your spots, or give a new one a name.'] as const,
+    save: 'Save reading',
+    tryAgain: 'Try again',
+
+    side: ({ outdoors }: Spot) => (outdoors ? 'Outdoors' : 'Indoors'),
+    light: 'Light',
+    none: 'Not measured yet',
+    noneMore: 'Then Flora knows how fast the soil dries here, and which plants would do well.',
+    measuredOn: (on: Day) => `Measured on ${dayMonth.format(noon(on))}`,
+    old: measureAgain,
+
+    here: 'Plants here',
+    would: 'Who would live here',
+    ideas: 'Plants to get for this light',
+    nobody: 'Too dark for any plant',
+    nobodyMore: 'Try a place closer to a window.',
+    lightOnly: 'This compares the light only, not cold or heat.',
+    fits: { good: 'Good', copes: 'Copes', dark: 'Too dark', bright: 'Too bright' } satisfies Record<Fit, string>,
+    notKnown: 'Not known',
+    standing: ({ status }: Plant, spot: Spot | undefined) =>
+      status === 'wishlist' ? 'On your wishlist' : status === 'ordered' ? 'Ordered' : spot ? `Now in ${spot.name}` : 'At home, without a spot',
+
+    readingOf: (lux: number) => `${estimate(lux)}, ${lightWords(bandOf(lux))}`,
+    at: (at: string) => shortMoment.format(new Date(at)),
+    removeOf: (at: string) => `Delete the reading of ${shortMoment.format(new Date(at))}`,
+    removeAsk: (at: string) => ({
+      title: 'Delete this reading?',
+      more: `It was taken on ${shortMoment.format(new Date(at))}.`,
+      yes: 'Delete',
+      no: 'Keep it',
+    }),
+  },
   light: {
-    eyebrow: 'FL-0 experiment',
-    title: 'Light meter',
+    title: 'Compare with a lux meter',
     why: 'Can your iPhone measure light? Thirty readings next to a lux meter will tell.',
     how: 'How to measure',
     steps: [

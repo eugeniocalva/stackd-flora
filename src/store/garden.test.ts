@@ -6,7 +6,7 @@ import type { Files } from './saving.ts';
 vi.mock('./disk.ts', () => ({ gardenFiles: {} })); // the real one needs a phone or a browser
 
 const plant = (name: string): Plant => ({ id: name, name, status: 'home', photos: [] });
-const adding = (name: string) => (garden: Garden) => withPlant(garden, plant(name));
+const adding = (name: string) => (garden: Garden) => withPlant(garden, plant(name), '2026-12-22');
 const names = (garden?: Garden) => garden?.plants.map((one) => one.name);
 
 /** Files that stay when the app is closed. `full` makes every write fail halfway, like a phone without space. */

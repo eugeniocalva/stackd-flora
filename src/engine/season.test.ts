@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { dayLength, isHeated, latitudeOf } from './season.ts';
+import { dayLength, isHeated, latitudeOf, sameSeason, sunAt } from './season.ts';
 
 test('finds where a time zone is, also under the older names some phones use', () => {
   const zones = ['Europe/Rome', 'Asia/Calcutta', 'Asia/Kolkata', 'Australia/Sydney', 'UTC', 'Rome', ''];
@@ -24,4 +24,17 @@ test('homes are heated in winter, on either side of the world, and never in the 
   expect(heated(42)).toEqual([1, 2, 3, 11, 12]);
   expect(heated(-38)).toEqual([5, 6, 7, 8, 9]);
   expect(heated(1)).toEqual([]);
+});
+
+test('a reading is for its season, and for a year at most', () => {
+  const lasts = (from: string, latitude?: number) => ['2026-10-22', '2027-01-22', '2027-03-01', '2027-04-22', '2027-06-22', '2027-12-20', '2028-01-10'].filter((day) => sameSeason(from, day, latitude));
+  expect(lasts('2026-12-22', 42)).toEqual(['2026-10-22', '2027-01-22', '2027-03-01', '2027-12-20']);
+  expect(lasts('2026-12-22', 1)).toEqual(['2026-10-22', '2027-01-22', '2027-03-01', '2027-04-22', '2027-06-22', '2027-12-20']);
+  expect(lasts('2026-12-22')).toEqual(['2026-10-22', '2027-01-22', '2027-03-01']);
+});
+
+test('knows when the sun is too low for a reading that says something', () => {
+  const at = (hour: number) => sunAt(new Date(2026, 11, 22, hour), 42);
+  expect([7, 9, 10, 12, 14, 15, 18].map(at)).toEqual(['down', 'low', 'high', 'high', 'high', 'low', 'down']);
+  expect(sunAt(new Date(2026, 11, 22, 12), 69.6)).toBe('down');
 });

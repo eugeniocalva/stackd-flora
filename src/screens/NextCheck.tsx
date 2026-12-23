@@ -50,7 +50,7 @@ export function NextCheck({ garden, plant, today }: { garden: Garden; plant: Pla
         <ul className="why">
           {look.wait.steps.map(({ why, days }, i) => (
             <li key={why}>
-              <span>{t.why(why, plant, kind, look.watered ?? today)}</span>
+              <span>{t.why(why, plant, kind, look.watered ?? today, look.light)}</span>
               <b>{i ? t.change(days) : t.days(days)}</b>
             </li>
           ))}

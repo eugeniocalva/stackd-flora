@@ -1,6 +1,6 @@
 # Stack'd Flora POC: plan
 
-Status: approved 2026-12-22. FL-0 to FL-3 are built, but not on a real iPhone yet, see
+Status: approved 2026-12-22. FL-0 to FL-4 are built, but not on a real iPhone yet, see
 section 8. The look is in [flora-look.html](flora-look.html) (four static screens, light and dark).
 
 Stack'd Flora is an iPhone app that keeps indoor and balcony plants alive. You register
@@ -100,6 +100,7 @@ What people complain about elsewhere, and how we avoid it:
 - **Learning:** "still moist" stretches the interval by 15% and asks again two days later or
   more. "It was bone dry" shortens it by 15%, and dry before the day makes it as short as it
   really was. Water without a look teaches nothing. The learned part stays between 0.5 and 2.
+  A plant that moves to another spot or pot starts to learn again.
 - **Rain on an open balcony** counts in proportion to the pot: a full soak is about 15% of
   the pot's depth. On an 18 cm deep pot that is 27 mm, so 11 mm of rain covers 40%.
 - Due dates are worked out from the care history and never stored, the same way Finance
@@ -125,7 +126,8 @@ studies get it [10]. So Flora uses the front camera as the meter:
 
 Extension services disagree on these limits (Illinois puts "medium" at 150 foot-candles
 [12]), so we use one source throughout. If the sun is low, the app says so and suggests
-midday. It does not promise a daily light total: one reading cannot give that honestly.
+midday; it goes by the clock and the time zone, so it can be an hour off. A reading counts for
+its season: until the days are three hours longer or shorter, and for a year at most. It does not promise a daily light total: one reading cannot give that honestly.
 
 **This is the riskiest part, so it comes first (FL-0).** If the camera is not accurate
 enough, we fall back to window direction and distance, plus typing in a lux meter value.
@@ -287,7 +289,6 @@ checklist on the phone for camera, notifications and weather.
 - Photos come from the iPhone's own menu (take one or choose), so Flora never sees the photo
   library. They are made smaller, and the place they were taken is removed.
 - A change shows only once it is saved. On a full phone Flora says so and keeps what you typed.
-- Not in it yet: spots shared with the light meter (FL-4).
 - Left: a real iPhone, see [testflight.md](testflight.md). GitHub's pretend iPhone checks that
   plants survive closing, updating and restarting: they do.
 - For the security review in FL-7: `npm audit` warns about `plist`, which Capacitor's build tool
@@ -306,9 +307,24 @@ checklist on the phone for camera, notifications and weather.
   of that household are made up too, so only the trial in FL-7 can prove it.
 - Reminder: silent, once a day, at 09:00 unless you change it, planned up to 90 days ahead. If
   nothing new is due, it comes back every third day.
-- Not in it yet: the light where a plant stands (FL-4, the rule for it is there and tested), and
-  rain, heat and frost (FL-5). After a flight the reminder keeps the old time until Flora is opened.
+- Not in it yet: rain, heat and frost (FL-5). After a flight the reminder keeps the old time until Flora is opened.
 - Left: a reminder on a locked iPhone, see [testflight.md](testflight.md).
+
+**FL-4 so far (2026-12-22)**
+
+- **Built before the FL-0 verdict.** Nobody has compared the camera with a lux meter yet, so every
+  reading says it is a rough guide. If the camera turns out too far off, the spots, the "who would
+  live here" list and the watering rule stay; only the way to get a reading changes.
+- Built: the Light tab with your spots, a guided reading, and a page per spot with its light, the
+  plants there and those that would live there: wishlist, ordered, and plants that stand
+  elsewhere. Below that, easy plants from the library for that light.
+- A plant's page shows the light of its spot next to what the plant wants, and the reason
+  "Low light where it stands" in its next check.
+- A reading from another season no longer changes the watering days, and Flora asks for a new one.
+- The comparison with a lux meter moved to its own page, at the bottom of the Light tab. Its
+  readings adjust all later ones on the same iPhone model. Saved ones keep their number.
+- "Who would live here" compares light only. Cold on a balcony comes with FL-5.
+- Left: the right band in 9 of 10 readings on your phone, see [testflight.md](testflight.md).
 
 ## 9. Risks
 

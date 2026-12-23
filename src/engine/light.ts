@@ -53,6 +53,15 @@ export function placeInBand(lux: number): number {
   return Math.min(1, Math.max(0, place));
 }
 
+export type Fit = 'good' | 'copes' | 'dark' | 'bright';
+/** How a plant would do in a light: at its best, alive, or in too little or too much of it. */
+export function fitOf({ light, copes }: { light: [Band, Band]; copes: [Band, Band] }, band: Band): Fit {
+  const [here, from, to, lowest, highest] = [band, ...light, ...copes].map((one) => BANDS.indexOf(one));
+  if (here < Math.min(lowest, from)) return 'dark';
+  if (here > Math.max(highest, to)) return 'bright';
+  return here >= from && here <= to ? 'good' : 'copes';
+}
+
 export interface Reading {
   lux: number;
   /** How much the light moved while measuring: 0.1 is 10%. */

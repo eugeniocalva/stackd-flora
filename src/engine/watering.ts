@@ -18,12 +18,14 @@ export interface Setting {
   water: Water;
   /** The light it grows best in. */
   best: [Band, Band];
-  /** The light where it stands, once it is measured (FL-4). */
-  light?: Band;
+  /** The light where it stands on a day, if a reading says so. */
+  light?: (on: Day) => Band | undefined;
   potSize?: PotSize;
   material?: Material;
   outdoors?: boolean;
   latitude?: number;
+  /** Since when it stands there, in that pot. */
+  since?: Day;
 }
 
 export type Reason = 'usual' | 'light' | 'season' | 'air' | 'potSize' | 'material' | 'limit' | 'learned';
@@ -41,8 +43,9 @@ const between = (value: number, low: number, high: number) => Math.min(high, Mat
 const whole = (days: number) => Math.max(1, Math.round(days));
 
 function factors({ water, best, light, potSize, material, outdoors, latitude }: Setting, on: Day): [Reason, number][] {
+  const band = light?.(on);
   return [
-    ['light', light ? LIGHT[light] / ((LIGHT[best[0]] + LIGHT[best[1]]) / 2) : 1],
+    ['light', band ? LIGHT[band] / ((LIGHT[best[0]] + LIGHT[best[1]]) / 2) : 1],
     // A tenth longer for every hour of daylight that is missing.
     ['season', latitude === undefined ? 1 : between(1 + (12 - dayLength(latitude, on)) / 10, 1, 1.4)],
     ['air', latitude !== undefined && !outdoors && isHeated(latitude, on) ? HEATED_AIR : 1],
@@ -79,7 +82,7 @@ export interface Next {
 
 /**
  * The day of the next look. "Still moist" makes the wait 15% longer, "bone dry" 15% shorter,
- * and finding it dry early makes it as short as it really was.
+ * and finding it dry early makes it as short as it really was. A plant that moved starts again.
  */
 export function nextCheck(setting: Setting, checks: Check[] | undefined, today: Day): Next {
   let learned = 1;
@@ -87,7 +90,7 @@ export function nextCheck(setting: Setting, checks: Check[] | undefined, today: 
   let moist: Day | undefined;
   for (const { on, found } of inOrder(checks)) {
     const held = watered ? daysBetween(watered, on) : 0;
-    if (watered && held > 0) {
+    if (watered && held > 0 && watered >= (setting.since ?? '')) {
       const guess = waitFrom(setting, watered).exact;
       // Moist before the day we would have asked is no news.
       if (found === 'moist' && held >= whole(guess * learned)) learned *= 1.15;

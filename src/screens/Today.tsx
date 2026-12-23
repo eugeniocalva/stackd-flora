@@ -1,10 +1,8 @@
-import { Check as Tick, ChevronDown, ChevronRight, Sun } from 'lucide-react';
+import { Check as Tick, ChevronDown, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { GOAL, judge } from '../engine/experiment.ts';
 import { addDays, dayOf, withoutCheck, type Check, type Day, type Garden } from '../engine/plants.ts';
 import { dueOn, lookOf, looksOf, type Look } from '../store/checks.ts';
 import { changeGarden, useGarden } from '../store/garden.ts';
-import { useLightLog } from '../store/lightLog.ts';
 import { text } from '../text/en.ts';
 import { Alert } from '../ui/Alert.tsx';
 import { Empty, SnakePlant } from '../ui/Empty.tsx';
@@ -12,6 +10,7 @@ import { PlantPicture } from '../ui/PlantPicture.tsx';
 import type { Trail } from '../ui/trail.ts';
 import { useToday } from '../ui/useToday.ts';
 import { Ask } from './Ask.tsx';
+import { CompareRow } from './Light.tsx';
 import { CannotOpen, openedPage, walkPlants, type Opened } from './Opened.tsx';
 import { Reminder } from './Reminder.tsx';
 
@@ -21,10 +20,9 @@ interface Props {
   trail: Trail<Opened>;
   change: (trail: Trail<Opened>) => void;
   add: () => void;
-  openLight: () => void;
 }
 
-export function Today({ trail, change, add, openLight }: Props) {
+export function Today({ trail, change, add }: Props) {
   const { garden, fault } = useGarden();
   const now = useToday();
   const steps = walkPlants(trail, change);
@@ -35,7 +33,7 @@ export function Today({ trail, change, add, openLight }: Props) {
         <p className="eyebrow">{t.date(now)}</p>
         {garden ? <Checks garden={garden} today={dayOf(now)} open={steps.open} add={add} /> : <h1>{text.tabs.today}</h1>}
         {fault && <CannotOpen fault={fault} />}
-        <LightTest open={openLight} />
+        {garden && <CompareRow untilDone open={() => steps.open({ compare: true })} />}
       </>
     )
   );
@@ -167,33 +165,6 @@ function Rows({ title, looks, open, more }: { title: string; looks: Look[]; open
           </li>
         ))}
       </ul>
-    </>
-  );
-}
-
-/** The FL-0 experiment, until its readings have given a verdict. */
-function LightTest({ open }: { open: () => void }) {
-  const { entries } = useLightLog();
-  if (!entries) return null;
-  const { spots, verdict } = judge(entries);
-  if (verdict !== 'collecting') return null;
-  return (
-    <>
-      <h2 className="label">{t.testing}</h2>
-      <section className="card rows">
-        <button type="button" className="row" onClick={open}>
-          <span className="tile sun">
-            <Sun aria-hidden />
-          </span>
-          <span className="main">
-            <span className="name">{t.test}</span>
-            <span className="meta">
-              {text.light.count(entries.length, GOAL.readings)}, {text.light.spots(spots, GOAL.spots)}
-            </span>
-          </span>
-          <ChevronRight className="chev" aria-hidden />
-        </button>
-      </section>
     </>
   );
 }

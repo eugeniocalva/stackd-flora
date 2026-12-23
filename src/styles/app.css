@@ -335,6 +335,13 @@ img.tile {
 .pair .btn {
   margin: 0;
 }
+.btn + .card,
+.note + .card {
+  margin-top: var(--space-3);
+}
+.note + .form {
+  margin-top: var(--space-5);
+}
 .card + .btn {
   margin-top: var(--space-3);
 }
@@ -569,6 +576,13 @@ article {
   backdrop-filter: blur(20px);
   pointer-events: auto;
 }
+.round.plain {
+  border-color: transparent;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--text-secondary);
+}
 .round:active {
   background: var(--bg-surface-dim);
 }
@@ -797,6 +811,13 @@ article {
 .verdict.good {
   color: var(--color-primary);
 }
+.verdict.copes {
+  color: var(--color-sun);
+}
+.verdict.unknown {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
 .verdict svg {
   width: 16px;
   height: 16px;
@@ -846,6 +867,7 @@ article {
   margin-left: -2px;
   border-radius: 2px;
   background: var(--text-primary);
+  box-shadow: 0 0 0 2px var(--bg-surface); /* it may lie on a dark green band */
 }
 .scale .on span,
 .scale .best span {

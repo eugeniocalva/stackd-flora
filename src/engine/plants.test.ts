@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import {
   addDays, bySpot, changePlant, coverOf, dayOf, daysBetween, EMPTY, freeName, inOrder, isNameOf, newestFirst, newId, spotCalled, takenOn, tidy, withCheck,
-  withoutCheck, withoutPlant, withoutSpot, withPlant, withSpot, withStatus, type Garden, type Plant,
+  withoutCheck, withoutPlant, withoutReading, withoutSpot, withPlant, withReading, withSpot, withStatus, type Garden, type Plant,
 } from './plants.ts';
 
 const plant = (name: string, more: Partial<Plant> = {}): Plant => ({ id: name, name, status: 'home', photos: [], ...more });
+const TODAY = '2026-12-22';
 const names = (plants: Plant[]) => plants.map((one) => one.name);
 
 describe('lists', () => {
@@ -52,8 +53,8 @@ describe('changing the garden', () => {
   const full: Garden = { plants: [plant('Fern', { spot: 'k' }), plant('Aloe')], spots: [kitchen, { id: 'b', name: 'Balcony', outdoors: true }] };
 
   test('adds and replaces plants and spots, in place', () => {
-    expect(names(withPlant(full, plant('New')).plants)).toEqual(['Fern', 'Aloe', 'New']);
-    expect(names(withPlant(full, { ...plant('Fern'), name: 'Boston fern' }).plants)).toEqual(['Boston fern', 'Aloe']);
+    expect(names(withPlant(full, plant('New'), TODAY).plants)).toEqual(['Fern', 'Aloe', 'New']);
+    expect(names(withPlant(full, { ...plant('Fern'), name: 'Boston fern' }, TODAY).plants)).toEqual(['Boston fern', 'Aloe']);
     expect(withSpot(EMPTY, kitchen).spots).toEqual([kitchen]);
     expect(withSpot(full, { ...kitchen, name: 'Kitchen sink' }).spots.map((spot) => spot.name)).toEqual(['Kitchen sink', 'Balcony']);
     expect(names(changePlant(full, 'Aloe', (aloe) => ({ ...aloe, name: 'Aloe vera' })).plants)).toEqual(['Fern', 'Aloe vera']);
@@ -61,9 +62,9 @@ describe('changing the garden', () => {
   test('a form that was opened before a photo arrived does not take it away', () => {
     const photos = [{ id: 'p', on: '2026-12-22' }];
     const now = changePlant(full, 'Fern', (fern) => ({ ...fern, photos, cover: 'p' }));
-    const [fern] = withPlant(now, plant('Fern', { name: 'Boston fern', photos: [] })).plants;
+    const [fern] = withPlant(now, plant('Fern', { name: 'Boston fern', photos: [] }), TODAY).plants;
     expect(fern).toMatchObject({ name: 'Boston fern', photos, cover: 'p' });
-    expect(withPlant(full, plant('New', { photos })).plants.at(-1)!.photos).toBe(photos);
+    expect(withPlant(full, plant('New', { photos }), TODAY).plants.at(-1)!.photos).toBe(photos);
   });
   test('checks are added, changed and deleted, and a form that was open meanwhile keeps them', () => {
     const [dry, moist] = [{ id: 'd', on: '2026-12-10', found: 'dry' }, { id: 'm', on: '2026-12-09', found: 'moist' }] as const;
@@ -72,7 +73,7 @@ describe('changing the garden', () => {
     expect(inOrder(two.plants[0].checks)).toEqual([moist, dry]);
     expect(withCheck(two, 'Fern', { ...dry, found: 'parched' }).plants[0].checks).toEqual([{ ...dry, found: 'parched' }, moist]);
     expect(withoutCheck(two, 'Fern', 'd').plants[0].checks).toEqual([moist]);
-    expect(withPlant(two, plant('Fern', { name: 'Boston fern' })).plants[0].checks).toEqual([dry, moist]);
+    expect(withPlant(two, plant('Fern', { name: 'Boston fern' }), TODAY).plants[0].checks).toEqual([dry, moist]);
   });
   test('deleting a plant leaves the others, deleting a spot keeps its plants', () => {
     expect(names(withoutPlant(full, 'Fern').plants)).toEqual(['Aloe']);
@@ -87,7 +88,7 @@ describe('changing the garden', () => {
   });
   test('never changes the garden it was given, because that is what the last save holds', () => {
     const before = JSON.stringify(full);
-    withPlant(full, plant('Fern', { name: 'x' }));
+    withPlant(full, plant('Fern', { name: 'x' }), TODAY);
     withoutPlant(full, 'Fern');
     withSpot(full, kitchen);
     withoutSpot(full, 'k');
@@ -134,4 +135,24 @@ test('counts days over months, years and summer time', () => {
 test('a day is the day on the phone, not in Greenwich', () => {
   expect(dayOf(new Date(2026, 0, 5, 0, 30))).toBe('2026-01-05');
   expect(dayOf(new Date(2026, 11, 31, 23, 59))).toBe('2026-12-31');
+});
+
+describe('light and moves', () => {
+  const spot = { id: 'k', name: 'Kitchen', outdoors: false };
+  const reading = (id: string) => ({ id, at: '2026-12-22T11:40:00.000Z', lux: 2_400 });
+
+  test('a spot keeps its readings when it is renamed, and one can be deleted', () => {
+    const measured = withReading(withReading({ plants: [], spots: [spot] }, 'k', reading('a')), 'k', reading('b'));
+    const [renamed] = withSpot(measured, { ...spot, name: 'Sink' }).spots;
+    expect(renamed).toEqual({ ...spot, name: 'Sink', readings: [reading('a'), reading('b')] });
+    expect(withoutReading(measured, 'k', 'a').spots[0].readings).toEqual([reading('b')]);
+  });
+  test('another spot or pot is a move, filling one in is not', () => {
+    const garden = { spots: [], plants: [plant('Fern', { spot: 'k', potSize: 'small' })] };
+    const moved = (more: Partial<Plant>) => withPlant(garden, plant('Fern', { spot: 'k', potSize: 'small', ...more }), TODAY).plants[0].movedOn;
+    expect([moved({}), moved({ notes: 'x' }), moved({ material: 'glazed' }), moved({ spot: undefined })]).toEqual([undefined, undefined, undefined, undefined]);
+    expect([moved({ spot: 'b' }), moved({ potSize: 'large' })]).toEqual([TODAY, TODAY]);
+    const later = { spots: [], plants: [plant('Fern', { spot: 'k', movedOn: '2026-10-01' })] };
+    expect(withPlant(later, plant('Fern', { spot: 'k' }), TODAY).plants[0].movedOn).toBe('2026-10-01');
+  });
 });

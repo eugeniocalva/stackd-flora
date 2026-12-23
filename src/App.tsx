@@ -15,6 +15,7 @@ export default function App() {
   const { garden } = useGarden();
   const [tab, setTab] = useState<Tab>('today');
   const [today, setToday] = useState<Trail<Opened>>([]);
+  const [light, setLight] = useState<Trail<Opened>>([]);
   const [adding, setAdding] = useState<Start>();
   const [plants, setPlants] = useState(PLANTS_START);
   const [library, setLibrary] = useState(LIBRARY_START);
@@ -32,6 +33,7 @@ export default function App() {
   function go(next: Tab) {
     // As in other iPhone apps, tapping the open tab goes back to its first screen.
     if (next === tab && tab === 'today') setToday([]);
+    if (next === tab && tab === 'light') setLight([]);
     if (next === tab && tab === 'library') setLibrary((view) => ({ ...view, trail: [] }));
     if (next === tab && tab === 'plants') setPlants((view) => ({ ...view, trail: [] }));
     setTab(next);
@@ -52,9 +54,9 @@ export default function App() {
   return (
     <>
       <main>
-        {tab === 'today' && <Today trail={today} change={setToday} add={() => add({ status: 'home' })} openLight={() => go('light')} />}
+        {tab === 'today' && <Today trail={today} change={setToday} add={() => add({ status: 'home' })} />}
         {tab === 'plants' && <Plants view={plants} change={(part) => setPlants((view) => ({ ...view, ...part }))} add={(status) => add({ status })} />}
-        {tab === 'light' && <Light />}
+        {tab === 'light' && <Light trail={light} change={setLight} />}
         {tab === 'library' && <Library view={library} change={(part) => setLibrary((view) => ({ ...view, ...part }))} add={(kind) => add({ kind })} />}
       </main>
       <TabBar tab={tab} go={go} add={() => add({})} />

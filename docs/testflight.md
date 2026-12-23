@@ -49,14 +49,14 @@ You need a lux meter and one sheet of white printer paper. Use the same sheet, a
 case, for every reading.
 
 1. Pick at least 3 spots, and spread the readings from a dark corner to direct sun: about six in
-   each light band. The log on the Light tab counts them.
+   each light band. The page **Compare with a lux meter** on the Light tab counts them.
 2. Set the meter to **lux**, not fc. If its display says ×10 or ×100, type the whole number.
 3. Lay the phone flat, screen up, with the meter beside it at the same height. Cover the front
    camera with the paper. The meter stays uncovered.
 4. Tap Measure light and step back. When the phone buzzes, read the meter and type its number.
 5. If Flora says the light kept changing, tap **Throw this reading away** and measure again.
 
-After 30 readings the Light tab gives the verdict. 9 in 10 must be within 25% of the meter or in
+After 30 readings that page gives the verdict. 9 in 10 must be within 25% of the meter or in
 the right band. Then tap **Share the log** and send me the text: it holds the raw camera numbers,
 so I can try a better formula without you measuring again.
 
@@ -80,6 +80,8 @@ Checks and the reminder:
 
 The light meter:
 
+- The comparison is on the Light tab, under **Compare with a lux meter**. Please do it first: it
+  makes every later reading better.
 - The camera question appears once. After "Don't Allow", Flora says where to switch it on.
 - The screen is fully black while it measures, and the phone buzzes at the end.
 - In a very dark spot, "Off target by" is below zero. If it is above zero, the formula has that

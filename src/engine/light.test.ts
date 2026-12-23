@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bandOf, follow, luxOf, placeInBand, type LightSample } from './light.ts';
+import { bandOf, BANDS, fitOf, follow, luxOf, placeInBand, type LightSample } from './light.ts';
 
 const base: LightSample = { at: 0, aperture: 2, exposure: 0.01, iso: 100, offset: 0, adjusting: false };
 /** A sample every 100 ms, with one change per moment. */
@@ -73,4 +73,9 @@ describe('follow', () => {
     expect(follow(samples.slice(0, 60)).phase).toBe('settling');
     expect(follow(samples.slice(0, 61))).toMatchObject({ phase: 'done', reading: { steady: false } });
   });
+});
+
+it('a plant is at its best, copes, or has too little or too much light', () => {
+  const plant = { light: ['medium', 'bright'], copes: ['low', 'bright'] } as const;
+  expect(BANDS.map((band) => fitOf({ light: [...plant.light], copes: [...plant.copes] }, band))).toEqual(['dark', 'copes', 'good', 'good', 'bright']);
 });

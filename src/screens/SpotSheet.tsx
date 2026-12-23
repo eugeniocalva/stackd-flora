@@ -14,17 +14,17 @@ export type SpotDraft = Omit<Spot, 'id'>;
 export const NO_SPOT: SpotDraft = { name: '', outdoors: false };
 
 /** Renames a spot, moves it outdoors, or deletes it. */
-export function SpotSheet({ garden, spot, close }: { garden: Garden; spot: Spot; close: () => void }) {
+export function SpotSheet({ garden, spot, close, deleted = close }: { garden: Garden; spot: Spot; close: () => void; deleted?: () => void }) {
   const [draft, setDraft] = useState(spot);
   const [asking, setAsking] = useState(false);
   const [trouble, setTrouble] = useState<readonly [string, string]>();
   const others = garden.spots.filter((other) => other.id !== spot.id);
   const plants = garden.plants.filter((plant) => plant.spot === spot.id).length;
 
-  async function change(update: (garden: Garden) => Garden) {
+  async function change(update: (garden: Garden) => Garden, then = close) {
     setAsking(false);
     setTrouble(undefined);
-    await changeGarden(update).then(close, () => setTrouble(t.notSaved));
+    await changeGarden(update).then(then, () => setTrouble(t.notSaved));
   }
   function save() {
     const name = draft.name.trim();
@@ -50,11 +50,11 @@ export function SpotSheet({ garden, spot, close }: { garden: Garden; spot: Spot;
       <div className="form">
         <SpotFields label={t.spotName} spot={draft} change={(part) => setDraft({ ...draft, ...part })} taken={garden.spots} />
       </div>
-      <button type="button" className="btn danger" onClick={() => (plants ? setAsking(true) : change((now) => withoutSpot(now, spot.id)))}>
+      <button type="button" className="btn danger" onClick={() => (plants ? setAsking(true) : change((now) => withoutSpot(now, spot.id), deleted))}>
         {t.removeSpot}
       </button>
       {asking && (
-        <Confirm words={t.removeSpotAsk(spot.name, plants)} act={() => change((now) => withoutSpot(now, spot.id))} close={() => setAsking(false)} />
+        <Confirm words={t.removeSpotAsk(spot.name, plants)} act={() => change((now) => withoutSpot(now, spot.id), deleted)} close={() => setAsking(false)} />
       )}
     </Dialog>
   );

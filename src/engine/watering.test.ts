@@ -25,10 +25,10 @@ describe('every factor', () => {
     expect(why({})).toEqual(['usual 8']);
   });
   test('light: darker than it likes takes longer, brighter is quicker', () => {
-    expect((['dark', 'low', 'medium', 'bright', 'direct'] as const).map((light) => wait({ light }).days)).toEqual([12, 10, 8, 7, 6]);
-    expect(why({ light: 'low' })).toEqual(['usual 8', 'light 2']);
+    expect((['dark', 'low', 'medium', 'bright', 'direct'] as const).map((light) => wait({ light: () => light }).days)).toEqual([12, 10, 8, 7, 6]);
+    expect(why({ light: () => 'low' })).toEqual(['usual 8', 'light 2']);
     // A cactus in the sun it likes is not in a hurry.
-    expect(wait({ water: 'dry', best: ['direct', 'direct'], light: 'direct' }).days).toBe(18);
+    expect(wait({ water: 'dry', best: ['direct', 'direct'], light: () => 'direct' }).days).toBe(18);
   });
   test('season: short days take longer, on either side of the world', () => {
     expect(why({ latitude: 42, outdoors: true }, WINTER)).toEqual(['usual 8', 'season 2']);
@@ -56,7 +56,7 @@ describe('every factor', () => {
         for (const material of [undefined, 'plastic', 'terracotta', 'glazed', 'selfWatering'] as const)
           for (const light of [undefined, 'dark', 'direct'] as const)
             for (const story of ['dry 0', 'dry 0, moist 60', 'dry 0, parched 1']) {
-              const { days, steps } = nextCheck({ ...plain, water, potSize, material, light, latitude: 45 }, after(WINTER, story), WINTER).wait;
+              const { days, steps } = nextCheck({ ...plain, water, potSize, material, light: () => light, latitude: 45 }, after(WINTER, story), WINTER).wait;
               expect(steps.reduce((sum, step) => sum + step.days, 0)).toBe(days);
               expect(days).toBeGreaterThanOrEqual(1);
             }
@@ -109,6 +109,19 @@ describe('learning from what you find', () => {
     const on = (list: Check[]) => nextCheck(plain, list, SUMMER).on;
     expect(on([checks[2], checks[0], checks[1]])).toBe(on(checks));
   });
+});
+
+test('a plant that moved starts to learn again, from its last water', () => {
+  const story = 'dry 0, moist 8, moist 10, moist 13, dry 20';
+  expect(next(story)).toBeGreaterThan(20 + 8);
+  expect(next(story, { since: addDays(SUMMER, 21) })).toBe(20 + 8);
+  expect(next(`${story}, dry 26`, { since: addDays(SUMMER, 15) })).toBe(26 + 6); // learned in the new place only
+});
+
+test('uses the light of the day it got water', () => {
+  const light = (on: string) => (on < addDays(SUMMER, 5) ? ('low' as const) : undefined);
+  expect(next('dry 0', { light })).toBe(10);
+  expect(next('dry 0, dry 10', { light })).toBe(10 + 8);
 });
 
 describe('without a known watering', () => {

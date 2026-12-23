@@ -30,11 +30,22 @@ export interface Check {
   found: Finding;
 }
 
+/** The light in a spot, once measured. */
+export interface Measured {
+  id: string;
+  /** ISO time. */
+  at: string;
+  /** Our best estimate, adjusted to a lux meter if there was one. */
+  lux: number;
+}
+
 export interface Spot {
   id: string;
   name: string;
   /** A balcony, a terrace or a window sill outside. */
   outdoors: boolean;
+  /** In the order they were taken. */
+  readings?: Measured[];
 }
 
 export interface Plant {
@@ -56,6 +67,8 @@ export interface Plant {
   notes?: string;
   /** In the order you noted them, which is not always the order of their days. */
   checks?: Check[];
+  /** When it last went to another spot or pot. What Flora learned before that no longer counts. */
+  movedOn?: Day;
 
   /** For collectors. All of it is optional. */
   cultivar?: string;
@@ -117,10 +130,18 @@ export function freeName(name: string, plants: Plant[]): string {
 /** Whether a name is only what the kind of plant is called, perhaps with a number. Then it may change with the kind. */
 export const isNameOf = (name: string, kind: string) => name.startsWith(kind) && /^( \d+)?$/.test(name.slice(kind.length));
 
+/** Filling in a spot or pot for the first time is no move: it was there all along. */
+const hasMoved = (from: Plant, to: Plant) => (['spot', 'potSize', 'material'] as const).some((field) => from[field] && to[field] && from[field] !== to[field]);
+
 /** Adds a plant, or replaces the one with the same id. That one keeps its photos and checks: some may have been added since the form was opened. */
-export function withPlant({ plants, spots }: Garden, plant: Plant): Garden {
+export function withPlant({ plants, spots }: Garden, plant: Plant, today: Day): Garden {
   const there = plants.some((one) => one.id === plant.id);
-  return { spots, plants: there ? plants.map((one) => (one.id === plant.id ? { ...plant, photos: one.photos, cover: one.cover, checks: one.checks } : one)) : [...plants, plant] };
+  const update = (one: Plant): Plant => {
+    const { photos, cover, checks } = one;
+    const movedOn = hasMoved(one, plant) ? today : one.movedOn;
+    return { ...plant, photos, cover, checks, ...(movedOn && { movedOn }) };
+  };
+  return { spots, plants: there ? plants.map((one) => (one.id === plant.id ? update(one) : one)) : [...plants, plant] };
 }
 
 export const withoutPlant = ({ plants, spots }: Garden, id: string): Garden => ({ spots, plants: plants.filter((plant) => plant.id !== id) });
@@ -149,11 +170,18 @@ const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().t
 /** The spot of that name when there is one, so nobody ends up with two kitchens. */
 export const spotCalled = (name: string, spots: Spot[]): Spot | undefined => spots.find((spot) => sameName(spot.name, name));
 
-/** Adds a spot, or replaces the one with the same id. */
+/** Adds a spot, or replaces the one with the same id. That one keeps its readings. */
 export function withSpot({ plants, spots }: Garden, spot: Spot): Garden {
   const there = spots.some((one) => one.id === spot.id);
-  return { plants, spots: there ? spots.map((one) => (one.id === spot.id ? spot : one)) : [...spots, spot] };
+  return { plants, spots: there ? spots.map((one) => (one.id === spot.id ? { ...spot, readings: one.readings } : one)) : [...spots, spot] };
 }
+
+const changeReadings = ({ plants, spots }: Garden, id: string, change: (readings: Measured[]) => Measured[]): Garden => ({
+  plants,
+  spots: spots.map((spot) => (spot.id === id ? { ...spot, readings: change(spot.readings ?? []) } : spot)),
+});
+export const withReading = (garden: Garden, id: string, reading: Measured) => changeReadings(garden, id, (readings) => [...readings, reading]);
+export const withoutReading = (garden: Garden, id: string, reading: string) => changeReadings(garden, id, (readings) => readings.filter((one) => one.id !== reading));
 
 /** Its plants stay, without a spot. */
 export const withoutSpot = ({ plants, spots }: Garden, id: string): Garden => ({

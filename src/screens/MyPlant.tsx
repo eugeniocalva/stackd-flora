@@ -1,10 +1,12 @@
 import { BookOpen, ChevronRight, Droplet, ImagePlus, PawPrint, Pencil, Thermometer } from 'lucide-react';
 import { useState } from 'react';
-import { changePlant, dayOf, newestFirst, type Garden, type Photo, type Plant } from '../engine/plants.ts';
+import { bandOf, fitOf } from '../engine/light.ts';
+import { changePlant, dayOf, newestFirst, type Day, type Garden, type Photo, type Plant, type Spot } from '../engine/plants.ts';
 import { careOf, knownAs } from '../library/library.ts';
 import type { Name } from '../library/search.ts';
-import type { Guide } from '../library/types.ts';
+import type { Care, Guide } from '../library/types.ts';
 import { changeGarden } from '../store/garden.ts';
+import { dayMeasured, latitudeHere, lightIn } from '../store/light.ts';
 import { dropPhotos, keepPhotos, usePhoto, type NewPhoto } from '../store/photos.ts';
 import { text } from '../text/en.ts';
 import { Alert } from '../ui/Alert.tsx';
@@ -16,6 +18,7 @@ import { Page } from './Page.tsx';
 import { History, NextCheck } from './NextCheck.tsx';
 import { PhotoSheet } from './PhotoSheet.tsx';
 import { Fact, petsOfGenus, petsTone } from './PlantPage.tsx';
+import { FitMark } from './SpotPage.tsx';
 import { PlantSheet } from './PlantSheet.tsx';
 import { idOf } from './Results.tsx';
 
@@ -25,7 +28,7 @@ interface Props {
   garden: Garden;
   plant: Plant;
   back: () => void;
-  open: (page: Guide | Name) => void;
+  open: (page: Guide | Name | { spot: string }) => void;
 }
 
 /** Everything about one of your plants. */
@@ -111,7 +114,7 @@ export function MyPlant({ garden, plant, back, open }: Props) {
         ))}
       </ul>
 
-      <CareOf plant={plant} open={open} choose={() => setEditing(plant)} />
+      <CareOf plant={plant} spot={plant.status === 'home' ? spot : undefined} today={today} open={open} choose={() => setEditing(plant)} />
       <History plant={plant} today={today} />
 
       {plant.notes && (
@@ -163,12 +166,14 @@ function Shot({ plant, photo, open }: { plant: Plant; photo: Photo; open: () => 
 }
 
 /** The few things to know at a glance. The rest is in the guide. */
-function CareOf({ plant, open, choose }: { plant: Plant; open: (page: Guide | Name) => void; choose: () => void }) {
+function CareOf({ plant, spot, today, open, choose }: Pick<Props, 'plant' | 'open'> & { spot?: Spot; today: Day; choose: () => void }) {
   const known = knownAs(plant);
   const care = careOf(plant);
+  const light = <LightOf care={care} spot={spot} today={today} open={open} />;
   if (!known || !care) {
     return (
       <>
+        {light}
         <h2 className="label">{t.care}</h2>
         <section className="card">
           <p className="name">{t.noCare}</p>
@@ -184,11 +189,7 @@ function CareOf({ plant, open, choose }: { plant: Plant; open: (page: Guide | Na
   const [pets, petsMore] = byGenus ? petsOfGenus(care) : text.care.pets[care.pets];
   return (
     <>
-      <h2 className="label">{text.care.light}</h2>
-      <section className="card">
-        <LightScale care={care} />
-        <p className="note">{text.care.lightBest(care)}</p>
-      </section>
+      {light}
       <h2 className="label">{t.care}</h2>
       <ul className="card rows">
         <Fact icon={Droplet} tone="water" title={text.care.water} more={text.care.waterWhen[care.water]} />
@@ -207,6 +208,37 @@ function CareOf({ plant, open, choose }: { plant: Plant; open: (page: Guide | Na
           </button>
         </li>
       </ul>
+    </>
+  );
+}
+
+/** The light it wants, and the light it has once its spot is measured. */
+function LightOf({ care, spot, today, open }: { care?: Care; spot?: Spot; today: Day; open: Props['open'] }) {
+  const { reading, old } = lightIn(spot, today);
+  if (!care && !spot) return null;
+  const lux = old ? undefined : reading?.lux;
+  return (
+    <>
+      <h2 className="label">{text.care.light}</h2>
+      <section className="card">
+        {lux && (
+          <>
+            <div className="split">
+              <p className="big">{text.light.estimate(lux)}</p>
+              {care && <FitMark fit={fitOf(care, bandOf(lux))} />}
+            </div>
+            <p className="meta">{t.lightHere(lux, spot!.name)}</p>
+          </>
+        )}
+        {(care || lux) && <LightScale lux={lux} care={care} />}
+        {care && <p className="note">{text.care.lightBest(care)}</p>}
+        {old && <p className="note">{t.lightOld(dayMeasured(reading!), today, latitudeHere())}</p>}
+        {spot && (
+          <button type="button" className={`btn quiet${care || lux ? ' first' : ''}`} data-opens={spot.id} onClick={() => open({ spot: spot.id })}>
+            {lux ? t.seeLight : t.measure}
+          </button>
+        )}
+      </section>
     </>
   );
 }

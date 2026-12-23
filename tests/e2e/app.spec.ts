@@ -16,6 +16,11 @@ const sample = (i: number, wrong = false) => ({
   offset: 0,
 });
 
+/** The comparison with a lux meter. */
+async function compare(page: Page) {
+  await tab(page, 'Light').click();
+  await page.locator('main .row', { hasText: 'Compare with a lux meter' }).click();
+}
 async function measure(page: Page, spot: string) {
   await page.getByLabel('Which spot?').fill(spot);
   await page.getByRole('button', { name: 'Measure light' }).click();
@@ -26,7 +31,7 @@ async function measure(page: Page, spot: string) {
 test('the four tabs open and say which one is open', async ({ page }) => {
   await open(page);
   await expect(page.getByText('Tuesday 22 December')).toBeVisible();
-  for (const [name, title] of [['Plants', 'Your plants'], ['Light', 'Light meter'], ['Library', 'Plant library'], ['Today', 'Your plants, day by day']]) {
+  for (const [name, title] of [['Plants', 'Your plants'], ['Light', 'Light'], ['Library', 'Plant library'], ['Today', 'Your plants, day by day']]) {
     await tab(page, name).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
     await expect(tab(page, name)).toHaveAttribute('aria-current', 'page');
@@ -36,7 +41,7 @@ test('the four tabs open and say which one is open', async ({ page }) => {
 
 test('measures, compares with the lux meter, and still has the reading after a restart', async ({ page }) => {
   await open(page);
-  await tab(page, 'Light').click();
+  await compare(page);
   await page.getByLabel('Pretend place').selectOption('East window sill');
   await measure(page, 'Kitchen');
   await expect(page.getByText('Bright light')).toBeVisible();
@@ -51,7 +56,7 @@ test('measures, compares with the lux meter, and still has the reading after a r
 
   await page.reload();
   await expect(page.getByText('1 of 30 readings, 1 of 3 spots')).toBeVisible();
-  await tab(page, 'Light').click();
+  await compare(page);
   await expect(page.getByText('Lux meter 7,800 lx')).toBeVisible();
 
   // The next reading is adjusted with the first one: 2,400 lux now reads as about 2,400.
@@ -63,7 +68,7 @@ test('measures, compares with the lux meter, and still has the reading after a r
 
 test('a spot needs a name, and earlier spots are one tap away', async ({ page }) => {
   await open(page, [sample(1), sample(2)]);
-  await tab(page, 'Light').click();
+  await compare(page);
   await page.getByRole('button', { name: 'Hallway' }).click();
   await expect(page.getByLabel('Which spot?')).toHaveValue('Hallway');
   await page.getByLabel('Which spot?').fill('  ');
@@ -74,7 +79,7 @@ test('a spot needs a name, and earlier spots are one tap away', async ({ page })
 
 test('the screen is black while measuring, and cancelling saves nothing', async ({ page }) => {
   await open(page);
-  await tab(page, 'Light').click();
+  await compare(page);
   await page.getByLabel('Which spot?').fill('Kitchen');
   await page.getByRole('button', { name: 'Measure light' }).click();
   const dark = page.getByRole('dialog', { name: 'Measuring light' });
@@ -94,7 +99,7 @@ for (const [place, title] of [
 ]) {
   test(`says what to do: ${place}`, async ({ page }) => {
     await open(page);
-    await tab(page, 'Light').click();
+    await compare(page);
     await page.getByLabel('Pretend place').selectOption(place);
     await page.getByLabel('Which spot?').fill('Kitchen');
     await page.getByRole('button', { name: 'Measure light' }).click();
@@ -106,8 +111,8 @@ for (const [place, title] of [
 
 test('gives a verdict after 30 readings, and deleting one takes it back', async ({ page }) => {
   await open(page, Array.from({ length: 30 }, (_, i) => sample(i, i < 3)));
-  await expect(page.getByText('Compare the light meter')).toHaveCount(0); // it has done its work
-  await tab(page, 'Light').click();
+  await expect(page.getByText('Compare with a lux meter')).toHaveCount(0); // it has done its work
+  await compare(page);
   await expect(page.getByText('The camera is accurate enough')).toBeVisible();
   await expect(page.getByText('27 of 30 good')).toBeVisible();
   await page.locator('details', { hasText: 'Lux meter 1,300 lx' }).first().locator('summary').click();
@@ -118,7 +123,7 @@ test('gives a verdict after 30 readings, and deleting one takes it back', async 
 
 test('says to fall back when 4 of 30 are far off', async ({ page }) => {
   await open(page, Array.from({ length: 30 }, (_, i) => sample(i, i < 4)));
-  await tab(page, 'Light').click();
+  await compare(page);
   await expect(page.getByText('The camera is not accurate enough')).toBeVisible();
 });
 
@@ -127,7 +132,7 @@ test('shares every raw number, oldest first', async ({ page }) => {
     Object.assign(navigator, { share: async (data: ShareData) => Object.assign(window, { shared: data.text }) });
   });
   await open(page, [sample(2), sample(1)]);
-  await tab(page, 'Light').click();
+  await compare(page);
   await page.getByRole('button', { name: 'Share the log' }).click();
   const lines = await page.waitForFunction(() => (window as unknown as { shared?: string }).shared?.split('\n'));
   expect(await lines.jsonValue()).toEqual([
@@ -139,8 +144,9 @@ test('shares every raw number, oldest first', async ({ page }) => {
 
 test('nothing is too wide, too small to tap, or hidden behind the tab bar', async ({ page }) => {
   await open(page, Array.from({ length: 6 }, (_, i) => sample(i)));
-  for (const name of ['Today', 'Plants', 'Library', 'Light']) {
-    await tab(page, name).click();
+  for (const name of ['Today', 'Plants', 'Library', 'Light', 'Compare']) {
+    if (name === 'Compare') await compare(page);
+    else await tab(page, name).click();
     await expect(page.locator('main > *').first()).toBeVisible();
     await expectFits(page, name);
   }
@@ -149,8 +155,9 @@ test('nothing is too wide, too small to tap, or hidden behind the tab bar', asyn
 test('all text is readable on its background', async ({ page }) => {
   await open(page, Array.from({ length: 30 }, (_, i) => sample(i, i < 3)));
   const failures: string[] = [];
-  for (const name of ['Today', 'Plants', 'Library', 'Light']) {
-    await tab(page, name).click();
+  for (const name of ['Today', 'Plants', 'Library', 'Light', 'Compare']) {
+    if (name === 'Compare') await compare(page);
+    else await tab(page, name).click();
     await expect(page.locator('main > *').first()).toBeVisible();
     failures.push(...(await page.evaluate(lowContrast, name)));
   }

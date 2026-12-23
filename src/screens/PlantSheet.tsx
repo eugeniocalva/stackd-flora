@@ -103,7 +103,7 @@ export function PlantSheet({ garden, plant, start = {}, saved, deleted, close }:
       const spot = wanted ? (spotCalled(wanted, garden.spots) ?? { ...newSpot!, id: newId(), name: wanted }) : undefined;
       const photos = [...draft!.photos, ...(photo ? await keepPhotos([photo]) : [])];
       const done = tidy({ ...draft!, photos, ...(spot && { spot: spot.id }) }, today);
-      await changeGarden((now) => withPlant(spot ? withSpot(now, spot) : now, done));
+      await changeGarden((now) => withPlant(spot ? withSpot(now, spot) : now, done, today));
       saved(done);
     } catch {
       if (photo) await dropPhotos([photo]); // the next try writes it again
