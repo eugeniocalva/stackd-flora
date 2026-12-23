@@ -120,6 +120,7 @@ jobs:
           [ -f "$APP/public/index.html" ] || fail "the app's screens are missing"
           ls "$APP"/AppIcon*.png >/dev/null 2>&1 || fail "no app icon: App Store Connect would refuse it"
           [ -n "$(read_plist NSCameraUsageDescription)" ] || fail "no camera text: iOS would end the app at the first reading"
+          [ -n "$(read_plist NSPhotoLibraryAddUsageDescription)" ] || fail "no photos text: iOS would end the app when a card is saved to Photos"
           [ -f "$APP/PrivacyInfo.xcprivacy" ] || fail "PrivacyInfo.xcprivacy is not in the app"
           [ -n "$(read_plist NSLocationWhenInUseUsageDescription)" ] || fail "no location text: iOS would never ask"
           for plugin in LightMeterPlugin PlantWeatherPlugin; do
