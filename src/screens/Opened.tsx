@@ -6,6 +6,7 @@ import type { LoadFault } from '../store/saving.ts';
 import { text } from '../text/en.ts';
 import { Alert } from '../ui/Alert.tsx';
 import { walk, type Trail } from '../ui/trail.ts';
+import { BackupPage } from './Backup.tsx';
 import { Compare } from './Compare.tsx';
 import { MyPlant } from './MyPlant.tsx';
 import { GuidePage, NamePage } from './PlantPage.tsx';
@@ -14,11 +15,11 @@ import { SpotPage } from './SpotPage.tsx';
 import { Unwell } from './Unwell.tsx';
 import { WeatherPage } from './Weather.tsx';
 
-/** One of your plants by its id, a spot, a page of the library, the comparison with a lux meter, the weather, or the symptom check of a plant. */
-export type Opened = string | Guide | Name | { spot: string } | { compare: true } | { weather: true } | { unwell: string };
+/** One of your plants by its id, a spot, a page of the library, the comparison with a lux meter, the weather, the symptom check of a plant, or the backup. */
+export type Opened = string | Guide | Name | { spot: string } | { compare: true } | { weather: true } | { unwell: string } | { backup: true };
 
 export const walkPlants = (trail: Trail<Opened>, change: (trail: Trail<Opened>) => void) =>
-  walk<Opened>(trail, change, (page) => (typeof page === 'string' ? page : 'spot' in page ? page.spot : 'compare' in page ? 'compare' : 'weather' in page ? 'weather' : 'unwell' in page ? 'unwell' : idOf(page)));
+  walk<Opened>(trail, change, (page) => (typeof page === 'string' ? page : 'spot' in page ? page.spot : 'compare' in page ? 'compare' : 'weather' in page ? 'weather' : 'unwell' in page ? 'unwell' : 'backup' in page ? 'backup' : idOf(page)));
 
 /** The page on top of a list, or nothing when the list itself is open. */
 export function openedPage(garden: Garden, trail: Trail<Opened>, { open, back }: ReturnType<typeof walkPlants>) {
@@ -26,6 +27,7 @@ export function openedPage(garden: Garden, trail: Trail<Opened>, { open, back }:
   if (page && typeof page !== 'string') {
     if ('compare' in page) return <Compare spots={garden.spots} back={back} />;
     if ('weather' in page) return <WeatherPage garden={garden} back={back} />;
+    if ('backup' in page) return <BackupPage garden={garden} back={back} />;
     if ('unwell' in page) {
       const plant = garden.plants.find((one) => one.id === page.unwell);
       return plant && <Unwell garden={garden} plant={plant} back={back} />;

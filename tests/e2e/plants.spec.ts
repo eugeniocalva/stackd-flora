@@ -432,20 +432,6 @@ for (const [name, texts, title] of [
   });
 }
 
-test('the trial on GitHub’s pretend iPhone still finds its way through the app', async ({ page }) => {
-  test.slow();
-  const trial = async (step: string) => {
-    await page.goto('/');
-    await page.evaluate((name) => localStorage.setItem('CapacitorStorage.trial', name), step);
-    await page.addScriptTag({ path: 'tests/iphone/trial.js', type: 'module' });
-    const report = async () => (await files(page))[`/LIBRARY/trial-${step}.txt`];
-    await expect.poll(report, { timeout: 75_000 }).toBeTruthy(); // it gives up by itself after a minute
-    expect(await report()).toMatch(/^ok, photo \d+ x \d+/);
-  };
-  await trial('added');
-  await trial('closed');
-});
-
 test('every new screen fits, can be tapped and can be read', async ({ page }) => {
   await openGarden(page);
   const unreadable: string[] = [];

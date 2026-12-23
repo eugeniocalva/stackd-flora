@@ -15,6 +15,8 @@ import { LightScale } from '../ui/LightScale.tsx';
 import { PhotoInput } from '../ui/PhotoInput.tsx';
 import { PlantPicture } from '../ui/PlantPicture.tsx';
 import { useToday } from '../ui/useToday.ts';
+import { CardSheet } from './CardSheet.tsx';
+import { onCard } from './onCard.ts';
 import { Page } from './Page.tsx';
 import { History, NextCheck } from './NextCheck.tsx';
 import { PhotoSheet } from './PhotoSheet.tsx';
@@ -37,6 +39,7 @@ interface Props {
 export function MyPlant({ garden, plant, back, open }: Props) {
   const today = dayOf(useToday());
   const [editing, setEditing] = useState<Plant>();
+  const [sharing, setSharing] = useState(false);
   const [viewing, setViewing] = useState<string>();
   const [trouble, setTrouble] = useState<readonly [string, string]>();
   const spot = garden.spots.find((one) => one.id === plant.spot);
@@ -144,6 +147,9 @@ export function MyPlant({ garden, plant, back, open }: Props) {
           </dl>
         </>
       )}
+      <button type="button" className="btn quiet first" onClick={() => setSharing(true)}>
+        {text.card.sharePlant}
+      </button>
       {plant.status === 'home' && (
         <button type="button" className="btn bare first" onClick={() => setEditing({ ...plant, status: 'past' })}>
           {t.gone}
@@ -156,6 +162,13 @@ export function MyPlant({ garden, plant, back, open }: Props) {
       )}
 
       {editing && <PlantSheet garden={garden} plant={editing} saved={() => setEditing(undefined)} deleted={back} close={() => setEditing(undefined)} />}
+      {sharing && (
+        <CardSheet
+          card={{ kind: 'plant', plant: onCard(plant), line: plant.status === 'home' && plant.gotOn ? text.card.since(plant.gotOn) : undefined, by: text.card.by }}
+          about={text.card.of(plant.name)}
+          close={() => setSharing(false)}
+        />
+      )}
       {viewed && <PhotoSheet plant={plant} photo={viewed} close={() => setViewing(undefined)} />}
     </Page>
   );

@@ -1,6 +1,7 @@
-import { Check as Tick, ChevronDown, ChevronRight } from 'lucide-react';
+import { Check as Tick, ChevronDown, ChevronRight, Target } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { addDays, dayOf, withoutCheck, type Check, type Day, type Garden } from '../engine/plants.ts';
+import { addDays, dayOf, withoutCheck, type Check, type Day, type Garden, type Plant } from '../engine/plants.ts';
+import { timing } from '../engine/trial.ts';
 import { dueOn, lookOf, looksOf, type Look } from '../store/checks.ts';
 import { changeGarden, useGarden } from '../store/garden.ts';
 import { visitedOn, visitsOn } from '../store/health.ts';
@@ -37,9 +38,30 @@ export function Today({ trail, change, add }: Props) {
         {garden ? <Checks garden={garden} today={dayOf(now)} open={steps.open} unwell={(id) => steps.open({ unwell: id })} add={add} /> : <h1>{text.tabs.today}</h1>}
         {fault && <CannotOpen fault={fault} />}
         {garden && <WeatherRow garden={garden} today={dayOf(now)} open={() => steps.open({ weather: true })} />}
-        {garden && <CompareRow untilDone open={() => steps.open({ compare: true })} />}
+        {garden && (
+          <CompareRow untilDone open={() => steps.open({ compare: true })}>
+            <Timing plants={garden.plants} today={dayOf(now)} />
+          </CompareRow>
+        )}
       </>
     )
+  );
+}
+
+/** How often a check came at the right time, which is what the trial has to show. */
+function Timing({ plants, today }: { plants: Plant[]; today: Day }) {
+  const { dry, parched, of, good } = timing(plants, today);
+  return (
+    <div className="row">
+      <span className="tile plain">
+        <Target aria-hidden />
+      </span>
+      <span className="main">
+        <span className="name">{t.timing}</span>
+        <span className="meta">{of ? t.timingFound(dry, of, parched) : t.timingNone}</span>
+        {good !== undefined && <span className={`verdict ${good ? 'good' : ''}`}>{good ? t.timingGood : t.timingBad}</span>}
+      </span>
+    </div>
   );
 }
 

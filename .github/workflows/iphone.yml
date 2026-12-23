@@ -74,9 +74,8 @@ jobs:
           DEVICE="$(xcrun simctl list devices available -j | node tools/simulator.mjs)"
           [ -n "$DEVICE" ] || { echo "::error::no iPhone simulator on this Mac"; exit 1; }
           echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
-          xcrun simctl boot "$DEVICE" # it can wake up while the app compiles
           xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Debug \
-            -destination "id=$DEVICE" -derivedDataPath "$RUNNER_TEMP/build" | tail -n 150
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/build" | tail -n 150
 
       - name: Start it and take pictures
         run: |
@@ -85,6 +84,7 @@ jobs:
             grep -q "$plugin" "$APP/capacitor.config.json" || { echo "::error::$plugin is not registered"; exit 1; }
           done
           mkdir pictures
+          xcrun simctl boot "$DEVICE" # not while it compiles: together they once took over 90 minutes
           xcrun simctl bootstatus "$DEVICE" -b
           xcrun simctl install "$DEVICE" "$APP"
           for look in light dark; do
@@ -119,6 +119,7 @@ jobs:
           xcrun simctl shutdown "$DEVICE"
           xcrun simctl boot "$DEVICE"
           xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl ui "$DEVICE" content_size extra-extra-large
           trial restarted
 
       - uses: actions/upload-artifact@v4

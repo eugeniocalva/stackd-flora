@@ -5,6 +5,7 @@ import { addDays, dayOf, daysBetween, type Day, type End, type Finding, type Mat
 import type { Danger, DayWeather } from '../engine/weather.ts';
 import type { Doing, How, Rescue, Settling, Stage } from '../engine/rescue.ts';
 import type { SIGNS, Cause, Clue, Loss, Sign } from '../engine/symptoms.ts';
+import type { BackupFault } from '../engine/backup.ts';
 import type { Reason } from '../engine/watering.ts';
 import type { Filter } from '../library/library.ts';
 import type { Care, Effort, Fact, Feed, Guide, Humidity, Pets, Soil, Trouble, Water } from '../library/types.ts';
@@ -42,6 +43,7 @@ const noon = (on: string) => new Date(`${on}T12:00`);
 
 /** −0.4 is still frost, so it does not become 0. */
 const degrees = (value: number) => `${Math.floor(value) < 0 ? '−' : ''}${Math.abs(Math.floor(value))}°`;
+const count = (many: number, what: string) => `${whole.format(many)} ${what}${many === 1 ? '' : 's'}`;
 const inDays = (days: number) => (days === 1 ? '1 day' : `${whole.format(days)} days`);
 /** "today", "tomorrow", "on Friday", "on 1 January". Anything overdue is for today. */
 function when(on: Day, today: Day): string {
@@ -115,6 +117,12 @@ export const text = {
     done: 'Done today',
     soon: 'Coming up',
     testing: 'Help test Flora',
+    timing: 'Checks at the right time',
+    timingNone: 'Answer your first soil check, and Flora starts to count.',
+    timingFound: (dry: number, of: number, parched: number) =>
+      `Dry soil in ${dry} of ${of} ${of === 1 ? 'check' : 'checks'}, last 14 days${parched ? `. Bone dry: ${parched}` : ''}`,
+    timingGood: 'Well timed',
+    timingBad: 'Not yet 7 in 10',
     empty: 'No plants at home yet',
     emptyMore: 'Add your first one, and Flora tells you which soil to check each day.',
     add: 'Add a plant',
@@ -489,6 +497,55 @@ export const text = {
   },
 
   troubles: troubleWords,
+  card: {
+    title: 'Share a card',
+    shows: 'It shows the name, the kind of plant and your own photo. Not where it stands, what it cost or your notes.',
+    share: 'Share',
+    close: 'Close',
+    file: 'Flora card.jpg',
+    failed: ['Flora could not make the card', 'Close this and try again.'] as const,
+    sharePlant: 'Share a card',
+    shareList: 'Share my wishlist',
+    list: 'My plant wishlist',
+    of: (name: string) => `Card of ${name}`,
+    more: (count: number) => `and ${whole.format(count)} more`,
+    since: (on: Day) => `At home since ${monthYear.format(noon(on))}`,
+    by: 'Stack\u2019d Flora',
+  },
+  backup: {
+    title: 'Backup',
+    why: 'Your plants are only on this iPhone. One file keeps them safe, with all photos and light readings.',
+    never: 'No backup yet',
+    last: (on: Day, today: Day) => `Last one ${ago(on, today)}`,
+    save: 'Save',
+    holds: (plants: number, photos: number) => `${count(plants, 'plant')}, ${count(photos, 'photo')}`,
+    saveNow: 'Save a backup',
+    open: 'Choose where it goes, such as Files. It is not locked, so anyone who has the file can read your notes and see your photos.',
+    saving: 'Saving…',
+    photo: (at: number, of: number) => `Saving photo ${whole.format(at)} of ${whole.format(of)}…`,
+    saved: 'Backup saved',
+    savedWithout: (missing: number) => `Backup saved, but ${count(missing, 'photo')} could not be read.`,
+    notSaved: ['Flora could not save the backup', 'Your iPhone may be full. Free some space, then try again.'] as const,
+    restore: 'Restore',
+    restoreMore: 'Puts back everything from a backup, and replaces what is in Flora now.',
+    choose: 'Choose a backup',
+    not: 'Set the daily reminder and the place for the weather again afterwards.',
+    checking: 'Checking the backup…',
+    ask: (on: Day, plants: number, photos: number, here: number) => ({
+      title: `Restore the backup of ${date.format(noon(on))}?`,
+      more: `It holds ${count(plants, 'plant')} and ${count(photos, 'photo')}. ${here ? `The ${count(here, 'plant')} in Flora now will be replaced. You cannot undo this.` : ''}`.trim(),
+      yes: 'Restore',
+      no: 'Cancel',
+    }),
+    restoring: 'Restoring…',
+    restored: (plants: number) => `${count(plants, 'plant')} restored`,
+    notRestored: ['Flora could not restore the backup', 'Nothing has changed. Your iPhone may be full: free some space, then try again.'] as const,
+    faults: {
+      other: ['This is not a backup of Flora', 'Choose a file whose name starts with “Flora backup”.'],
+      newer: ['This backup needs a newer Flora', 'Update Flora, then try again. Nothing has changed.'],
+      broken: ['This backup is damaged', 'A part is missing or was changed, so Flora left everything as it is. Try another copy.'],
+    } satisfies Record<BackupFault, [string, string]>,
+  },
   health: {
     title: 'How it is doing',
     doing: { help: 'Needs help', watch: 'Getting better' } satisfies Record<Doing, string>,

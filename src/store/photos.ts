@@ -1,7 +1,8 @@
 // Your own photos: made smaller, kept as two files each, and shown again.
 import { useEffect, useReducer } from 'react';
 import { newId, takenOn, type Day, type Photo } from '../engine/plants.ts';
-import { deletePhoto, photoUrl, writePhoto } from './disk.ts';
+import type { PhotoFile } from '../engine/backup.ts';
+import { deletePhoto, photoUrl, readPhotoFile, writePhoto } from './disk.ts';
 
 /** Longest side in pixels, enough for the whole width of an iPhone's screen. */
 const LONGEST = 1600;
@@ -74,6 +75,21 @@ export async function dropPhotos(photos: Photo[]): Promise<void> {
 }
 
 const urls = new Map<string, string>();
+
+/** For a backup: both sizes, and back again. */
+export const photoFile = async (id: string): Promise<PhotoFile> => ({ id, large: await readPhotoFile(id), small: await readPhotoFile(`${id}-small`) });
+export async function putPhoto({ id, large, small }: PhotoFile): Promise<void> {
+  for (const [name, data] of [[id, large], [`${id}-small`, small]]) {
+    await writePhoto(name, `data:image/jpeg;base64,${data}`);
+    urls.delete(name); // it may have been looked for in vain
+  }
+}
+/** A saved photo to draw on a card, or nothing when it is not there. As data, so the canvas may be saved again. */
+export const photoData = (name: string): Promise<string | undefined> =>
+  readPhotoFile(name).then(
+    (data) => `data:image/jpeg;base64,${data}`,
+    () => undefined,
+  );
 
 /** The address of a saved photo, or nothing for the moment it takes to find it. */
 export function usePhoto(name: string | undefined): string | undefined {

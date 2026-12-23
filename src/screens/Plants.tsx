@@ -4,11 +4,15 @@ import { bySpot, STATUSES, withStatus, type Garden, type Plant, type Spot, type 
 import { doing, pattern, rescueOf } from '../engine/rescue.ts';
 import { useGarden } from '../store/garden.ts';
 import { text } from '../text/en.ts';
+import { MOST, type Card } from '../ui/card.ts';
 import { Choice } from '../ui/Choice.tsx';
 import { Empty, Monstera } from '../ui/Empty.tsx';
 import { PlantPicture } from '../ui/PlantPicture.tsx';
 import type { Trail } from '../ui/trail.ts';
+import { BackupRow } from './Backup.tsx';
+import { CardSheet } from './CardSheet.tsx';
 import { CannotOpen, openedPage, walkPlants, type Opened } from './Opened.tsx';
+import { onCard } from './onCard.ts';
 import { SpotSheet } from './SpotSheet.tsx';
 
 const t = text.plants;
@@ -41,7 +45,7 @@ export function Plants({ view, change, add }: Props) {
   if (!garden) return null;
   const page = openedPage(garden, view.trail, steps);
   if (page) return page;
-  return <List garden={garden} status={view.status} show={(status) => change({ status })} open={steps.open} add={add} />;
+  return <List garden={garden} status={view.status} show={(status) => change({ status })} open={steps.open} backup={() => steps.open({ backup: true })} add={add} />;
 }
 
 interface ListProps {
@@ -49,11 +53,13 @@ interface ListProps {
   status: Status;
   show: (status: Status) => void;
   open: (id: string) => void;
+  backup: () => void;
   add: (status: Status) => void;
 }
 
-function List({ garden, status, show, open, add }: ListProps) {
+function List({ garden, status, show, open, backup, add }: ListProps) {
   const [editing, setEditing] = useState<Spot>();
+  const [sharing, setSharing] = useState(false);
   const plants = withStatus(garden.plants, status);
   const [title, more] = garden.plants.length ? t.none[status] : t.empty;
   return (
@@ -94,12 +100,27 @@ function List({ garden, status, show, open, add }: ListProps) {
         <div className="first">
           {status === 'past' && <Pattern plants={plants} />}
           <Rows plants={plants} open={open} />
+          {status === 'wishlist' && (
+            <button type="button" className="btn quiet first" onClick={() => setSharing(true)}>
+              {text.card.shareList}
+            </button>
+          )}
         </div>
       )}
+      <BackupRow open={backup} />
+      {sharing && <CardSheet card={listCard(plants)} about={text.card.list} close={() => setSharing(false)} />}
       {editing && <SpotSheet garden={garden} spot={editing} close={() => setEditing(undefined)} />}
     </>
   );
 }
+
+const listCard = (plants: Plant[]): Card => ({
+  kind: 'list',
+  title: text.card.list,
+  plants: plants.map(onCard),
+  more: plants.length > MOST ? text.card.more(plants.length - MOST) : undefined,
+  by: text.card.by,
+});
 
 /** What went wrong more than once. */
 function Pattern({ plants }: { plants: Plant[] }) {

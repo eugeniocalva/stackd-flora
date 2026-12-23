@@ -1,5 +1,5 @@
 import { ChevronRight, Scale } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { GOAL, judge } from '../engine/experiment.ts';
 import { bandOf } from '../engine/light.ts';
 import { bySpot, dayOf, type Garden } from '../engine/plants.ts';
@@ -84,27 +84,31 @@ function Spots({ garden, open }: { garden: Garden; open: (page: Opened) => void 
 }
 
 /** Leads to the comparison with a lux meter. On Today it is gone once there is a verdict. */
-export function CompareRow({ open, untilDone }: { open: () => void; untilDone?: boolean }) {
+export function CompareRow({ open, untilDone, children }: { open: () => void; untilDone?: boolean; children?: ReactNode }) {
   const { entries } = useLightLog();
   if (!entries) return null;
   const { spots, verdict } = judge(entries);
-  if (untilDone && verdict !== 'collecting') return null;
+  const done = untilDone && verdict !== 'collecting';
+  if (done && !children) return null;
   return (
     <>
       <h2 className="label">{text.today.testing}</h2>
       <section className="card rows">
-        <button type="button" className="row" data-opens="compare" onClick={open}>
-          <span className="tile plain">
-            <Scale aria-hidden />
-          </span>
-          <span className="main">
-            <span className="name">{text.light.title}</span>
-            <span className="meta">
-              {text.light.count(entries.length, GOAL.readings)}, {text.light.spots(spots, GOAL.spots)}
+        {children}
+        {!done && (
+          <button type="button" className="row" data-opens="compare" onClick={open}>
+            <span className="tile plain">
+              <Scale aria-hidden />
             </span>
-          </span>
-          <ChevronRight className="chev" aria-hidden />
-        </button>
+            <span className="main">
+              <span className="name">{text.light.title}</span>
+              <span className="meta">
+                {text.light.count(entries.length, GOAL.readings)}, {text.light.spots(spots, GOAL.spots)}
+              </span>
+            </span>
+            <ChevronRight className="chev" aria-hidden />
+          </button>
+        )}
       </section>
     </>
   );

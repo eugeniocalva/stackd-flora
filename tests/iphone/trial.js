@@ -1,6 +1,7 @@
 // Taps through the app on GitHub's pretend iPhone, because nothing else there can (.github/workflows/iphone.yml
 // puts it in the page; no other build has it). It only runs when the app is started with a step to do:
 // "added" adds a plant with a photo and notes that it got water, every other step expects to find that plant again.
+// "restarted" is the last one: it also draws a card and saves a backup, which leaves the share sheet open.
 (async () => {
   const { Filesystem, PlantWeather, Preferences } = window.Capacitor.Plugins;
   const step = (await Preferences.get({ key: 'trial' })).value;
@@ -55,6 +56,25 @@
       const hours = await answer(PlantWeather.hours({ latitude: 45.46, longitude: 9.19, from: now - 86_400_000, to: now + 86_400_000 }));
       if ([town, hours].some((one) => !one || one === 'UNIMPLEMENTED')) throw new Error(`the weather never answered: ${town}, ${hours}`);
       report += `, town ${town.slice(0, 90)}, weather ${hours.slice(0, 60)}`;
+    }
+    if (step === 'restarted') {
+      const size = document.documentElement.style.fontSize; // the iPhone was set to larger text before this step
+      if (!(parseFloat(size) > 110)) throw new Error(`the text did not grow: ${size}`);
+      await tap('Share a card');
+      const card = await until('card', () => [...document.querySelectorAll('dialog img')].find((one) => one.complete && one.naturalWidth === 1080));
+      await tap('Close');
+      await tap('Back');
+      (await see('[data-opens=backup]')).click();
+      await tap('Save a backup');
+      let file = '';
+      for (let i = 0; i < 60 && !file.endsWith('{"end":1}\n'); i++) {
+        await new Promise((done) => setTimeout(done, 500));
+        const [found] = (await Filesystem.readdir({ directory: 'CACHE', path: 'share' }).catch(() => ({ files: [] }))).files;
+        if (found) file = (await Filesystem.readFile({ directory: 'CACHE', path: `share/${found.name}`, encoding: 'utf8' })).data;
+      }
+      const lines = file.split('\n');
+      if (lines.length !== 4 || !lines[1].includes('"large":"/9j/')) throw new Error(`the backup is not whole: ${lines.length} lines, ${file.length} letters`);
+      report += `, text ${size}, card ${card.naturalWidth} x ${card.naturalHeight}, backup of ${file.length} letters`;
     }
   } catch (error) {
     report = `failed: ${error.message}`;

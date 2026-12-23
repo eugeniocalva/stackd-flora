@@ -16,8 +16,8 @@ there is no account.
 > are in `src/library/photos.json`, and in the app under Library > Photos and sources. The plant names
 > come from [Wikidata](https://www.wikidata.org/) (CC0).
 
-**Now: FL-6**, what is wrong with a plant and how to rescue it, and check-ins for new plants. Before
-it came **FL-5**, cold nights, heat and rain for plants outside, **FL-4**, the light in each of your
+**Now: FL-7**, picture cards to share, a backup, and a count of how well timed the checks are. Before
+it came **FL-6**, what is wrong with a plant and how to rescue it, **FL-5**, cold nights, heat and rain for plants outside, **FL-4**, the light in each of your
 spots and who would live there, **FL-3**, which soil to check each day, with a reminder, **FL-2**, your own plants with their spots, photos
 and notes, **FL-1**, a library with 150 care guides and 52,000 names, and **FL-0**, an experiment to
 find out whether an iPhone camera can measure light well enough. Everything else is still a plan:
@@ -51,7 +51,7 @@ of link that Windows refuses. GitHub's Macs run it for every build.
 ```
 src/engine/            your plants, light maths and the score: plain functions, no screens
 src/library/           care guides, plant names, photo credits, sources and the search
-src/native/            the light meter: the iPhone's, or a pretend one in the browser
+src/native/            what the iPhone does itself (light, weather, sharing, text size), or a stand-in in the browser
 src/store/             what is saved on the phone: plants, photos and light readings
 src/screens/, src/ui/  screens and their parts
 src/text/en.ts         every word the app shows

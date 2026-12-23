@@ -11,6 +11,7 @@ export const tab = (page: Page, name: string) => page.getByRole('navigation').ge
 
 /** Nothing on this screen, or in the sheet over it, may scroll sideways, be too small to tap, or end behind the tab bar. */
 export async function expectFits(page: Page, name: string) {
+  await expect(page.locator('main > *').first(), `${name} stays empty`).toBeAttached(); // on a busy computer a screen comes a moment later
   // This PC has no WebKit, so pictures from GitHub are the only way to see how it draws the app.
   if (test.info().project.name === 'webkit') {
     const size = page.viewportSize()!;
@@ -22,6 +23,13 @@ export async function expectFits(page: Page, name: string) {
   }
   const sideways = await page.evaluate(() => [document.documentElement, ...document.querySelectorAll('dialog[open]')].map((part) => part.scrollWidth - part.clientWidth));
   expect(Math.max(...sideways), `${name} scrolls sideways`).toBe(0);
+  const outside = await page.locator('.card .btn:visible').evaluateAll((parts) =>
+    parts
+      .map((part) => ({ part, card: part.closest('.card, dialog')! })) // a sheet lies over the card it was opened from
+      .filter(({ part, card }) => card.matches('.card') && (part.getBoundingClientRect().right > card.getBoundingClientRect().right - 8 || part.scrollWidth > part.clientWidth + 1))
+      .map(({ part }) => part.textContent),
+  );
+  expect(outside, `${name} has buttons that stick out`).toEqual([]);
   // Chips look smaller than they are: their ::after adds 8 px above and below.
   const small = await page.locator('button:visible, a:visible, summary:visible, input:visible, select:visible, textarea:visible').evaluateAll((parts) =>
     parts
@@ -30,6 +38,9 @@ export async function expectFits(page: Page, name: string) {
       .map(({ part, height }) => `${part.textContent} ${height}`),
   );
   expect(small, `${name} has small targets`).toEqual([]);
+  // VoiceOver reads these out by their name.
+  const nameless = (await page.locator('body').ariaSnapshot()).split('\n').filter((line) => /^\s*- (button|link|textbox|searchbox|checkbox|radio|combobox|slider|img|dialog)(:| \[|$)/.test(line));
+  expect(nameless, `${name} has parts without a name`).toEqual([]);
   if (sideways.length > 1) return; // a sheet covers the tab bar
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   const gap = await page.evaluate(() => {

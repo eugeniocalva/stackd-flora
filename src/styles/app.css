@@ -332,7 +332,8 @@ img.tile {
 }
 .pair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Below each other when the text is large. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
   gap: var(--space-2);
   margin-top: var(--space-5);
 }
@@ -746,9 +747,16 @@ article .label[tabindex] {
   padding-bottom: var(--space-2);
 }
 .ask .pair {
-  gap: 0 var(--space-2);
-  grid-template-columns: 5fr 4fr; /* the answer with the drop is the longer one */
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
   margin-top: var(--space-3);
+}
+.ask .pair .btn:nth-child(odd) {
+  flex: 5 1 9.5rem; /* the answer with the drop is the longer one */
+}
+.ask .pair .btn:nth-child(even) {
+  flex: 4 1 7rem;
 }
 .ask .btn {
   padding: var(--space-1) var(--space-2);
@@ -831,6 +839,20 @@ article .label[tabindex] {
 }
 .wet {
   color: var(--color-water);
+}
+/* A card before it is shared. The space is there before the picture is. */
+.preview {
+  aspect-ratio: 4 / 5;
+  width: min(100%, 50vh);
+  margin: var(--space-4) auto;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-sunken);
+}
+.preview img {
+  display: block;
+  width: 100%;
 }
 .noted {
   display: flex;
@@ -1067,7 +1089,7 @@ summary .chev {
   gap: 2px;
   border-radius: 24px;
   color: var(--text-secondary);
-  font-size: 0.6875rem;
+  font-size: min(0.6875rem, 13px); /* so large text does not push the tabs off the bar */
   font-weight: 600;
 }
 .tab[aria-current] {

@@ -65,7 +65,7 @@ const POINTS: Record<Cause, Partial<Record<Sign, number>>> = {
   mildew: { powder: 4 },
   mould: { fuzz: 4 },
 };
-const NAMES = Object.keys(POINTS) as Cause[];
+export const CAUSES = Object.keys(POINTS) as Cause[];
 /** Below this, a cause is only a guess, and Flora does not name it. */
 const ENOUGH = 2;
 /** From here on, Flora says "most likely" instead of "it may be". */
@@ -98,7 +98,7 @@ function cluesFor(cause: Cause, soil: Soil | undefined, known: Known): [Clue | u
 
 /** The causes that fit best, three at most. Empty when nothing fits well enough. */
 export function suspects(seen: Sign[], soil: Soil | undefined, known: Known): Suspect[] {
-  return NAMES.map((cause): Suspect => {
+  return CAUSES.map((cause): Suspect => {
     const signs = seen.filter((sign) => POINTS[cause][sign]);
     const clues = signs.length ? cluesFor(cause, soil, known) : [];
     const points = [...signs.map((sign) => POINTS[cause][sign]!), ...clues.map(([, more]) => more)].reduce((sum, more) => sum + more, 0);

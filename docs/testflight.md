@@ -87,6 +87,19 @@ The weather, with a plant in a spot outdoors:
 - Switch the warnings on. When a night is too cold for a plant outside, the warning comes at 18:00
   on the locked iPhone. Tell me how cold it really got on your balcony.
 
+Cards, backup and text size:
+
+- **Share a card** on a plant opens the share sheet with the picture. Send one to yourself.
+- **Plants > Backup > Save a backup**, then Save to Files. Do this before every new build.
+- **Choose a backup** opens Files. Restore the one you just saved: all plants and photos are still there.
+- Settings > Accessibility > Display & Text Size > Larger Text: Flora's text grows along when you come back.
+- With VoiceOver on, add a plant and answer a check without looking.
+
+The two weeks:
+
+- Use Flora for all your plants, and answer the checks as you find the soil. **Checks at the right
+  time** on Today counts them. By the second week it should say **Well timed**.
+
 The light meter:
 
 - The comparison is on the Light tab, under **Compare with a lux meter**. Please do it first: it

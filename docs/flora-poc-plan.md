@@ -1,6 +1,6 @@
 # Stack'd Flora POC: plan
 
-Status: approved 2026-12-22. FL-0 to FL-6 are built, but not on a real iPhone yet, see
+Status: approved 2026-12-22. FL-0 to FL-7 are built, but not on a real iPhone yet, see
 section 8. The look is in [flora-look.html](flora-look.html) (four static screens, light and dark).
 
 Stack'd Flora is an iPhone app that keeps indoor and balcony plants alive. You register
@@ -347,7 +347,7 @@ checklist on the phone for camera, notifications and weather.
   days" and "Rain" among the reasons on a plant's page; "Too cold now" on the page of a spot outside.
 - The rules are tested on made-up frost, heat and rain weeks, not on recorded ones. **No real
   weather has reached Flora yet:** that needs the App ID with WeatherKit and a real iPhone.
-- The iPhone part has not been compiled yet. GitHub does that once FL-5 is published.
+- The iPhone part compiles for a real iPhone (2026-12-23), but it has not run on one yet.
 - The place you choose also makes the length of the days exact, instead of guessed from the time zone.
 - Left: your real balcony, see [testflight.md](testflight.md).
 
@@ -366,6 +366,35 @@ checklist on the phone for camera, notifications and weather.
 - "Doing well" is not shown: a plant without a plan has no mark, because Flora cannot know.
 - A new pot of the same size and material is not noticed, so it starts no check-ins.
 - The days between looks are ours, except for spider mites (10) and scale (21) [29].
+
+**FL-7 so far (2026-12-23)**
+
+- Built: a picture card of a plant and of your wishlist; a backup in one file, and restoring it;
+  "Checks at the right time" on Today, which counts the goal of section 1 (dry soil in 7 of 10
+  checks) over the last 14 days, from ten checks on.
+- A card shows the name, the kind of plant, your own photo and the month it came home. Never its
+  spot, price, seller or notes. Library photos are left out, because they belong to others.
+- A backup holds plants, spots, photos and the light log. It is not encrypted, and the app says so.
+  The reminder and the place for the weather are not in it.
+- Restoring replaces everything. The whole file is checked first: one that is cut off, changed or
+  from a newer Flora changes nothing, and neither does a full phone.
+- There is no Settings screen: the backup is at the end of Plants, the reminder and the weather are on Today.
+- Text follows the size set on the iPhone, up to 160%. Beyond that, words no longer fit a small iPhone.
+- Not proven yet: saving through the iPhone's share sheet, the text size and the content policy on a
+  real iPhone. The check on GitHub's simulated iPhone now tries all three.
+- Still to do: the TestFlight build (your Apple steps in [testflight.md](testflight.md)) and the two weeks.
+
+**Security review for FL-7 (2026-12-23)**
+
+- No secrets or private details in the files. The signing secrets are only read by the TestFlight
+  workflow, which only starts by hand.
+- A backup comes from outside the app, so every value is checked, ids cannot lead to another folder,
+  pictures must be JPEG, and unknown fields are dropped.
+- The finished app has a content policy: it loads and runs only what is inside it.
+- `npm audit`: nothing in the packages inside the app. Capacitor's build tool uses `plist`, which has
+  a known weakness (it can crash on a malicious file). It only reads our own files, and the offered fix is
+  a far older version of that tool, so it stays until Capacitor updates it.
+- Accepted: a backup can be read by anyone who has it.
 
 ## 9. Risks
 

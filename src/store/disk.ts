@@ -28,6 +28,11 @@ export async function writePhoto(name: string, dataUrl: string): Promise<void> {
   await Filesystem.writeFile({ ...photo(name), data: dataUrl.split(',')[1], recursive: true });
 }
 
+/** The picture as base64, without the start of a data URL. */
+export async function readPhotoFile(name: string): Promise<string> {
+  return (await Filesystem.readFile(photo(name))).data as string;
+}
+
 export async function deletePhoto(name: string): Promise<void> {
   await Filesystem.deleteFile(photo(name));
 }
@@ -35,5 +40,5 @@ export async function deletePhoto(name: string): Promise<void> {
 /** An address an <img> can show. Never save it: the app's folder moves with every update. */
 export async function photoUrl(name: string): Promise<string> {
   if (Capacitor.isNativePlatform()) return Capacitor.convertFileSrc((await Filesystem.getUri(photo(name))).uri);
-  return `data:image/jpeg;base64,${(await Filesystem.readFile(photo(name))).data}`;
+  return `data:image/jpeg;base64,${await readPhotoFile(name)}`;
 }
