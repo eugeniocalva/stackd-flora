@@ -1,6 +1,6 @@
 // How short the days are, and whether rooms are heated. Both come from the phone's time
-// zone, so nobody has to say where they live. The place you choose for the weather (FL-5)
-// will be more exact.
+// zone, so nobody has to say where they live. The place you choose for the weather is
+// more exact.
 import zones from './latitudes.txt?raw';
 import { dayOf, daysBetween, type Day } from './plants.ts';
 

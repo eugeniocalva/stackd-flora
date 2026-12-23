@@ -8,11 +8,13 @@ import { PlantSheet, type Start } from './screens/PlantSheet.tsx';
 import { Today } from './screens/Today.tsx';
 import { openedGarden, useGarden } from './store/garden.ts';
 import { startReminders } from './store/reminder.ts';
+import { startWeather, useWeather } from './store/weather.ts';
 import { TabBar, type Tab } from './ui/TabBar.tsx';
 import type { Trail } from './ui/trail.ts';
 
 export default function App() {
   const { garden } = useGarden();
+  useWeather(); // new weather can change the day of every plant outside
   const [tab, setTab] = useState<Tab>('today');
   const [today, setToday] = useState<Trail<Opened>>([]);
   const [light, setLight] = useState<Trail<Opened>>([]);
@@ -29,6 +31,8 @@ export default function App() {
       }),
     [],
   );
+
+  useEffect(startWeather, []);
 
   function go(next: Tab) {
     // As in other iPhone apps, tapping the open tab goes back to its first screen.

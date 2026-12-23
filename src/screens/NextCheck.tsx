@@ -1,11 +1,14 @@
 import { ChevronRight, Droplet, Eye } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { inOrder, type Check, type Day, type Garden, type Plant } from '../engine/plants.ts';
+import { changePlant, inOrder, type Check, type Day, type Garden, type Plant } from '../engine/plants.ts';
 import { knownAs } from '../library/library.ts';
 import { lookOf } from '../store/checks.ts';
+import { changeGarden } from '../store/garden.ts';
 import { text } from '../text/en.ts';
+import { Alert } from '../ui/Alert.tsx';
 import { Ask } from './Ask.tsx';
 import { CheckSheet } from './CheckSheet.tsx';
+import { Attribution } from './Weather.tsx';
 
 const t = text.check;
 
@@ -13,10 +16,20 @@ const t = text.check;
 export function NextCheck({ garden, plant, today }: { garden: Garden; plant: Plant; today: Day }) {
   const [asking, setAsking] = useState(false);
   const [answers, setAnswers] = useState(0);
+  const [failed, setFailed] = useState(false);
   const day = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     if (answers) day.current!.focus({ preventScroll: true }); // the button that had it is gone
   }, [answers]);
+
+  const outdoors = garden.spots.find(({ id }) => id === plant.spot)?.outdoors;
+  function warnAgain() {
+    setFailed(false);
+    changeGarden((now) => changePlant(now, plant.id, (one) => ({ ...one, coldOk: undefined }))).then(
+      () => setAnswers(answers + 1),
+      () => setFailed(true),
+    );
+  }
 
   const look = lookOf(plant, garden, today);
   const known = knownAs(plant);
@@ -30,7 +43,7 @@ export function NextCheck({ garden, plant, today }: { garden: Garden; plant: Pla
           <p className="big" tabIndex={-1} ref={day}>
             {t.day(look.on, today)}
           </p>
-          <p className="meta">{t.every(look.wait.days)}</p>
+          <p className="meta">{t.every(look.every)}</p>
         </div>
         {asking || look.on <= today ? (
           <Ask
@@ -56,6 +69,16 @@ export function NextCheck({ garden, plant, today }: { garden: Garden; plant: Pla
           ))}
         </ul>
         {note && <p className="note">{note}</p>}
+        {look.wait.steps.some(({ why }) => why === 'heat' || why === 'rain') && <Attribution changed />}
+        {outdoors && plant.coldOk !== undefined && (
+          <>
+            <p className="note">{t.coldOk(plant.coldOk)}</p>
+            <button type="button" className="btn bare" onClick={warnAgain}>
+              {t.coldAgain}
+            </button>
+          </>
+        )}
+        {failed && <Alert words={text.form.notSaved} />}
       </section>
     </>
   );

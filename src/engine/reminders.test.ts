@@ -26,6 +26,6 @@ describe('reminders', () => {
   test('none without plants, and never more than an iPhone keeps', () => {
     expect(plan({})).toEqual([]);
     const many = Object.fromEntries(Array.from({ length: 80 }, (_, i) => [`Plant ${i}`, addDays('2026-12-22', i)]));
-    expect(plan(many)).toHaveLength(60);
+    expect(plan(many)).toHaveLength(50);
   });
 });

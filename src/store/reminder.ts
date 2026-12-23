@@ -4,16 +4,21 @@ import { useSyncExternalStore } from 'react';
 import type { PermissionState } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Preferences } from '@capacitor/preferences';
+import { dayOf } from '../engine/plants.ts';
 import { planReminders } from '../engine/reminders.ts';
 import { text } from '../text/en.ts';
 import { dueDays } from './checks.ts';
+import { warningsFor } from './dangers.ts';
 import { gardenNow, watchGarden } from './garden.ts';
+import { watchWeather } from './weather.ts';
 
 const KEY = 'reminder';
 
 export interface ReminderSetting {
   /** Missing until you decide. */
   on?: boolean;
+  /** Also warn of cold nights and heat, the evening before. */
+  warn?: boolean;
   /** "09:00", on the phone's own clock. */
   at: string;
 }
@@ -36,8 +41,9 @@ async function plan() {
   const { garden } = gardenNow();
   if (!garden || !state) return; // plants that cannot be read keep the reminders they have
   const now = new Date();
-  const wanted =
-    state.on && state.allowed === 'granted' // never before: scheduling one would make the iPhone ask
+  const granted = state.allowed === 'granted'; // never before: scheduling one would make the iPhone ask
+  const daily =
+    state.on && granted
       ? planReminders(dueDays(garden, now), state.at, now).map(({ on, at, plants }) => ({
           id: Number(on.replaceAll('-', '')),
           title: text.reminder.shown(plants.length),
@@ -45,6 +51,16 @@ async function plan() {
           schedule: { at },
         }))
       : [];
+  const warnings =
+    state.warn && granted
+      ? warningsFor(garden, dayOf(now), now).map((danger) => ({
+          id: Number(danger.on.replaceAll('-', '')) * 10 + (danger.kind === 'cold' ? 1 : 2),
+          title: text.weather.shown(danger),
+          body: text.weather.shownMore(danger),
+          schedule: { at: danger.at },
+        }))
+      : [];
+  const wanted = [...daily, ...warnings];
   const { notifications: there } = await LocalNotifications.getPending();
   const same = (a: (typeof there)[number], b: (typeof there)[number]) =>
     a.id === b.id && a.title === b.title && a.body === b.body && !!a.schedule?.at && Math.abs(+new Date(a.schedule.at) - +b.schedule!.at!) < 1000;
@@ -67,7 +83,7 @@ async function read() {
 export async function setReminder(change: Partial<ReminderSetting>) {
   const { allowed: before, ...setting } = { ...state!, ...change };
   await Preferences.set({ key: KEY, value: JSON.stringify(setting) });
-  show({ ...setting, allowed: setting.on && before !== 'granted' ? await allowed(LocalNotifications.requestPermissions()) : before });
+  show({ ...setting, allowed: (setting.on || setting.warn) && before !== 'granted' ? await allowed(LocalNotifications.requestPermissions()) : before });
   await replan();
 }
 
@@ -79,12 +95,12 @@ export function startReminders(opened: () => void) {
     await read();
     await replan();
   }
-  const leave = watchGarden(() => void replan());
+  const leave = [watchGarden, watchWeather].map((watch) => watch(() => void replan()));
   document.addEventListener('visibilitychange', back);
   const tapped = LocalNotifications.addListener('localNotificationActionPerformed', opened);
   void tapped.then(back); // one after the other: in a browser, two first calls at once make two copies of the plugin
   return () => {
-    leave();
+    for (const stop of leave) stop();
     document.removeEventListener('visibilitychange', back);
     void tapped.then((listener) => listener.remove());
   };

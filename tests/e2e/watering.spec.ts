@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import type { Garden } from '../../src/engine/plants.ts';
 import { HOME, openHome } from './garden.ts';
 import { expectFits, lowContrast, open, tab } from './helpers.ts';
-import { files, fill } from './phone.ts';
+import { files, fill, pretend, shown } from './phone.ts';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const title = (page: Page) => page.getByRole('heading', { level: 1 });
@@ -131,26 +131,6 @@ test('without plants it offers to add one', async ({ page }) => {
   await button(page, 'Add a plant').first().click();
   await expect(page.getByRole('dialog').getByRole('searchbox')).toBeFocused();
 });
-
-/** Stands in for the browser's notifications. `answer` is what you say when it asks. */
-const pretend = (page: Page, answer: NotificationPermission) =>
-  page.addInitScript((say) => {
-    class Pretend extends EventTarget {
-      static permission: NotificationPermission = (localStorage.getItem('said') as NotificationPermission) ?? 'default';
-      static requestPermission = async () => {
-        localStorage.setItem('said', say);
-        return (Pretend.permission = say);
-      };
-      constructor(heading: string, { body }: NotificationOptions = {}) {
-        super();
-        if (heading) ((window as unknown as { shown: string[] }).shown ??= []).push(`${heading} | ${body}`);
-        (window as unknown as { tap: () => void }).tap = () => this.dispatchEvent(new Event('click'));
-      }
-      close() {}
-    }
-    Object.assign(window, { Notification: Pretend, shown: [] });
-  }, answer);
-const shown = (page: Page) => page.evaluate(() => (window as unknown as { shown: string[] }).shown);
 
 test('a reminder comes at nine with the plants of that day, and tapping it opens Today', async ({ page }) => {
   await pretend(page, 'granted');

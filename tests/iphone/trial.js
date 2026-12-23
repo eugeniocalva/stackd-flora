@@ -2,7 +2,7 @@
 // puts it in the page; no other build has it). It only runs when the app is started with a step to do:
 // "added" adds a plant with a photo and notes that it got water, every other step expects to find that plant again.
 (async () => {
-  const { Filesystem, Preferences } = window.Capacitor.Plugins;
+  const { Filesystem, PlantWeather, Preferences } = window.Capacitor.Plugins;
   const step = (await Preferences.get({ key: 'trial' })).value;
   if (!step) return;
 
@@ -47,6 +47,15 @@
     if (step === 'added') await tap('Dry, I watered it');
     await until('watering', () => document.body.innerText.includes('Watered, it was dry'));
     report = `ok, photo ${photo.naturalWidth} x ${photo.naturalHeight} from ${photo.src.slice(0, 40)}`;
+    if (step === 'added') {
+      // This app is not signed by Apple, so Apple may refuse the weather. But the plugin has to answer.
+      const now = Date.now();
+      const answer = (call) => Promise.race([call.then(JSON.stringify, ({ code }) => code), new Promise((done) => setTimeout(done, 60_000))]);
+      const town = await answer(PlantWeather.find({ text: 'Milan' }));
+      const hours = await answer(PlantWeather.hours({ latitude: 45.46, longitude: 9.19, from: now - 86_400_000, to: now + 86_400_000 }));
+      if ([town, hours].some((one) => !one || one === 'UNIMPLEMENTED')) throw new Error(`the weather never answered: ${town}, ${hours}`);
+      report += `, town ${town.slice(0, 90)}, weather ${hours.slice(0, 60)}`;
+    }
   } catch (error) {
     report = `failed: ${error.message}`;
   }

@@ -121,7 +121,11 @@ jobs:
           ls "$APP"/AppIcon*.png >/dev/null 2>&1 || fail "no app icon: App Store Connect would refuse it"
           [ -n "$(read_plist NSCameraUsageDescription)" ] || fail "no camera text: iOS would end the app at the first reading"
           [ -f "$APP/PrivacyInfo.xcprivacy" ] || fail "PrivacyInfo.xcprivacy is not in the app"
-          grep -q LightMeterPlugin "$APP/capacitor.config.json" || fail "the light meter is not registered"
+          [ -n "$(read_plist NSLocationWhenInUseUsageDescription)" ] || fail "no location text: iOS would never ask"
+          for plugin in LightMeterPlugin PlantWeatherPlugin; do
+            grep -q "$plugin" "$APP/capacitor.config.json" || fail "$plugin is not registered"
+          done
+          codesign -d --entitlements - --xml "$APP" 2>/dev/null | grep -q com.apple.developer.weatherkit || fail "the archived app has no WeatherKit entitlement"
 
       - name: Export and sign (nothing is sent yet)
         env:
@@ -149,6 +153,7 @@ jobs:
           ENTS="$RUNNER_TEMP/entitlements.plist"
           codesign -d --entitlements "$ENTS" --xml "$APP" 2>/dev/null
           [ "$(plutil -extract get-task-allow raw -o - "$ENTS" 2>/dev/null || echo absent)" != "true" ] || fail "this is a development build"
+          grep -q com.apple.developer.weatherkit "$ENTS" || fail "no WeatherKit entitlement: tick WeatherKit on the App ID, in both tabs"
           echo "ipa OK: $(du -h "$IPA" | cut -f1), version $VERSION, build $GITHUB_RUN_NUMBER"
 
       - name: Send to TestFlight

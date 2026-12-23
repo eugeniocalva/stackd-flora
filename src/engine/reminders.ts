@@ -2,8 +2,8 @@
 // wake up by itself at nine to see what is due.
 import { addDays, dayOf, daysBetween, type Day } from './plants.ts';
 
-/** iOS keeps the 64 soonest and drops the rest. */
-const MOST = 60;
+/** iOS keeps the 64 soonest and drops the rest. Some are left for the weather. */
+const MOST = 50;
 const DAYS_AHEAD = 90;
 /** When nothing new is due, the same plants are only brought up again after this many days. */
 const REPEAT_AFTER = 3;

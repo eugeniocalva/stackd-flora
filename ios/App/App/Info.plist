@@ -30,6 +30,11 @@
 	     this text. Choosing a photo you already have needs no permission. -->
 	<key>NSCameraUsageDescription</key>
 	<string>Flora measures light through the camera, without saving a picture, and takes the plant photos you ask for.</string>
+	<!-- "Use my location" on the Weather page. Roughly is enough for the weather. -->
+	<key>NSLocationDefaultAccuracyReduced</key>
+	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Flora asks Apple for the weather where your plants stand, to warn you of cold nights and heat and to count the rain.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

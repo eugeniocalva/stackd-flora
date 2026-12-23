@@ -1,7 +1,7 @@
 import { Droplet } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { newId, withCheck, type Check, type Day, type Finding } from '../engine/plants.ts';
-import type { Look } from '../store/checks.ts';
+import { weathered, type Look } from '../store/checks.ts';
 import { changeGarden } from '../store/garden.ts';
 import { text } from '../text/en.ts';
 import { Alert } from '../ui/Alert.tsx';
@@ -28,7 +28,7 @@ export function Ask({ look: { plant, water }, today, answered }: { look: Look; t
     setFailed(false);
     const check = { id: newId(), on: today, found };
     try {
-      await changeGarden((garden) => withCheck(garden, plant.id, check));
+      await changeGarden((garden) => withCheck(garden, plant.id, weathered(check, plant.id, garden)));
       answered(check);
     } catch {
       setFailed(true);

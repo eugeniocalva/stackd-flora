@@ -28,6 +28,8 @@ export interface Check {
   on: Day;
   /** `parched` is bone dry. `unseen` means it was watered without a look at the soil. */
   found: Finding;
+  /** Rain or heat changed how long the soil took, so this says nothing about the pot. */
+  weathered?: true;
 }
 
 /** The light in a spot, once measured. */
@@ -44,6 +46,8 @@ export interface Spot {
   name: string;
   /** A balcony, a terrace or a window sill outside. */
   outdoors: boolean;
+  /** Outdoors only: whether rain reaches the pots. Missing until you say so. */
+  rain?: boolean;
   /** In the order they were taken. */
   readings?: Measured[];
 }
@@ -69,6 +73,8 @@ export interface Plant {
   checks?: Check[];
   /** When it last went to another spot or pot. What Flora learned before that no longer counts. */
   movedOn?: Day;
+  /** °C. Nights down to this are fine outside, you said. */
+  coldOk?: number;
 
   /** For collectors. All of it is optional. */
   cultivar?: string;

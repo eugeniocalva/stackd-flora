@@ -1,10 +1,11 @@
-import { Check, ChevronRight, Minus, Pencil, Sun, Trash2, X } from 'lucide-react';
+import { Check, ChevronRight, Minus, Pencil, Snowflake, Sun, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { factorOf, judge } from '../engine/experiment.ts';
 import { bandOf, type Band, type Fit } from '../engine/light.ts';
 import { dayOf, newId, spotCalled, withoutReading, withReading, withSpot, type Garden, type Measured, type Spot } from '../engine/plants.ts';
 import { sunAt } from '../engine/season.ts';
 import type { Guide } from '../library/types.ts';
+import { coldestNight } from '../store/dangers.ts';
 import { changeGarden } from '../store/garden.ts';
 import { dayMeasured, ideas, latitudeHere, lightIn, livingIn, newest, wouldLive, type Fitting } from '../store/light.ts';
 import { useLightLog } from '../store/lightLog.ts';
@@ -15,6 +16,7 @@ import { Confirm } from '../ui/Confirm.tsx';
 import { LightScale } from '../ui/LightScale.tsx';
 import { PlantPicture } from '../ui/PlantPicture.tsx';
 import { useToday } from '../ui/useToday.ts';
+import { Attribution } from './Weather.tsx';
 import { HowTo, useMeasuring, type Taken } from './Measuring.tsx';
 import { Page } from './Page.tsx';
 import { GuideRows } from './Results.tsx';
@@ -190,9 +192,11 @@ export function NewReading({ garden, taken, spot, again, close, open }: NewProps
 
 /** Who lives in a spot, who would, and what else to get for it. */
 function Living({ garden, spot, band, open }: { garden: Garden; spot?: Spot; band: Band; open: (page: string | Guide) => void }) {
-  const here = spot ? livingIn(garden, spot, band) : [];
-  const others = wouldLive(garden, spot, band);
-  const more = ideas(garden, band, !!spot?.outdoors);
+  const today = dayOf(useToday());
+  const night = spot?.outdoors ? coldestNight(today) : undefined;
+  const here = spot ? livingIn(garden, spot, band, night) : [];
+  const others = wouldLive(garden, spot, band, night);
+  const more = ideas(garden, band, !!spot?.outdoors, night);
   return (
     <>
       {here.length > 0 && (
@@ -217,7 +221,8 @@ function Living({ garden, spot, band, open }: { garden: Garden; spot?: Spot; ban
           </>
         )
       )}
-      {spot?.outdoors && <p className="note">{t.lightOnly}</p>}
+      {spot?.outdoors && <p className="note">{night === undefined ? t.lightOnly : t.withNights(night)}</p>}
+      {night !== undefined && <Attribution changed />}
       {more.length > 0 && (
         <>
           <h2 className="label">{t.ideas}</h2>
@@ -228,9 +233,9 @@ function Living({ garden, spot, band, open }: { garden: Garden; spot?: Spot; ban
   );
 }
 
-const FIT_ICONS: Record<Fit, typeof Check> = { good: Check, copes: Minus, dark: X, bright: X };
+const FIT_ICONS: Record<Fit | 'cold', typeof Check> = { good: Check, copes: Minus, dark: X, bright: X, cold: Snowflake };
 /** Whether a plant would do well in a light. A word and an icon say it, not only the colour. */
-export function FitMark({ fit }: { fit?: Fit }) {
+export function FitMark({ fit }: { fit?: Fitting['fit'] }) {
   const Icon = fit && FIT_ICONS[fit];
   return (
     <span className={`verdict ${fit ?? 'unknown'}`}>

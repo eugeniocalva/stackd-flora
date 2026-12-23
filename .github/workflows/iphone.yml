@@ -14,6 +14,7 @@ on:
       - 'capacitor.config.json'
       - 'package-lock.json'
       - 'src/store/**'
+      - 'src/native/**'
       - 'tests/iphone/**'
       - '.github/workflows/iphone.yml'
   workflow_dispatch:
@@ -58,7 +59,9 @@ jobs:
       - name: Start it and take pictures
         run: |
           APP="$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/App.app"
-          grep -q LightMeterPlugin "$APP/capacitor.config.json" || { echo "::error::the light meter is not registered"; exit 1; }
+          for plugin in LightMeterPlugin PlantWeatherPlugin; do
+            grep -q "$plugin" "$APP/capacitor.config.json" || { echo "::error::$plugin is not registered"; exit 1; }
+          done
           mkdir pictures
           xcrun simctl bootstatus "$DEVICE" -b
           xcrun simctl install "$DEVICE" "$APP"

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { addDays, newId, withCheck, withoutCheck, type Check, type Day, type Garden, type Plant } from '../engine/plants.ts';
+import { weathered } from '../store/checks.ts';
 import { changeGarden } from '../store/garden.ts';
 import { text } from '../text/en.ts';
 import { Alert } from '../ui/Alert.tsx';
@@ -42,7 +43,7 @@ export function CheckSheet({ plant, today, check, saved, close }: Props) {
         <h2 className="name" tabIndex={-1} data-focus>
           {title}
         </h2>
-        <button type="button" className="btn save" onClick={() => change((garden) => withCheck(garden, plant.id, draft), saved)}>
+        <button type="button" className="btn save" onClick={() => change((garden) => withCheck(garden, plant.id, weathered(draft, plant.id, garden)), saved)}>
           {text.form.save}
         </button>
       </header>

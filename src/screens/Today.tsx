@@ -13,6 +13,7 @@ import { Ask } from './Ask.tsx';
 import { CompareRow } from './Light.tsx';
 import { CannotOpen, openedPage, walkPlants, type Opened } from './Opened.tsx';
 import { Reminder } from './Reminder.tsx';
+import { Dangers, WeatherRow } from './Weather.tsx';
 
 const t = text.today;
 
@@ -33,6 +34,7 @@ export function Today({ trail, change, add }: Props) {
         <p className="eyebrow">{t.date(now)}</p>
         {garden ? <Checks garden={garden} today={dayOf(now)} open={steps.open} add={add} /> : <h1>{text.tabs.today}</h1>}
         {fault && <CannotOpen fault={fault} />}
+        {garden && <WeatherRow garden={garden} today={dayOf(now)} open={() => steps.open({ weather: true })} />}
         {garden && <CompareRow untilDone open={() => steps.open({ compare: true })} />}
       </>
     )
@@ -106,6 +108,8 @@ function Checks({ garden, today, open, add }: { garden: Garden; today: Day; open
         )}
       </div>
       {failed && <Alert words={text.form.notSaved} />}
+
+      <Dangers garden={garden} today={today} open={open} />
 
       {asked && (
         <>

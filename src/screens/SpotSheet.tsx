@@ -86,6 +86,14 @@ export function SpotFields({ label, spot, change, taken }: { label: string; spot
         />
         {spot.outdoors && <p className="note">{t.outdoorsHelp}</p>}
       </div>
+      {spot.name && spot.outdoors && (
+        <Choice
+          label={t.rain()}
+          options={t.rainSides}
+          value={spot.rain === undefined ? undefined : spot.rain ? 'yes' : 'no'}
+          change={(side) => change({ ...spot, rain: side === 'yes' })}
+        />
+      )}
     </>
   );
 }

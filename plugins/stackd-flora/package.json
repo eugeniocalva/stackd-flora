@@ -2,7 +2,7 @@
   "name": "stackd-flora-native",
   "version": "0.1.0",
   "private": true,
-  "description": "Stack'd Flora's native iPhone code. FL-0: the light meter, which reads the front camera's exposure.",
+  "description": "Stack'd Flora's native iPhone code. The light meter, which reads the front camera's exposure, and Apple's weather.",
   "license": "UNLICENSED",
   "files": [
     "ios/Sources/",

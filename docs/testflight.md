@@ -17,8 +17,8 @@ and opens on a simulated iPhone. No build has gone to TestFlight yet: that needs
 2. **App ID.** In [Apple's developer portal](https://developer.apple.com/account/resources/identifiers/list),
    Identifiers > + > App IDs > App, with the bundle ID above ("Explicit"). Tick WeatherKit twice:
    once in the Capabilities tab and once in the App Services tab. Apple
-   [needs both](https://developer.apple.com/help/account/services/weatherkit). Flora only uses
-   weather from FL-5, but this saves you a second visit.
+   [needs both](https://developer.apple.com/help/account/services/weatherkit). Without it
+   the build stops, because Flora would get no weather.
 3. **App record.** In App Store Connect, Apps > + > New App: iOS, name Stack'd Flora, the bundle
    ID above, any SKU. The name must be free in the whole App Store. If it is taken, add a word;
    the name under the icon stays Flora.
@@ -77,6 +77,15 @@ Checks and the reminder:
   shows on the locked screen, without a sound. Tapping it opens Today.
 - Answer everything before the time: no reminder comes.
 - The dates of your own plants feel right. Tell me the ones that do not.
+
+The weather, with a plant in a spot outdoors:
+
+- **Use my location** makes the iPhone ask once. After "Don't Allow", Flora asks for your town instead.
+- Typing your town finds it, and the coming days look like those in Apple's Weather app.
+- Apple's Weather mark shows in light and dark, and **Data sources** opens Apple's page.
+- After a rainy day, the check of a plant that gets the rain moves, and its page says "Rain".
+- Switch the warnings on. When a night is too cold for a plant outside, the warning comes at 18:00
+  on the locked iPhone. Tell me how cold it really got on your balcony.
 
 The light meter:
 

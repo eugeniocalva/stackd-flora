@@ -93,3 +93,23 @@ export async function cameraPhoto(page: Page, taken = '2025:05:14 09:30:11') {
   const start = Buffer.from([0xff, 0xe1, 0, notes.length + 2]);
   return { name: 'IMG_0001.jpg', mimeType: 'image/jpeg', buffer: Buffer.concat([plain.subarray(0, 2), start, notes, plain.subarray(2)]) };
 }
+
+/** Stands in for the browser's notifications. `answer` is what you say when it asks. */
+export const pretend = (page: Page, answer: NotificationPermission) =>
+  page.addInitScript((say) => {
+    class Pretend extends EventTarget {
+      static permission: NotificationPermission = (localStorage.getItem('said') as NotificationPermission) ?? 'default';
+      static requestPermission = async () => {
+        localStorage.setItem('said', say);
+        return (Pretend.permission = say);
+      };
+      constructor(heading: string, { body }: NotificationOptions = {}) {
+        super();
+        if (heading) ((window as unknown as { shown: string[] }).shown ??= []).push(`${heading} | ${body}`);
+        (window as unknown as { tap: () => void }).tap = () => this.dispatchEvent(new Event('click'));
+      }
+      close() {}
+    }
+    Object.assign(window, { Notification: Pretend, shown: [] });
+  }, answer);
+export const shown = (page: Page) => page.evaluate(() => (window as unknown as { shown: string[] }).shown);

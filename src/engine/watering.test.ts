@@ -173,3 +173,59 @@ test('in the second week and after, at least 7 of 10 looks find dry soil', () =>
   expect(dry / all).toBeGreaterThan(0.7);
   expect(parched / all).toBeLessThan(0.1);
 });
+
+describe('weather', () => {
+  /** "rain 3 25" is 25 mm on the third day after the first water, "hot 1-4" is 33 degrees on four days. */
+  const weather = (story: string) => {
+    const parts = story.split(', ').map((part) => part.split(' '));
+    return (on: string) => {
+      const day = daysBetween(SUMMER, on);
+      const rain = parts.find(([what, when]) => what === 'rain' && Number(when) === day);
+      const hot = parts.some(([what, when]) => what === 'hot' && day >= Number(when.split('-')[0]) && day <= Number(when.split('-')[1]));
+      return { high: hot ? 33 : 24, rain: rain ? Number(rain[2]) : 0 };
+    };
+  };
+  const look = (story: string, today: number, checks = 'dry 0', more: Partial<Setting> = {}) => {
+    const { on, wait, every } = nextCheck({ ...plain, weather: weather(story), ...more }, after(SUMMER, checks), addDays(SUMMER, today));
+    expect(wait.steps.reduce((sum, step) => sum + step.days, 0)).toBe(wait.days);
+    expect(every).toBe(8);
+    return daysBetween(SUMMER, on);
+  };
+  test('ordinary days change nothing', () => {
+    expect(look('hot 90-91', 3)).toBe(8);
+    expect(nextCheck({ ...plain, weather: weather('hot 90-91') }, after(SUMMER, 'dry 0'), SUMMER).wait.steps).toEqual([{ why: 'usual', days: 8 }]);
+  });
+  test('heat dries it sooner, also before it comes', () => {
+    expect(look('hot 1-20', 0)).toBe(6);
+    expect(look('hot 1-3', 0)).toBe(7);
+  });
+  test('a soak starts the wait again, half a soak gives back half, and a shower nothing', () => {
+    expect(look('rain 5 21', 5)).toBe(13);
+    expect(look('rain 5 10.5', 5)).toBe(12);
+    expect(look('rain 1 40', 1)).toBe(9); // a pot is never more than full
+    expect(look('rain 5 4', 5)).toBe(8);
+    // In a huge pot 11 days, and the same half a soak is only a quarter: 3 days instead of 4.
+    expect(nextCheck({ ...plain, potSize: 'huge', weather: weather('rain 5 10.5') }, after(SUMMER, 'dry 0'), addDays(SUMMER, 5)).wait.steps.at(-1)).toEqual({ why: 'rain', days: 3 });
+  });
+  test('a plant that was due is not, once it has rained', () => {
+    expect(look('rain 5 1', 9)).toBe(8);
+    expect(look('rain 9 21', 9)).toBe(16); // it would be 17, but rain never adds more than one wait
+  });
+  test('rain never stops the questions for good', () => {
+    const wet = Array.from({ length: 40 }, (_, i) => `rain ${i + 1} 30`).join(', ');
+    expect(look(wet, 10)).toBe(16);
+    const moist = after(SUMMER, 'dry 0, moist 16').map((check) => ({ ...check, weathered: true as const }));
+    expect(daysBetween(SUMMER, nextCheck({ ...plain, weather: weather(wet) }, moist, addDays(SUMMER, 16)).on)).toBe(24);
+  });
+  test('only counts where it stands now, and not for an air plant', () => {
+    expect(look('rain 2 21', 5, 'dry 0', { since: addDays(SUMMER, 4) })).toBe(8);
+    const soak = { ...plain, water: 'soak' as const, weather: weather('rain 3 21') };
+    expect(nextCheck(soak, after(SUMMER, 'dry 0'), addDays(SUMMER, 5)).wait.days).toBe(7);
+  });
+  test('teaches nothing about the pot', () => {
+    const checks = after(SUMMER, 'dry 0, moist 12, dry 20');
+    const taught = nextCheck(plain, checks, addDays(SUMMER, 20)).wait.days;
+    const not = nextCheck(plain, checks.map((check) => ({ ...check, weathered: true as const })), addDays(SUMMER, 20)).wait.days;
+    expect([taught, not]).toEqual([9, 8]);
+  });
+});

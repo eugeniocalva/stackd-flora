@@ -1,11 +1,12 @@
 // When each of your plants needs a look: what the library knows about it, where it stands,
 // and what you found before.
-import { bySpot, dayOf, type Day, type Garden, type Plant } from '../engine/plants.ts';
+import { bySpot, dayOf, daysBetween, type Check, type Day, type Garden, type Plant } from '../engine/plants.ts';
 import type { Band } from '../engine/light.ts';
 import { nextCheck, type Next } from '../engine/watering.ts';
 import { careOf } from '../library/library.ts';
 import type { Water } from '../library/types.ts';
 import { bandIn, latitudeHere } from './light.ts';
+import { weatherNow } from './weather.ts';
 
 export interface Look extends Next {
   plant: Plant;
@@ -20,8 +21,24 @@ export function lookOf(plant: Plant, { spots }: Garden, today: Day, latitude = l
   const spot = spots.find(({ id }) => id === plant.spot);
   const { potSize, material, movedOn: since } = plant;
   const light = (on: Day) => bandIn(spot, on, latitude);
-  const next = nextCheck({ water, best: [...best], light, potSize, material, outdoors: spot?.outdoors, latitude, since }, plant.checks, today);
+  const days = spot?.outdoors ? weatherNow()?.got?.days : undefined;
+  const weather = days?.length
+    ? (on: Day) => {
+        const day = days[daysBetween(days[0].on, on)];
+        return day?.on === on ? { high: day.high, rain: spot!.rain && on <= today ? day.rain : 0 } : undefined;
+      }
+    : undefined;
+  const next = nextCheck({ water, best: [...best], light, potSize, material, outdoors: spot?.outdoors, latitude, since, weather }, plant.checks, today);
   return { plant, water, light: light(next.watered ?? today), ...next };
+}
+
+/** Notes on a check that rain or heat had a hand in it, while we still know the weather of those days. */
+export function weathered(check: Check, plant: string, garden: Garden): Check {
+  const found = garden.plants.find(({ id }) => id === plant);
+  if (!found) return check;
+  const before = found.checks?.filter(({ id, on }) => id !== check.id && on <= check.on);
+  const { wait } = lookOf({ ...found, checks: before }, garden, check.on);
+  return wait.steps.some(({ why }) => why === 'heat' || why === 'rain') ? { ...check, weathered: true } : check;
 }
 
 /** Every plant at home, spot by spot, so you can go round the rooms. */

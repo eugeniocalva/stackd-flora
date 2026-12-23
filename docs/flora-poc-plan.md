@@ -1,6 +1,6 @@
 # Stack'd Flora POC: plan
 
-Status: approved 2026-12-22. FL-0 to FL-4 are built, but not on a real iPhone yet, see
+Status: approved 2026-12-22. FL-0 to FL-5 are built, but not on a real iPhone yet, see
 section 8. The look is in [flora-look.html](flora-look.html) (four static screens, light and dark).
 
 Stack'd Flora is an iPhone app that keeps indoor and balcony plants alive. You register
@@ -102,7 +102,11 @@ What people complain about elsewhere, and how we avoid it:
   really was. Water without a look teaches nothing. The learned part stays between 0.5 and 2.
   A plant that moves to another spot or pot starts to learn again.
 - **Rain on an open balcony** counts in proportion to the pot: a full soak is about 15% of
-  the pot's depth. On an 18 cm deep pot that is 27 mm, so 11 mm of rain covers 40%.
+  the pot's depth, so 21 mm for a medium pot. A shower under 5 mm counts for nothing, because it
+  wets only the top [24]. Rain counts once it has fallen, never from a forecast, only where you
+  said it reaches the pots, and it never puts a check off by more than one wait.
+- **Hot days outside** (32 °C or more [23]) dry a pot a third faster. Our own number.
+- A check that rain or heat had a hand in teaches nothing about the pot.
 - Due dates are worked out from the care history and never stored, the same way Finance
   never stores balances.
 
@@ -137,7 +141,16 @@ enough, we fall back to window direction and distance, plus typing in a lux mete
 - **Apple WeatherKit.** 500,000 calls a month are included in your developer membership,
   and it needs iOS 16 or later [13]. We must show Apple's Weather mark and source link.
 - Open-Meteo is out: its free service does not allow commercial use [14].
-- Only a location goes to Apple. You type a city, or allow approximate location.
+- Only a location goes to Apple, rounded to about a kilometre. You type a town, or allow
+  approximate location.
+- **Apple does not allow keeping its weather.** So Flora has no weather history: each time it
+  asks for the past 30 days and the next 10 again, and keeps only the last answer.
+- **Cold:** a warning when a night gets within two degrees of what the care guide calls too cold,
+  since a forecast is easily that far off. Most tropical houseplants already suffer below 10 °C
+  [22], so where a guide says 16 °C for comfort, the warning still waits until 12 °C. Without care tips, only frost counts. "They can stay out" lowers the limit of those plants.
+- **Heat:** a warning from 35 °C. Our own choice: at 32 °C it would come on every summer day.
+- **One warning per cold spell or heat wave**, at 18:00 the evening before. Another comes only when
+  more plants are in danger or it starts to freeze. Warnings for every night would be ignored.
 - **Limit to know about:** without a server, alerts are planned from the last forecast the
   phone fetched. iOS refreshes apps in the background only when it chooses, so someone who
   has not opened Flora for days could miss a frost alert. The app will say this.
@@ -307,7 +320,7 @@ checklist on the phone for camera, notifications and weather.
   of that household are made up too, so only the trial in FL-7 can prove it.
 - Reminder: silent, once a day, at 09:00 unless you change it, planned up to 90 days ahead. If
   nothing new is due, it comes back every third day.
-- Not in it yet: rain, heat and frost (FL-5). After a flight the reminder keeps the old time until Flora is opened.
+- After a flight the reminder keeps the old time until Flora is opened.
 - Left: a reminder on a locked iPhone, see [testflight.md](testflight.md).
 
 **FL-4 so far (2026-12-22)**
@@ -323,8 +336,18 @@ checklist on the phone for camera, notifications and weather.
 - A reading from another season no longer changes the watering days, and Flora asks for a new one.
 - The comparison with a lux meter moved to its own page, at the bottom of the Light tab. Its
   readings adjust all later ones on the same iPhone model. Saved ones keep their number.
-- "Who would live here" compares light only. Cold on a balcony comes with FL-5.
 - Left: the right band in 9 of 10 readings on your phone, see [testflight.md](testflight.md).
+
+**FL-5 so far (2026-12-23)**
+
+- Built: a Weather page with your town, the coming week, the warnings and "Does rain reach the
+  pots?"; a card on Today when a cold night or heat is near, with the plants concerned; "Hot
+  days" and "Rain" among the reasons on a plant's page; "Too cold now" on the page of a spot outside.
+- The rules are tested on made-up frost, heat and rain weeks, not on recorded ones. **No real
+  weather has reached Flora yet:** that needs the App ID with WeatherKit and a real iPhone.
+- The iPhone part has not been compiled yet. GitHub does that once FL-5 is published.
+- The place you choose also makes the length of the days exact, instead of guessed from the time zone.
+- Left: your real balcony, see [testflight.md](testflight.md).
 
 ## 9. Risks
 
@@ -378,3 +401,6 @@ guides are in `src/library/sources.ts`, and in the app under Library > Photos an
 19. [Trefle](https://trefle.io/). The 1.5% is read from the order of figures on its home page
 20. [Apple forums: 64 pending notifications](https://developer.apple.com/forums/thread/811171)
 21. [RevenueCat: CocoaPods to Swift Package Manager](https://www.revenuecat.com/docs/sdk-guides/capacitor-cocoapods-to-spm-migration)
+22. University of Minnesota Extension, [Bringing houseplants in for winter](https://extension.umn.edu/bringing-houseplants-in-for-winter)
+23. Kansas State Extension, [heat stress in the garden](https://www.ksre.k-state.edu/news-and-publications/news/stories/2025/07/horticulture-garden-heat-stress.html)
+24. RHS, [How to water containers](https://www.rhs.org.uk/container-gardening/how-to-water-containers)

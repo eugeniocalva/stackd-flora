@@ -2,11 +2,14 @@
 import type { Entry } from '../engine/experiment.ts';
 import { BANDS, bandOf, type Band, type Fit } from '../engine/light.ts';
 import { addDays, dayOf, daysBetween, type Day, type End, type Finding, type Material, type Measured, type Plant, type PotSize, type Spot, type Status } from '../engine/plants.ts';
+import type { Danger, DayWeather } from '../engine/weather.ts';
 import type { Reason } from '../engine/watering.ts';
 import type { Filter } from '../library/library.ts';
 import type { Care, Effort, Fact, Feed, Guide, Humidity, Pets, Soil, Trouble, Water } from '../library/types.ts';
 import type { LightFault } from '../native/light.ts';
 import type { Scene } from '../native/lightSimulator.ts';
+import type { WeatherFault } from '../native/weather.ts';
+import type { Sky } from '../native/weatherSimulator.ts';
 import type { LoadFault } from '../store/saving.ts';
 
 const whole = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
@@ -34,6 +37,8 @@ const stops = (value: number) => `${value < 0 ? '−' : ''}${Math.abs(value).toF
 /** A day has no time, so it is read as noon: the same day in every time zone. */
 const noon = (on: string) => new Date(`${on}T12:00`);
 
+/** −0.4 is still frost, so it does not become 0. */
+const degrees = (value: number) => `${Math.floor(value) < 0 ? '−' : ''}${Math.abs(Math.floor(value))}°`;
 const inDays = (days: number) => (days === 1 ? '1 day' : `${whole.format(days)} days`);
 /** "today", "tomorrow", "on Friday", "on 1 January". Anything overdue is for today. */
 function when(on: Day, today: Day): string {
@@ -139,6 +144,8 @@ export const text = {
     next: 'Next check',
     day: (on: Day, today: Day) => capital(when(on, today).replace(/^on /, '')),
     dayAndSpot: (on: Day, today: Day, spot?: Spot) => [capital(when(on, today).replace(/^on /, '')), ...(spot ? [spot.name] : [])].join(', '),
+    coldOk: (value: number) => `You said it can stay out down to ${degrees(value)}.`,
+    coldAgain: 'Warn me earlier again',
     every: (days: number) => (days === 1 ? 'About every day' : `About every ${inDays(days)}`),
     now: 'Check it now',
     change: (days: number) => (days < 0 ? `−${-days}` : `+${days}`),
@@ -153,6 +160,8 @@ export const text = {
         material: material === 'terracotta' ? 'Terracotta dries faster' : 'Its water tank lasts longer',
         limit: 'Flora does not guess longer than this',
         learned: 'Learned from your checks',
+        heat: 'Hot days',
+        rain: 'Rain',
       };
       return reasons[reason];
     },
@@ -311,6 +320,8 @@ export const text = {
     where: 'Indoors or outdoors?',
     sides: [['in', 'Indoors'], ['out', 'Outdoors']] as const,
     outdoorsHelp: 'A balcony, a terrace or a window sill outside.',
+    rain: (name?: string) => (name ? `${name}: does rain reach the pots?` : 'Does rain reach the pots?'),
+    rainSides: [['yes', 'Yes'], ['no', 'No, it is covered']] as const,
     editSpot: 'Edit spot',
     spotMissing: ['The spot needs a name', 'For example: kitchen, south window.'] as const,
     spotTaken: (name: string) => [`You already have a spot called ${name}`, 'Give this one another name.'] as const,
@@ -471,6 +482,69 @@ export const text = {
     licences: 'Licences of the photos',
   },
 
+  weather: {
+    name: 'Weather',
+    why: 'For plants on a balcony or a terrace. Flora warns you of cold nights and heat, and counts the rain.',
+    offer: 'Cold nights, heat and rain',
+    offerMore: 'Say where you live, and Flora watches the weather for your plants outside.',
+    now: ({ high, night }: DayWeather) => `Up to ${degrees(high)} today${night === undefined ? '' : `, ${degrees(night)} tonight`}`,
+    loading: 'Asking Apple for the weather…',
+    none: 'No forecast yet',
+
+    title: ({ kind, degrees: value }: Danger, today: boolean) =>
+      kind === 'cold' ? `${degrees(value)} ${today ? 'tonight' : 'tomorrow night'}` : `${degrees(value)} ${today ? 'today' : 'tomorrow'}`,
+    todo: {
+      cold: 'Too cold outside for these plants. Bring them in, or cover them.',
+      heat: 'Look at your pots outside in the morning, and give them shade in the afternoon.',
+    } satisfies Record<Danger['kind'], string>,
+    above: (plant: Plant) => (plant.coldOk === undefined ? 'Outside now' : `You said down to ${degrees(plant.coldOk)} is fine`),
+    allow: (plants: number) => (plants === 1 ? 'It can stay out' : 'They can stay out'),
+
+    town: 'Town',
+    townHelp: 'Where your plants stand. For example: Milan',
+    find: 'Find',
+    here: 'Use my location',
+    searching: 'Searching…',
+    notFound: 'No town found. Check the spelling, or add the country.',
+    privacy: 'Only the place goes to Apple, rounded to about a kilometre. Your plants stay on your iPhone.',
+    change: 'Change place',
+    day: (on: Day, today: Day) => capital(when(on, today).replace(/^on /, '')),
+    details: ({ high, night, rain, coming }: DayWeather) =>
+      [`Up to ${degrees(high)}`, ...(night === undefined ? [] : [`night ${degrees(night)}`]), ...(rain + coming >= 1 ? [`${whole.format(rain + coming)} mm of rain`] : [])].join(', '),
+    tooCold: 'Too cold',
+    old: (on: Day, today: Day) => `This forecast is from ${ago(on, today)}. Flora only gets a new one while it is open.`,
+
+    warnings: 'Warnings',
+    warn: 'Warn me the evening before',
+    warnMore: 'At 18:00, from the last forecast. If you have not opened Flora for days, a warning can be wrong or missing.',
+    rain: 'Rain',
+    rainMore: 'Rain that reaches a pot puts off its next check. A shower under 5 mm does not count.',
+    noSpot: 'You have no spot outdoors yet. Edit a spot to say that it is outside.',
+
+    sources: 'Data sources',
+    changed: 'Changed by Flora',
+    pretend: 'Pretend weather',
+    retry: 'Try again',
+    faults: {
+      refused: ['Flora may not see your location', 'Type your town instead, or allow it in iPhone Settings under Flora.'],
+      offline: ['No connection', 'Flora needs the internet for the weather. Everything else works without it.'],
+      silent: ['No answer from Apple', 'The weather service did not answer. Try again in a while.'],
+    } satisfies Record<WeatherFault, [string, string]>,
+
+    /** What the iPhone shows. */
+    shown: ({ kind, degrees: value }: Danger) => (kind === 'cold' ? `${degrees(value)} tonight` : `${degrees(value)} tomorrow`),
+    shownMore: ({ kind, plants }: Danger) => {
+      const names = text.reminder.names(plants.map(({ name }) => name));
+      return kind === 'cold' ? `Too cold outside for ${names}.` : `Water in the morning if the soil is dry, and give shade: ${names}.`;
+    },
+
+    simulator: {
+      more: 'A browser gets no weather from Apple, so choose a pretend sky.',
+      sky: 'Pretend sky',
+      skies: { mild: 'Mild days', frost: 'Frost from tonight', heat: 'Heat from tomorrow', rain: 'Rain two days ago' } satisfies Record<Sky, string>,
+      faults: { refused: 'Location not allowed', offline: 'No connection', silent: 'No answer from Apple' } satisfies Record<WeatherFault, string>,
+    },
+  },
   /** The Light tab and the light of a spot. */
   measure: {
     title: 'Light',
@@ -520,7 +594,8 @@ export const text = {
     nobody: 'Too dark for any plant',
     nobodyMore: 'Try a place closer to a window.',
     lightOnly: 'This compares the light only, not cold or heat.',
-    fits: { good: 'Good', copes: 'Copes', dark: 'Too dark', bright: 'Too bright' } satisfies Record<Fit, string>,
+    withNights: (night: number) => `This compares the light and the coldest night of the coming week, ${degrees(night)}.`,
+    fits: { good: 'Good', copes: 'Copes', dark: 'Too dark', bright: 'Too bright', cold: 'Too cold now' } satisfies Record<Fit | 'cold', string>,
     notKnown: 'Not known',
     standing: ({ status }: Plant, spot: Spot | undefined) =>
       status === 'wishlist' ? 'On your wishlist' : status === 'ordered' ? 'Ordered' : spot ? `Now in ${spot.name}` : 'At home, without a spot',
