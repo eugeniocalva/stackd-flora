@@ -384,6 +384,24 @@ checklist on the phone for camera, notifications and weather.
   real iPhone. The check on GitHub's simulated iPhone now tries all three.
 - Still to do: the TestFlight build (your Apple steps in [testflight.md](testflight.md)) and the two weeks.
 
+**Logo and opening (2026-12-23)**
+
+- The logo is Stack'd Finance's stack, with a plant where Finance has its arrow. The icon comes in
+  green, dark and tinted.
+- The opening follows Finance's: logo and name on one line, then a fade into the app. In between, a
+  bud comes out of the ground and opens two leaves. That takes about 1.4 seconds in all. With Reduce
+  Motion the plant is there at once, and only the fades stay.
+- The name is a shape (Manrope 800), not text. As text it changed its weight and width the moment its
+  font arrived, which the owner noticed. For the same reason the app only appears once its fonts are there.
+- The logo fades before the page does, so it never lies over the app's own text.
+- Finance's page is always black. Flora's follows light and dark, because it has no theme of its own
+  that could differ from the iPhone's, so nothing flashes and the clock stays readable.
+- `node tools/icons.mjs` draws the icons and Apple's launch picture from the same two drawings the app uses.
+- One new package: `@capacitor/splash-screen` (Capacitor's own, MIT), which keeps Apple's launch
+  picture up until the page is drawn. `npm audit --omit=dev` finds nothing in it.
+- Not proven yet: the change from Apple's picture to the page on an iPhone. GitHub's simulated
+  iPhone films it (`opening-light.mp4` and `opening-dark.mp4` with the pictures of the run).
+
 **Security review for FL-7 (2026-12-23)**
 
 - No secrets or private details in the files. The signing secrets are only read by the TestFlight

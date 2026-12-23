@@ -39,7 +39,7 @@ Plants you add there stay in that browser.
 | `npm test` | Tests the light maths, the measuring steps, saving, the search, and the care guides against their sources |
 | `npm run test:e2e` | Builds the app and tries it at two iPhone sizes. Needs `npx playwright install chromium` once |
 | `npm run lint` | Checks the code style |
-| `node tools/icons.mjs` | Redraws the app icon and launch pictures from `public/icon.svg` |
+| `node tools/icons.mjs` | Redraws the app icons from `public/icon.svg` and the launch pictures from `index.html` |
 
 ## On the iPhone
 

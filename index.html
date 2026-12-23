@@ -6,8 +6,106 @@
     <meta name="format-detection" content="telephone=no" />
     <title>Stack'd Flora</title>
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <style>
+      /* The opening page. Here and not with the other styles, so it is there before anything else has loaded.
+         Its first moment is also the iPhone's launch picture (tools/icons.mjs), so the size follows the
+         height of the screen, as iOS does with that picture. */
+      #opening {
+        --page: #f4f7f2;
+        --mark: #1f5c3a;
+        --plant: #2f7a4f;
+        position: fixed;
+        z-index: 10;
+        top: 0;
+        left: 0;
+        width: 100vw; /* with 100% the logo would jump aside when a scroll bar comes */
+        height: 100vh;
+        display: grid;
+        place-items: center;
+        background: var(--page);
+        color: var(--mark);
+      }
+      @media (prefers-color-scheme: dark) {
+        #opening {
+          --page: #000000;
+          --mark: #f4f7f2;
+          --plant: #8fd3a2;
+        }
+      }
+      #opening .logo {
+        position: relative;
+        height: 5.2vh;
+        aspect-ratio: 329 / 94;
+      }
+      /* Each part is a layer of its own from the start, so nothing has to be drawn again once it moves. */
+      #opening svg,
+      #opening .plant {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        will-change: transform;
+      }
+      /* The plant comes out of the ground as a bud, then opens its two leaves. */
+      #opening .plant {
+        fill: var(--plant);
+        opacity: 0; /* any smaller it is only a few rough pixels, so it appears softly at this size */
+        transform: scale(0.3);
+        transform-origin: 30.09% 93.62%;
+      }
+      #opening .leaf {
+        transform: rotate(-30deg);
+        transform-origin: 30.09% 59.57%;
+      }
+      #opening .left {
+        transform: rotate(28deg);
+      }
+      #opening.grow .plant {
+        opacity: 1;
+        transform: none;
+        transition:
+          opacity 160ms linear,
+          transform 560ms cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      #opening.grow .leaf {
+        transform: none;
+        transition: transform 480ms cubic-bezier(0.3, 0, 0.1, 1) 180ms;
+      }
+      #opening.grow .left {
+        transition-delay: 220ms;
+      }
+      /* First the logo goes and then the page, so the logo never lies over the app. With Reduce Motion
+         app.css stops all movement and the plant is simply there, but these fades stay, as in iOS. */
+      #opening.leave {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 240ms ease-out 160ms !important;
+      }
+      #opening.leave .logo {
+        opacity: 0;
+        transition: opacity 160ms ease-in !important;
+      }
+    </style>
   </head>
   <body>
+    <div id="opening" aria-hidden="true">
+      <div class="logo">
+        <svg viewBox="8 0 329 94" fill="currentColor">
+          <g stroke="var(--page)" stroke-width="5">
+            <path stroke="none" d="M10 70 45 52l35 18-35 18Z" />
+            <path d="M10 50 45 32l35 18-35 18Z" />
+            <path d="M10 30 45 12l35 18-35 18Z" />
+          </g>
+          <!-- "Flora" in Manrope 800, as a shape: text changes its look the moment its font arrives. -->
+          <path d="M165.3 75L165.3 20.3L198.8 20.3L198.8 30.6L175.7 30.6L175.7 42.5L194.2 42.5L194.2 52.8L175.7 52.8L175.7 75ZM204.8 75L204.8 19.1L215.2 19.1L215.2 75ZM243.5 76.1Q237.3 76.1 232.7 73.4Q228 70.6 225.4 65.7Q222.8 60.8 222.8 54.5Q222.8 48.1 225.4 43.2Q228.1 38.3 232.8 35.6Q237.4 32.8 243.5 32.8Q249.7 32.8 254.4 35.6Q259.1 38.4 261.7 43.2Q264.4 48.1 264.4 54.5Q264.4 60.9 261.7 65.8Q259.1 70.6 254.4 73.4Q249.7 76.1 243.5 76.1ZM243.5 66.5Q248.5 66.5 250.9 63.1Q253.4 59.8 253.4 54.5Q253.4 49 250.9 45.7Q248.4 42.5 243.5 42.5Q240.1 42.5 238 44Q235.8 45.5 234.8 48.2Q233.7 50.9 233.7 54.5Q233.7 60 236.2 63.2Q238.7 66.5 243.5 66.5ZM271.2 75L271.2 34L280.3 34L280.3 44L279.3 42.7Q280.1 40.6 281.4 38.8Q282.8 37.1 284.7 35.9Q286.2 35 287.9 34.5Q289.7 34 291.6 33.9Q293.4 33.7 295.3 34L295.3 43.6Q293.6 43.1 291.3 43.2Q289.1 43.4 287.2 44.3Q285.4 45.1 284.1 46.5Q282.9 47.9 282.2 49.8Q281.6 51.7 281.6 54L281.6 75ZM311.6 76.1Q307.2 76.1 304.1 74.5Q301.1 72.8 299.5 69.9Q297.9 67.1 297.9 63.7Q297.9 60.8 298.8 58.5Q299.7 56.1 301.6 54.3Q303.6 52.5 306.9 51.3Q309.2 50.5 312.3 49.8Q315.5 49.2 319.5 48.6Q323.5 48 328.3 47.3L324.5 49.3Q324.5 45.7 322.8 44Q321 42.2 316.9 42.2Q314.7 42.2 312.2 43.4Q309.7 44.5 308.7 47.3L299.4 44.3Q300.9 39.2 305.2 36Q309.5 32.8 316.9 32.8Q322.4 32.8 326.6 34.5Q330.8 36.2 333 40.3Q334.2 42.5 334.4 44.8Q334.6 47.1 334.6 49.9L334.6 75L325.6 75L325.6 66.6L326.9 68.3Q323.9 72.5 320.4 74.3Q316.9 76.1 311.6 76.1ZM313.8 68Q316.7 68 318.6 67Q320.6 66 321.8 64.7Q322.9 63.4 323.3 62.5Q324.1 60.9 324.3 58.6Q324.4 56.4 324.4 54.9L327.4 55.7Q322.8 56.5 320 57Q317.1 57.5 315.4 57.9Q313.6 58.3 312.3 58.8Q310.8 59.4 309.9 60.1Q308.9 60.8 308.5 61.7Q308.1 62.5 308.1 63.5Q308.1 64.9 308.8 65.9Q309.4 66.9 310.8 67.5Q312 68 313.8 68Z" />
+        </svg>
+        <div class="plant">
+          <svg viewBox="8 0 329 94"><path d="M101 88V50h12v38Z" /></svg>
+          <svg class="leaf left" viewBox="8 0 329 94"><path d="M107 56C88 54 80 40 82 14c19 4 28 20 25 42Z" /></svg>
+          <svg class="leaf" viewBox="8 0 329 94"><path d="M107 56C104 32 113 12 138 6c3 28-9 47-31 50Z" /></svg>
+        </div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

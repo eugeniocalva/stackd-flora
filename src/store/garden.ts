@@ -39,8 +39,8 @@ export function keepGarden(files: Files) {
       return () => void watchers.delete(watcher);
     },
     retry: () => (last = open()),
-    /** Waits until the files are read. */
-    opened: () => Promise.resolve(last).then(() => state),
+    /** Waits until the files are read, and has them read if nobody did yet. */
+    opened: () => (last ??= open()).then(() => state),
     /** Changes run one after another, each on the result of the one before. Fails when it could not be saved. */
     change(update: (garden: Garden) => Garden): Promise<void> {
       const done = Promise.resolve(last).then(async () => {

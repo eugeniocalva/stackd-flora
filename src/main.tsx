@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { open } from './native/opening.ts';
 import { followTextSize } from './native/textSize.ts';
 import './styles/tokens.css';
 import './styles/fonts.css';
@@ -12,3 +13,4 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+void open();

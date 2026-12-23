@@ -1,5 +1,11 @@
 {
   "appId": "com.stackd.flora",
   "appName": "Flora",
-  "webDir": "dist"
+  "webDir": "dist",
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 8000,
+      "launchFadeOutDuration": 0
+    }
+  }
 }

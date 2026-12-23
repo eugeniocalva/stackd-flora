@@ -89,9 +89,18 @@ jobs:
           xcrun simctl install "$DEVICE" "$APP"
           for look in light dark; do
             xcrun simctl ui "$DEVICE" appearance "$look"
+            # A film of the opening: does the logo jump? Without -m the recorder would not hear the INT that ends it.
+            set -m
+            xcrun simctl io "$DEVICE" recordVideo --codec=h264 --force "pictures/opening-$look.mp4" &
+            FILM=$!
+            set +m
+            sleep 3
             PID="$(xcrun simctl launch --terminate-running-process "$DEVICE" com.stackd.flora | awk '{print $2}')"
             sleep 20
             xcrun simctl io "$DEVICE" screenshot "pictures/$look.png"
+            kill -INT "$FILM" || true # no film is no reason to stop
+            for _ in $(seq 20); do kill -0 "$FILM" 2> /dev/null || break; sleep 1; done
+            kill -KILL "$FILM" 2> /dev/null || true
             kill -0 "$PID" || { echo "::error::the app closed itself after starting"; exit 1; }
           done
 

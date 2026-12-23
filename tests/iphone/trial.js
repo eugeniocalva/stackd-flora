@@ -37,6 +37,7 @@
 
   let report;
   try {
+    await until('end of the opening', () => !document.getElementById('opening'));
     await tap('Plants');
     await until('list', () => document.querySelector('main h1')?.textContent === 'Your plants');
     if (step === 'added') await add();
