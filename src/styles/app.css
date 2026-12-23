@@ -574,6 +574,10 @@ form .btn.primary {
 article {
   isolation: isolate;
 }
+/* Scrolled to, it stops below Back instead of under it. */
+article .label[tabindex] {
+  scroll-margin-top: calc(env(safe-area-inset-top) + 80px);
+}
 .over {
   position: sticky;
   z-index: 1;

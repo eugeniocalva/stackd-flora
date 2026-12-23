@@ -45,6 +45,11 @@ test('from what you see to the cause, a plan, and recovery', async ({ page }) =>
   await button(page, 'Find the cause').click();
   await expect(page.getByRole('heading', { name: 'Most likely' })).toBeFocused();
   await expect(page.locator('main .big')).toHaveText('Too little water');
+  // The page scrolls to the answer, and Back must not lie on it.
+  const back = (await page.getByRole('button', { name: 'Back' }).boundingBox())!;
+  const answer = (await page.getByRole('heading', { name: 'Most likely' }).boundingBox())!;
+  expect(answer.y).toBeGreaterThanOrEqual(back.y + back.height);
+  expect(answer.y).toBeLessThan(page.viewportSize()!.height / 2);
   await button(page, 'Wet').click();
   await button(page, 'Find the cause').click();
   await expect(page.locator('main .big')).toHaveText('Too much water');
