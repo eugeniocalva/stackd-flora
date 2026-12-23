@@ -1,4 +1,4 @@
-# Compiles the iPhone app and starts it on a pretend iPhone, light and dark. Then adds
+# Compiles the iPhone app, and starts it on a pretend iPhone, light and dark. Then adds
 # a plant there and looks for it again after closing, updating and restarting.
 # No Apple account and no secrets needed.
 #
@@ -27,6 +27,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Apart from the simulator, which some days takes an hour to wake up: this says soon
+  # whether the Swift part compiles for a real iPhone.
+  compile:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync ios
+      - name: Compile for a real iPhone
+        run: |
+          set -o pipefail
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/build" \
+            CODE_SIGNING_ALLOWED=NO | tail -n 150
+
   simulator:
     runs-on: xcode-27
     timeout-minutes: 90 # the first start on a pretend iPhone took 4 minutes one day and 46 another
