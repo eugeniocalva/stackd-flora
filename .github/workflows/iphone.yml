@@ -28,7 +28,7 @@ concurrency:
 jobs:
   simulator:
     runs-on: xcode-27
-    timeout-minutes: 60 # the first start on a pretend iPhone took 4 minutes one day and 27 the next
+    timeout-minutes: 90 # the first start on a pretend iPhone took 4 minutes one day and 46 another
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
