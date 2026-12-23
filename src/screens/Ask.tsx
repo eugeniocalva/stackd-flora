@@ -1,41 +1,29 @@
 import { Droplet } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { newId, withCheck, type Check, type Day, type Finding } from '../engine/plants.ts';
 import { weathered, type Look } from '../store/checks.ts';
 import { changeGarden } from '../store/garden.ts';
 import { text } from '../text/en.ts';
 import { Alert } from '../ui/Alert.tsx';
+import { useReady } from '../ui/useReady.ts';
 import { CheckSheet } from './CheckSheet.tsx';
 
 const t = text.check;
 
 /** The question about one plant, and its answers. */
 export function Ask({ look: { plant, water }, today, answered }: { look: Look; today: Day; answered: (check: Check) => void }) {
-  // The next plant's buttons appear right where the last ones were, so the second tap of a double tap must not count.
-  const [ready, setReady] = useState(false);
-  const answering = useRef(false); // counts at once, before the buttons are drawn again
+  const [ready, run] = useReady();
   const [failed, setFailed] = useState(false);
   const [otherDay, setOtherDay] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setReady(true), 400);
-    return () => clearTimeout(timer);
-  }, []);
-
-  async function answer(found: Finding) {
-    if (!ready || answering.current) return;
-    answering.current = true;
-    setReady(false);
-    setFailed(false);
-    const check = { id: newId(), on: today, found };
-    try {
-      await changeGarden((garden) => withCheck(garden, plant.id, weathered(check, plant.id, garden)));
-      answered(check);
-    } catch {
-      setFailed(true);
-    }
-    answering.current = false;
-    setReady(true);
-  }
+  const answer = (found: Finding) =>
+    run(async () => {
+      setFailed(false);
+      const check = { id: newId(), on: today, found };
+      await changeGarden((garden) => withCheck(garden, plant.id, weathered(check, plant.id, garden))).then(
+        () => answered(check),
+        () => setFailed(true),
+      );
+    });
   const [yes, no] = t.answers(water, plant);
   return (
     <div className="ask">

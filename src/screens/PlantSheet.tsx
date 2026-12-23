@@ -4,6 +4,8 @@ import {
   dayOf, ENDS, freeName, isNameOf, MATERIALS, newId, POT_SIZES, spotCalled, STATUSES, tidy, withoutPlant, withPlant, withSpot,
   type Garden, type Kind, type Plant, type Spot, type Status,
 } from '../engine/plants.ts';
+import { lossNow } from '../engine/rescue.ts';
+import { LOSSES } from '../engine/symptoms.ts';
 import { kindOf, knownAs } from '../library/library.ts';
 import { findGuides, findNames } from '../library/search.ts';
 import { changeGarden } from '../store/garden.ts';
@@ -150,6 +152,7 @@ export function PlantSheet({ garden, plant, start = {}, saved, deleted, close }:
       ) : (
         <Form
           draft={draft!}
+          isNew={!plant}
           set={(part) => setDraft({ ...draft!, ...part })}
           spots={garden.spots}
           newSpot={newSpot}
@@ -245,6 +248,8 @@ function Picker({ pick }: { pick: (kind: Kind) => void }) {
 
 interface FormProps {
   draft: Plant;
+  /** It is being added now. */
+  isNew: boolean;
   set: (part: Partial<Plant>) => void;
   spots: Spot[];
   newSpot?: SpotDraft;
@@ -259,7 +264,7 @@ interface FormProps {
 
 const optionsOf = <T extends string>(all: readonly T[], words: Record<T, string>) => all.map((one) => [one, words[one]] as const);
 
-function Form({ draft, set, spots, newSpot, setNewSpot, nameRef, nameMissing, changeKind, today, children }: FormProps) {
+function Form({ draft, isNew, set, spots, newSpot, setNewSpot, nameRef, nameMissing, changeKind, today, children }: FormProps) {
   const known = knownAs(draft);
   const collector = draft.cultivar || draft.gotOn || draft.seller || draft.price || draft.cuttings;
   const [open] = useState(!!collector);
@@ -300,8 +305,11 @@ function Form({ draft, set, spots, newSpot, setNewSpot, nameRef, nameMissing, ch
             label={t.why}
             options={optionsOf(ENDS, t.ends)}
             value={draft.end?.why}
-            change={(why) => why && set({ end: { on: today, ...draft.end, why } })}
+            change={(why) => why && set({ end: { on: today, cause: lossNow({ ...draft, status: 'home' }), ...draft.end, why } })}
           />
+          {draft.end?.why === 'died' && (
+            <Choice label={t.cause} options={optionsOf(LOSSES, text.troubles.losses)} value={draft.end.cause} change={(cause) => set({ end: { ...draft.end!, cause } })} optional />
+          )}
           <DayField label={t.when} value={draft.end?.on ?? today} max={today} set={(on) => on && set({ end: { why: 'other', ...draft.end, on } })} />
         </>
       )}
@@ -325,6 +333,9 @@ function Form({ draft, set, spots, newSpot, setNewSpot, nameRef, nameMissing, ch
         </>
       )}
       {children}
+      {draft.status === 'home' && isNew && (
+        <Choice label={t.isNew} options={t.isNewYes} value={draft.gotOn === today ? 'new' : undefined} change={(one) => set({ gotOn: one && today })} optional />
+      )}
 
       <label className="field">
         {t.notes}

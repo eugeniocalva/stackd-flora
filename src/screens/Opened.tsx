@@ -11,13 +11,14 @@ import { MyPlant } from './MyPlant.tsx';
 import { GuidePage, NamePage } from './PlantPage.tsx';
 import { idOf } from './Results.tsx';
 import { SpotPage } from './SpotPage.tsx';
+import { Unwell } from './Unwell.tsx';
 import { WeatherPage } from './Weather.tsx';
 
-/** One of your plants by its id, a spot, a page of the library, the comparison with a lux meter, or the weather. */
-export type Opened = string | Guide | Name | { spot: string } | { compare: true } | { weather: true };
+/** One of your plants by its id, a spot, a page of the library, the comparison with a lux meter, the weather, or the symptom check of a plant. */
+export type Opened = string | Guide | Name | { spot: string } | { compare: true } | { weather: true } | { unwell: string };
 
 export const walkPlants = (trail: Trail<Opened>, change: (trail: Trail<Opened>) => void) =>
-  walk<Opened>(trail, change, (page) => (typeof page === 'string' ? page : 'spot' in page ? page.spot : 'compare' in page ? 'compare' : 'weather' in page ? 'weather' : idOf(page)));
+  walk<Opened>(trail, change, (page) => (typeof page === 'string' ? page : 'spot' in page ? page.spot : 'compare' in page ? 'compare' : 'weather' in page ? 'weather' : 'unwell' in page ? 'unwell' : idOf(page)));
 
 /** The page on top of a list, or nothing when the list itself is open. */
 export function openedPage(garden: Garden, trail: Trail<Opened>, { open, back }: ReturnType<typeof walkPlants>) {
@@ -25,6 +26,10 @@ export function openedPage(garden: Garden, trail: Trail<Opened>, { open, back }:
   if (page && typeof page !== 'string') {
     if ('compare' in page) return <Compare spots={garden.spots} back={back} />;
     if ('weather' in page) return <WeatherPage garden={garden} back={back} />;
+    if ('unwell' in page) {
+      const plant = garden.plants.find((one) => one.id === page.unwell);
+      return plant && <Unwell garden={garden} plant={plant} back={back} />;
+    }
     if ('spot' in page) {
       const spot = garden.spots.find((one) => one.id === page.spot);
       return spot && <SpotPage key={spot.id} garden={garden} spot={spot} back={back} open={open} />;

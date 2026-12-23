@@ -2,6 +2,7 @@ import { BookOpen, ChevronRight, Droplet, ImagePlus, PawPrint, Pencil, Thermomet
 import { useState } from 'react';
 import { bandOf, fitOf } from '../engine/light.ts';
 import { changePlant, dayOf, newestFirst, type Day, type Garden, type Photo, type Plant, type Spot } from '../engine/plants.ts';
+import { lossNow } from '../engine/rescue.ts';
 import { careOf, knownAs } from '../library/library.ts';
 import type { Name } from '../library/search.ts';
 import type { Care, Guide } from '../library/types.ts';
@@ -17,6 +18,7 @@ import { useToday } from '../ui/useToday.ts';
 import { Page } from './Page.tsx';
 import { History, NextCheck } from './NextCheck.tsx';
 import { PhotoSheet } from './PhotoSheet.tsx';
+import { Health } from './Rescue.tsx';
 import { Fact, petsOfGenus, petsTone } from './PlantPage.tsx';
 import { FitMark } from './SpotPage.tsx';
 import { PlantSheet } from './PlantSheet.tsx';
@@ -28,7 +30,7 @@ interface Props {
   garden: Garden;
   plant: Plant;
   back: () => void;
-  open: (page: Guide | Name | { spot: string }) => void;
+  open: (page: Guide | Name | { spot: string } | { unwell: string }) => void;
 }
 
 /** Everything about one of your plants. */
@@ -98,6 +100,12 @@ export function MyPlant({ garden, plant, back, open }: Props) {
       )}
 
       {plant.status === 'home' && <NextCheck garden={garden} plant={plant} today={today} />}
+      <Health
+        plant={plant}
+        today={today}
+        check={() => open({ unwell: plant.id })}
+        died={() => setEditing({ ...plant, status: 'past', end: { why: 'died', on: today, cause: lossNow(plant) } })}
+      />
 
       <h2 className="label">{t.photos}</h2>
       <ul className="strip">

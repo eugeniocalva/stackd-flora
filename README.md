@@ -16,9 +16,9 @@ there is no account.
 > are in `src/library/photos.json`, and in the app under Library > Photos and sources. The plant names
 > come from [Wikidata](https://www.wikidata.org/) (CC0).
 
-**Now: FL-5**, cold nights, heat and rain for plants outside. Before it came **FL-4**, the light in
-each of your spots and who would live there, **FL-3**,
-which soil to check each day, with a reminder, **FL-2**, your own plants with their spots, photos
+**Now: FL-6**, what is wrong with a plant and how to rescue it, and check-ins for new plants. Before
+it came **FL-5**, cold nights, heat and rain for plants outside, **FL-4**, the light in each of your
+spots and who would live there, **FL-3**, which soil to check each day, with a reminder, **FL-2**, your own plants with their spots, photos
 and notes, **FL-1**, a library with 150 care guides and 52,000 names, and **FL-0**, an experiment to
 find out whether an iPhone camera can measure light well enough. Everything else is still a plan:
 [docs/flora-poc-plan.md](docs/flora-poc-plan.md).

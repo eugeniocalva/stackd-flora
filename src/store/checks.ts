@@ -2,6 +2,7 @@
 // and what you found before.
 import { bySpot, dayOf, daysBetween, type Check, type Day, type Garden, type Plant } from '../engine/plants.ts';
 import type { Band } from '../engine/light.ts';
+import { visitOf } from '../engine/rescue.ts';
 import { nextCheck, type Next } from '../engine/watering.ts';
 import { careOf } from '../library/library.ts';
 import type { Water } from '../library/types.ts';
@@ -49,5 +50,9 @@ export function looksOf(garden: Garden, today: Day): Look[] {
 
 export const dueOn = (looks: Look[], day: Day) => looks.filter(({ on }) => on <= day);
 
-/** What the reminders need to know. */
-export const dueDays = (garden: Garden, now: Date) => looksOf(garden, dayOf(now)).map(({ plant, on }) => ({ name: plant.name, on }));
+/** What the reminders need to know: when each plant needs you next, for its soil or for a visit. */
+export const dueDays = (garden: Garden, now: Date) =>
+  looksOf(garden, dayOf(now)).map(({ plant, on }) => {
+    const visit = visitOf(plant, dayOf(now))?.on;
+    return { name: plant.name, on: visit && visit < on ? visit : on };
+  });

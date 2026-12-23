@@ -1,6 +1,6 @@
 # Stack'd Flora POC: plan
 
-Status: approved 2026-12-22. FL-0 to FL-5 are built, but not on a real iPhone yet, see
+Status: approved 2026-12-22. FL-0 to FL-6 are built, but not on a real iPhone yet, see
 section 8. The look is in [flora-look.html](flora-look.html) (four static screens, light and dark).
 
 Stack'd Flora is an iPhone app that keeps indoor and balcony plants alive. You register
@@ -157,10 +157,12 @@ enough, we fall back to window direction and distance, plus typing in a lux mete
 
 ### Keep it alive
 
-- **Settling in:** check-ins on days 3, 7, 14 and 30 after a plant arrives or is repotted.
+- **Settling in:** check-ins on days 3, 7, 14 and 30 after a plant arrives, moves or is repotted.
+  Losing some leaves is normal then [31], and a new plant stays apart from the others for 30 days [29].
 - **Symptom check:** what you see, where on the plant, wet or dry soil. The app combines
   this with what it knows (last watering, light, season) and names the likely cause. The
-  soil question matters most, because overwatered plants look thirsty [15].
+  soil question matters most, because overwatered plants look thirsty [15]. Which sign points
+  to which cause follows the universities [25-31]; how much each sign counts is our own judgement.
 - **Rescue plan:** three to five steps, with follow-ups until you mark it recovered or lost.
 - **Past plants** keep their history and the cause, so you can see a pattern.
 
@@ -349,6 +351,22 @@ checklist on the phone for camera, notifications and weather.
 - The place you choose also makes the length of the days exact, instead of guessed from the time zone.
 - Left: your real balcony, see [testflight.md](testflight.md).
 
+**FL-6 so far (2026-12-23)**
+
+- Built: "Something is wrong" on a plant's page, with 19 signs and 19 causes; a rescue plan of two
+  to five steps for each cause, with days to look again; check-ins on Today for new plants and
+  those with a plan; "What was the likely cause?" for a plant that died, and a line on the Past
+  list when the same cause comes back.
+- 31 textbook cases lead to the right cause in tests. They are written from the sources' own
+  descriptions, so they do not show how often Flora is right about real, sick plants.
+- Flora says "Most likely" only when one cause stands out. Without the soil it never does so for
+  too much or too little water.
+- "Where on the plant" became three groups of signs: leaves, stems, and what sits on it. That
+  older, lower leaves turn yellow first with too much water [26] is not asked yet.
+- "Doing well" is not shown: a plant without a plan has no mark, because Flora cannot know.
+- A new pot of the same size and material is not noticed, so it starts no check-ins.
+- The days between looks are ours, except for spider mites (10) and scale (21) [29].
+
 ## 9. Risks
 
 | Risk | What we do |
@@ -404,3 +422,10 @@ guides are in `src/library/sources.ts`, and in the app under Library > Photos an
 22. University of Minnesota Extension, [Bringing houseplants in for winter](https://extension.umn.edu/bringing-houseplants-in-for-winter)
 23. Kansas State Extension, [heat stress in the garden](https://www.ksre.k-state.edu/news-and-publications/news/stories/2025/07/horticulture-garden-heat-stress.html)
 24. RHS, [How to water containers](https://www.rhs.org.uk/container-gardening/how-to-water-containers)
+25. University of Maryland Extension, [Diagnose indoor plant problems](https://extension.umd.edu/resource/diagnose-indoor-plant-problems)
+26. University of Maryland Extension, [Overwatered indoor plants](https://extension.umd.edu/resource/overwatered-indoor-plants)
+27. University of Maryland Extension, [Fertilizer toxicity](https://extension.umd.edu/resource/fertilizer-toxicity-or-high-soluble-salts-indoor-plants)
+28. University of Wisconsin, [Root rots on houseplants](https://pddc.wisc.edu/?p=24941)
+29. University of Kentucky, [Houseplant insect control](https://entomology.mgcafe.uky.edu/ef406)
+30. University of Illinois Extension, [Houseplant troubleshooting](https://extension.illinois.edu/houseplants/troubleshooting)
+31. University of Missouri, [Houseplant acclimatization](https://ipm.missouri.edu/meg/2016/11/Houseplant_Acclimatization)

@@ -1,6 +1,9 @@
 // Your plants and where they stand. Plain data and plain functions: this is what the
 // phone keeps, so a field may be added later, but none may change its meaning.
 
+import type { Rescue } from './rescue.ts';
+import type { Loss } from './symptoms.ts';
+
 export const STATUSES = ['home', 'wishlist', 'ordered', 'past'] as const;
 export type Status = (typeof STATUSES)[number];
 /** Across the top: up to 10 cm, 11 to 17, 18 to 25, and wider. */
@@ -75,6 +78,10 @@ export interface Plant {
   movedOn?: Day;
   /** °C. Nights down to this are fine outside, you said. */
   coldOk?: number;
+  /** The days you said it looks fine, while it settled in. */
+  fine?: Day[];
+  /** Oldest first. At most the last one is still open. */
+  rescues?: Rescue[];
 
   /** For collectors. All of it is optional. */
   cultivar?: string;
@@ -84,8 +91,8 @@ export interface Plant {
   price?: string;
   cuttings?: number;
 
-  /** For a past plant: when it went, and why. */
-  end?: { why: End; on: Day };
+  /** For a past plant: when it went, and why. `cause` is what killed it, if you know. */
+  end?: { why: End; on: Day; cause?: Loss };
 }
 
 /** What you choose first when you add a plant. By hand it is only a name. */
@@ -139,13 +146,16 @@ export const isNameOf = (name: string, kind: string) => name.startsWith(kind) &&
 /** Filling in a spot or pot for the first time is no move: it was there all along. */
 const hasMoved = (from: Plant, to: Plant) => (['spot', 'potSize', 'material'] as const).some((field) => from[field] && to[field] && from[field] !== to[field]);
 
-/** Adds a plant, or replaces the one with the same id. That one keeps its photos and checks: some may have been added since the form was opened. */
+/** Adds a plant, or replaces the one with the same id. That one keeps its photos, checks and rescue plans: some may have been added since the form was opened. */
 export function withPlant({ plants, spots }: Garden, plant: Plant, today: Day): Garden {
   const there = plants.some((one) => one.id === plant.id);
   const update = (one: Plant): Plant => {
-    const { photos, cover, checks } = one;
+    const { photos, cover, checks, fine } = one;
+    // A plan ends with the plant.
+    const how = plant.end?.why === 'died' ? 'lost' : 'stopped';
+    const rescues = plant.status === 'home' ? one.rescues : one.rescues?.map((rescue) => (rescue.end ? rescue : { ...rescue, end: { on: today, how } as const }));
     const movedOn = hasMoved(one, plant) ? today : one.movedOn;
-    return { ...plant, photos, cover, checks, ...(movedOn && { movedOn }) };
+    return { ...plant, photos, cover, checks, fine, rescues, ...(movedOn && { movedOn }) };
   };
   return { spots, plants: there ? plants.map((one) => (one.id === plant.id ? update(one) : one)) : [...plants, plant] };
 }
@@ -203,7 +213,8 @@ export const coverOf = (plant: Pick<Plant, 'photos' | 'cover'>): Photo | undefin
 /** A plant that is not past has no end, and one that is not at home has no spot or pot. */
 export function tidy(plant: Plant, today: Day): Plant {
   const { spot, potSize, material, end, ...rest } = plant;
-  const clean: Plant = { ...rest, ...(plant.status === 'home' && { spot, potSize, material }), ...(plant.status === 'past' && { end: end ?? { why: 'other', on: today } }) };
+  const left = end ?? { why: 'other', on: today };
+  const clean: Plant = { ...rest, ...(plant.status === 'home' && { spot, potSize, material }), ...(plant.status === 'past' && { end: left.why === 'died' ? left : { why: left.why, on: left.on } }) };
   const trimmed = Object.entries(clean).map(([field, value]) => [field, typeof value === 'string' ? value.trim() : value]);
   // Empty fields are left out, so the file only holds what you filled in.
   return Object.fromEntries(trimmed.filter(([, value]) => value !== undefined && value !== '')) as Plant;

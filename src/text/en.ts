@@ -3,6 +3,8 @@ import type { Entry } from '../engine/experiment.ts';
 import { BANDS, bandOf, type Band, type Fit } from '../engine/light.ts';
 import { addDays, dayOf, daysBetween, type Day, type End, type Finding, type Material, type Measured, type Plant, type PotSize, type Spot, type Status } from '../engine/plants.ts';
 import type { Danger, DayWeather } from '../engine/weather.ts';
+import type { Doing, How, Rescue, Settling, Stage } from '../engine/rescue.ts';
+import type { SIGNS, Cause, Clue, Loss, Sign } from '../engine/symptoms.ts';
 import type { Reason } from '../engine/watering.ts';
 import type { Filter } from '../library/library.ts';
 import type { Care, Effort, Fact, Feed, Guide, Humidity, Pets, Soil, Trouble, Water } from '../library/types.ts';
@@ -11,6 +13,7 @@ import type { Scene } from '../native/lightSimulator.ts';
 import type { WeatherFault } from '../native/weather.ts';
 import type { Sky } from '../native/weatherSimulator.ts';
 import type { LoadFault } from '../store/saving.ts';
+import * as troubleWords from './troubles.ts';
 
 const whole = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
 const tenth = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
@@ -236,7 +239,7 @@ export const text = {
       if (status === 'wishlist') return 'On your wishlist';
       if (status !== 'past' || !end) return 'Ordered';
       const left: Record<End, string> = { died: 'Died', given: 'Given away', sold: 'Sold', other: 'Gone' };
-      return `${left[end.why]} on ${date.format(noon(end.on))}`;
+      return `${left[end.why]} on ${date.format(noon(end.on))}${end.cause ? `, ${troubleWords.losses[end.cause].toLowerCase()}` : ''}`;
     },
     spot: ({ name, outdoors }: Spot) => (outdoors ? `${name}, outdoors` : name),
     pot: ({ potSize, material }: Plant) => {
@@ -305,6 +308,9 @@ export const text = {
     why: 'What happened?',
     ends: { died: 'It died', given: 'Gave it away', sold: 'Sold it', other: 'Something else' } satisfies Record<End, string>,
     when: 'When?',
+    cause: 'What was the likely cause?',
+    isNew: 'Is it new?',
+    isNewYes: [['new', 'It just came home']] as const,
 
     spot: 'Spot',
     newSpot: 'New spot',
@@ -482,6 +488,68 @@ export const text = {
     licences: 'Licences of the photos',
   },
 
+  troubles: troubleWords,
+  health: {
+    title: 'How it is doing',
+    doing: { help: 'Needs help', watch: 'Getting better' } satisfies Record<Doing, string>,
+    short: (now: Doing, cause: Cause) => `${text.health.doing[now]}: ${troubleWords.causes[cause].name.toLowerCase()}`,
+    wrong: 'Something is wrong',
+    wrongMore: 'Say what you see, and Flora finds the likely cause.',
+
+    visits: 'How are they doing?',
+    ask: 'How is it doing now?',
+    how: { better: 'Better', same: 'The same', worse: 'Worse' } satisfies Record<How, string>,
+    noted: { better: 'Better. Keep going.', same: 'No change yet.', worse: 'Worse. Look at its plan again.' } satisfies Record<How, string>,
+    stage: ({ since, moved }: Settling, today: Day) => (moved ? `${inDays(daysBetween(since, today))} since it moved or got a new pot` : `${inDays(daysBetween(since, today))} at home`),
+    tips: {
+      3: 'A few falling leaves are normal now. Do not feed it yet, and keep it away from your other plants if it is new.',
+      7: 'Look under its leaves for insects, webs and white fluff.',
+      14: 'New falling leaves should be fewer by now. Is its soil neither soggy nor bone dry?',
+      30: 'It has had a month. Without insects, a new plant can now join the others.',
+    } satisfies Record<Stage, string>,
+    fine: 'It looks fine',
+    fineNoted: 'It looks fine.',
+
+    question: (name: string) => `What is wrong with ${name}?`,
+    choose: 'Choose everything you see.',
+    groups: { leaves: 'On its leaves', growth: 'On its stems', guests: 'Sitting on it, also under the leaves' } satisfies Record<keyof typeof SIGNS, string>,
+    soil: 'How does the soil feel, a finger deep?',
+    find: 'Find the cause',
+    likely: 'Most likely',
+    maybe: 'It may be',
+    unsure: 'What you see fits more than one cause. Start with the first.',
+    feelSoil: 'Feel the soil and choose how it is: too much and too little water look alike.',
+    nothing: 'No clear cause',
+    nothingMore: 'Look closer, also under the leaves and at the roots, or look again in a few days.',
+    lookUnder: 'Look under the leaves too: insects also make leaves yellow.',
+    because: (signs: Sign[], clues: Clue[]) => [`You see: ${list.format(signs.map((sign) => troubleWords.signs[sign].toLowerCase()))}.`, ...clues.map((clue) => troubleWords.clues[clue])].join(' '),
+    replaces: (name: string) => `A new plan takes the place of the one for “${name}”.`,
+    judgement: 'How much each sign counts is our own judgement. A plant can also have two troubles at once.',
+
+    plan: 'Rescue plan',
+    start: 'Start the rescue plan',
+    done: 'Done',
+    lastLook: (how: How, on: Day, today: Day) => `${text.health.how[how]} ${ago(on, today)}.`,
+    next: (on: Day, today: Day) => `Look again ${when(on, today)}.`,
+    lookNow: 'Look at it now',
+    stuck: 'It is not getting better, so the cause may be another one.',
+    again: 'Check what is wrong again',
+    mending: 'Better twice in a row. Has it recovered?',
+    recovered: 'It recovered',
+    died: 'It died',
+    stop: 'Stop this plan',
+    over: (how: NonNullable<Rescue['end']>['how'], from: Day, to: Day) => `${{ recovered: 'Recovered', lost: 'Did not make it', stopped: 'Stopped' }[how]}, ${shortDate.formatRange(noon(from), noon(to))}`,
+
+    pattern: ({ cause, count, of }: { cause: Loss; count: number; of: number }) => `${count} of the ${of} that died: ${troubleWords.losses[cause].toLowerCase()}`,
+    advice: {
+      wet: 'Water only when the soil check says dry, and empty the saucers.',
+      dry: 'Switch on the daily reminder, so no check is forgotten.',
+      light: 'Measure a spot first, and see who would live there.',
+      cold: 'Switch on the weather warnings for your plants outside.',
+      pests: 'Keep new plants away from the others for a month.',
+      disease: 'Water the soil and not the leaves, and give plants room.',
+    } satisfies Record<Loss, string>,
+  },
   weather: {
     name: 'Weather',
     why: 'For plants on a balcony or a terrace. Flora warns you of cold nights and heat, and counts the rain.',

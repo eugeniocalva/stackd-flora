@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { addDays, dayOf, withoutCheck, type Check, type Day, type Garden } from '../engine/plants.ts';
 import { dueOn, lookOf, looksOf, type Look } from '../store/checks.ts';
 import { changeGarden, useGarden } from '../store/garden.ts';
+import { visitedOn, visitsOn } from '../store/health.ts';
 import { text } from '../text/en.ts';
 import { Alert } from '../ui/Alert.tsx';
 import { Empty, SnakePlant } from '../ui/Empty.tsx';
@@ -13,6 +14,7 @@ import { Ask } from './Ask.tsx';
 import { CompareRow } from './Light.tsx';
 import { CannotOpen, openedPage, walkPlants, type Opened } from './Opened.tsx';
 import { Reminder } from './Reminder.tsx';
+import { Visits, type Noted } from './Rescue.tsx';
 import { Dangers, WeatherRow } from './Weather.tsx';
 
 const t = text.today;
@@ -32,7 +34,7 @@ export function Today({ trail, change, add }: Props) {
     (garden && openedPage(garden, trail, steps)) || (
       <>
         <p className="eyebrow">{t.date(now)}</p>
-        {garden ? <Checks garden={garden} today={dayOf(now)} open={steps.open} add={add} /> : <h1>{text.tabs.today}</h1>}
+        {garden ? <Checks garden={garden} today={dayOf(now)} open={steps.open} unwell={(id) => steps.open({ unwell: id })} add={add} /> : <h1>{text.tabs.today}</h1>}
         {fault && <CannotOpen fault={fault} />}
         {garden && <WeatherRow garden={garden} today={dayOf(now)} open={() => steps.open({ weather: true })} />}
         {garden && <CompareRow untilDone open={() => steps.open({ compare: true })} />}
@@ -42,13 +44,17 @@ export function Today({ trail, change, add }: Props) {
 }
 
 /** The plants to look at now, what you did today, and what comes next. */
-function Checks({ garden, today, open, add }: { garden: Garden; today: Day; open: (id: string) => void; add: () => void }) {
+function Checks({ garden, today, open, unwell, add }: { garden: Garden; today: Day; open: (id: string) => void; unwell: (id: string) => void; add: () => void }) {
   const [chosen, setChosen] = useState<string>();
   const [last, setLast] = useState<{ id: string; check: Check }>();
+  const [visit, setVisit] = useState<Noted>(); // the last answer is this one or the one above, never both
   const [failed, setFailed] = useState(false);
   const page = useRef<HTMLDivElement>(null);
   const looks = looksOf(garden, today);
   const due = dueOn(looks, today);
+  const visits = visitsOn(garden, today);
+  const waiting = new Set([...due, ...visits].map(({ plant }) => plant.id)).size;
+  const visited = garden.plants.filter((plant) => plant.status === 'home' && visitedOn(plant, today)).length;
   const asked = due.find(({ plant }) => plant.id === chosen) ?? due[0];
   const checkedToday = ({ plant }: Look) => plant.checks?.findLast(({ on }) => on === today);
   const done = looks.filter((look) => look.on > today && checkedToday(look));
@@ -67,6 +73,7 @@ function Checks({ garden, today, open, add }: { garden: Garden; today: Day; open
     setChosen(due[due.indexOf(look) + 1]?.plant.id);
     setFailed(false);
     setLast({ id: look.plant.id, check });
+    setVisit(undefined);
   }
   async function undo() {
     setFailed(false);
@@ -93,7 +100,7 @@ function Checks({ garden, today, open, add }: { garden: Garden; today: Day; open
   }
   return (
     <div ref={page}>
-      <h1 tabIndex={-1}>{t.title(due.length, done.length)}</h1>
+      <h1 tabIndex={-1}>{t.title(waiting, done.length + visited)}</h1>
       <div role="status">
         {noted && (
           <p className="noted">
@@ -143,6 +150,17 @@ function Checks({ garden, today, open, add }: { garden: Garden; today: Day; open
           </ul>
         </>
       )}
+      <Visits
+        visits={visits}
+        today={today}
+        last={visit}
+        setLast={(noted) => {
+          setLast(undefined);
+          setVisit(noted);
+        }}
+        open={open}
+        unwell={unwell}
+      />
       <Rows title={t.done} looks={done} open={open} more={(look) => text.check.noted(checkedToday(look)!.found, look.on, today)} />
       <Rows title={t.soon} looks={soon} open={open} more={(look) => text.check.dayAndSpot(look.on, today, spotOf(look))} />
       <Reminder garden={garden} />

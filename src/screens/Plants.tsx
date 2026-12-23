@@ -1,6 +1,7 @@
 import { ChevronRight, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { bySpot, STATUSES, withStatus, type Garden, type Plant, type Spot, type Status } from '../engine/plants.ts';
+import { doing, pattern, rescueOf } from '../engine/rescue.ts';
 import { useGarden } from '../store/garden.ts';
 import { text } from '../text/en.ts';
 import { Choice } from '../ui/Choice.tsx';
@@ -91,11 +92,24 @@ function List({ garden, status, show, open, add }: ListProps) {
         ))
       ) : (
         <div className="first">
+          {status === 'past' && <Pattern plants={plants} />}
           <Rows plants={plants} open={open} />
         </div>
       )}
       {editing && <SpotSheet garden={garden} spot={editing} close={() => setEditing(undefined)} />}
     </>
+  );
+}
+
+/** What went wrong more than once. */
+function Pattern({ plants }: { plants: Plant[] }) {
+  const found = pattern(plants);
+  if (!found) return null;
+  return (
+    <section className="card">
+      <p className="name">{text.health.pattern(found)}</p>
+      <p className="meta">{text.health.advice[found.cause]}</p>
+    </section>
   );
 }
 
@@ -120,6 +134,8 @@ function Rows({ plants, open }: { plants: Plant[]; open: (id: string) => void })
 
 /** What tells this plant from the others: how it left, where it can be bought, its cultivar or its scientific name. */
 function RowMeta({ plant }: { plant: Plant }) {
+  const rescue = rescueOf(plant);
+  if (rescue) return <span className="meta">{text.health.short(doing(plant)!, rescue.cause)}</span>;
   if (plant.status === 'past') return <span className="meta">{text.myPlant.standing(plant)}</span>;
   const shop = plant.status !== 'home' && [plant.seller, plant.price].filter(Boolean).join(', ');
   if (shop) return <span className="meta">{shop}</span>;
