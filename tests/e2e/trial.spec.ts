@@ -23,9 +23,10 @@ async function addPhoto(page: Page) {
   await page.locator('main input[type=file]').first().setInputFiles(await cameraPhoto(page));
   await expect.poll(async () => (await photosOf(page)).length).toBe(2);
 }
+/** WebKit without an iPhone writes _ for a space in the name. */
 async function download(page: Page, name: string) {
   const [file] = await Promise.all([page.waitForEvent('download'), button(page, name).click()]);
-  return { name: file.suggestedFilename(), content: await readFile(await file.path()) };
+  return { name: file.suggestedFilename().replaceAll('_', ' '), content: await readFile(await file.path()) };
 }
 const choose = (page: Page, content: string | Buffer) =>
   page.getByLabel('Choose a backup').setInputFiles({ name: 'Flora backup.txt', mimeType: 'text/plain', buffer: Buffer.from(content) });
