@@ -28,6 +28,7 @@ export function SearchField({ query, search, focus }: { query: string; search: (
         aria-label={t.search}
         placeholder={t.example}
         value={query}
+        maxLength={80}
         data-focus={focus}
         onChange={(event) => search(event.target.value)}
       />

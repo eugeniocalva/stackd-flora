@@ -8,6 +8,7 @@ import { knownOf } from '../store/health.ts';
 import { text } from '../text/en.ts';
 import { Alert } from '../ui/Alert.tsx';
 import { Choice } from '../ui/Choice.tsx';
+import { useKept } from '../ui/useKept.ts';
 import { useToday } from '../ui/useToday.ts';
 import { OutLink, Page } from './Page.tsx';
 import { RescueCard } from './Rescue.tsx';
@@ -16,31 +17,43 @@ const t = text.health;
 const words = text.troubles;
 const SOILS = (['wet', 'moist', 'dry'] as const).map((soil) => [soil, words.soils[soil]] as const);
 
+interface Answers {
+  seen: Sign[];
+  soil?: Soil;
+  found?: Suspect[];
+}
+
 /** What you see, and what is most likely behind it. */
-export function Unwell({ garden, plant, back }: { garden: Garden; plant: Plant; back: () => void }) {
+export function Unwell({ garden, plant, back: leave }: { garden: Garden; plant: Plant; back: () => void }) {
   const today = dayOf(useToday());
-  const [seen, setSeen] = useState<Sign[]>([]);
-  const [soil, setSoil] = useState<Soil>();
-  const [found, setFound] = useState<Suspect[]>();
+  const [answers = { seen: [] }, setAnswers] = useKept<Answers>(`signs ${plant.id}`);
+  const { seen, soil, found } = answers;
   const [started, setStarted] = useState(false);
   const [failed, setFailed] = useState(false);
   const result = useRef<HTMLHeadingElement>(null);
+  const before = useRef(found); // what was there already needs no focus
   const open = rescueOf(plant);
   useEffect(() => {
-    if (!found && !started) return;
+    if (!started && (!found || found === before.current)) return;
     result.current!.focus({ preventScroll: true });
     result.current!.scrollIntoView({ block: 'start' });
   }, [found, started]);
 
   /** Another answer makes the old result wrong. */
   function toggle(sign: Sign) {
-    setFound(undefined);
-    setSeen(seen.includes(sign) ? seen.filter((one) => one !== sign) : [...seen, sign]);
+    setAnswers({ soil, seen: seen.includes(sign) ? seen.filter((one) => one !== sign) : [...seen, sign] });
+  }
+  function back() {
+    setAnswers(undefined);
+    leave();
   }
   async function start(cause: Cause) {
     setFailed(false);
     await changeGarden((now) => startRescue(now, plant.id, cause, today)).then(
-      () => setStarted(true),
+      () => {
+        setStarted(true);
+        setAnswers(undefined); // the next time begins anew
+      },
       () => setFailed(true),
     );
   }
@@ -81,14 +94,11 @@ export function Unwell({ garden, plant, back }: { garden: Garden; plant: Plant; 
           label={t.soil}
           options={SOILS}
           value={soil}
-          change={(one) => {
-            setFound(undefined);
-            setSoil(one);
-          }}
+          change={(one) => setAnswers({ seen, soil: one })}
           optional
         />
       </div>
-      <button type="button" className="btn primary first" disabled={!seen.length} onClick={() => setFound(suspects(seen, soil, knownOf(plant, garden, today)))}>
+      <button type="button" className="btn primary first" disabled={!seen.length} onClick={() => setAnswers({ seen, soil, found: suspects(seen, soil, knownOf(plant, garden, today)) })}>
         {t.find}
       </button>
 

@@ -1,7 +1,7 @@
 import { Camera, ChevronDown } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import {
-  dayOf, ENDS, freeName, isNameOf, MATERIALS, newId, POT_SIZES, spotCalled, STATUSES, tidy, withoutPlant, withPlant, withSpot,
+  dayOf, ENDS, freeName, isNameOf, LONGEST_NAME, MATERIALS, newId, POT_SIZES, spotCalled, STATUSES, tidy, withoutPlant, withPlant, withSpot,
   type Garden, type Kind, type Plant, type Spot, type Status,
 } from '../engine/plants.ts';
 import { lossNow } from '../engine/rescue.ts';
@@ -44,7 +44,7 @@ interface Props {
 export function PlantSheet({ garden, plant, start = {}, saved, deleted, close }: Props) {
   const today = dayOf(useToday());
   const others = garden.plants.filter((other) => other.id !== plant?.id);
-  const fresh = ({ name, ...kind }: Kind): Plant => ({ id: newId(), name: freeName(name, others), ...kind, status: start.status ?? 'home', photos: [] });
+  const fresh = ({ name, ...kind }: Kind): Plant => ({ id: newId(), name: freeName(name.slice(0, LONGEST_NAME), others), ...kind, status: start.status ?? 'home', photos: [] });
 
   const [draft, setDraft] = useState(() => plant ?? (start.kind && fresh(start.kind)));
   const [before, setBefore] = useState(draft); // what Cancel goes back to
@@ -52,7 +52,7 @@ export function PlantSheet({ garden, plant, start = {}, saved, deleted, close }:
   const [newSpot, setNewSpot] = useState<SpotDraft | undefined>(garden.spots.length ? undefined : NO_SPOT);
   const [photo, setPhoto] = useState<NewPhoto>();
   const [asking, setAsking] = useState<'discard' | 'delete'>();
-  const [trouble, setTrouble] = useState<'name' | 'photo' | 'save'>();
+  const [trouble, setTrouble] = useState<'name' | 'spot' | 'photo' | 'save'>();
   const [saving, setSaving] = useState(false);
   const [opening, setOpening] = useState(false); // saving now would leave the photo behind
   const title = useRef<HTMLHeadingElement>(null);
@@ -73,7 +73,7 @@ export function PlantSheet({ garden, plant, start = {}, saved, deleted, close }:
   function pick(kind: Kind) {
     if (draft) {
       const old = knownAs(draft);
-      const called = !draft.name.trim() || (old && isNameOf(draft.name, kindOf(old).name)) ? freeName(kind.name, others) : draft.name;
+      const called = !draft.name.trim() || (old && isNameOf(draft.name, kindOf(old).name)) ? freeName(kind.name.slice(0, LONGEST_NAME), others) : draft.name;
       setDraft({ ...draft, species: kind.species, guide: kind.guide, name: called });
     } else {
       const made = fresh(kind);
@@ -98,6 +98,10 @@ export function PlantSheet({ garden, plant, start = {}, saved, deleted, close }:
       // Left to scroll by itself, an iPhone can stop with the name behind the bar.
       name.current!.focus({ preventScroll: true });
       return name.current!.scrollIntoView({ block: 'center' });
+    }
+    if (draft!.status === 'home' && newSpot && garden.spots.length && !newSpot.name.trim()) {
+      setTrouble('spot'); // you chose "New spot"
+      return top.current!.parentElement!.querySelector('[data-spot]')!.scrollIntoView({ block: 'center' });
     }
     setSaving(true);
     try {
@@ -159,6 +163,7 @@ export function PlantSheet({ garden, plant, start = {}, saved, deleted, close }:
           setNewSpot={setNewSpot}
           nameRef={name}
           nameMissing={trouble === 'name'}
+          spotMissing={trouble === 'spot'}
           changeKind={() => setPicking(true)}
           today={today}
         >
@@ -256,6 +261,7 @@ interface FormProps {
   setNewSpot: (spot?: SpotDraft) => void;
   nameRef: Ref<HTMLInputElement>;
   nameMissing: boolean;
+  spotMissing: boolean;
   changeKind: () => void;
   today: string;
   /** The photo of a new plant. */
@@ -264,7 +270,7 @@ interface FormProps {
 
 const optionsOf = <T extends string>(all: readonly T[], words: Record<T, string>) => all.map((one) => [one, words[one]] as const);
 
-function Form({ draft, isNew, set, spots, newSpot, setNewSpot, nameRef, nameMissing, changeKind, today, children }: FormProps) {
+function Form({ draft, isNew, set, spots, newSpot, setNewSpot, nameRef, nameMissing, spotMissing, changeKind, today, children }: FormProps) {
   const known = knownAs(draft);
   const collector = draft.cultivar || draft.gotOn || draft.seller || draft.price || draft.cuttings;
   const [open] = useState(!!collector);
@@ -327,7 +333,11 @@ function Form({ draft, isNew, set, spots, newSpot, setNewSpot, nameRef, nameMiss
               optional
             />
           )}
-          {newSpot && <SpotFields label={spots.length ? t.spotName : t.spot} spot={newSpot} change={setNewSpot} taken={spots} />}
+          {newSpot && (
+            <div className="form" data-spot>
+              <SpotFields label={spots.length ? t.spotName : t.spot} spot={newSpot} change={setNewSpot} taken={spots} wrong={spotMissing && !newSpot.name.trim() ? t.spotMissing.join('. ') : undefined} />
+            </div>
+          )}
           <Choice label={t.potSize} options={optionsOf(POT_SIZES, t.sizes)} value={draft.potSize} change={(potSize) => set({ potSize })} optional />
           <Choice label={t.material} options={optionsOf(MATERIALS, t.materials)} value={draft.material} change={(material) => set({ material })} optional />
         </>

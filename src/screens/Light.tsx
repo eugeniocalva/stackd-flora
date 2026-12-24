@@ -1,5 +1,5 @@
 import { ChevronRight, Scale } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { GOAL, judge } from '../engine/experiment.ts';
 import { bandOf } from '../engine/light.ts';
 import { bySpot, dayOf, type Garden } from '../engine/plants.ts';
@@ -9,6 +9,7 @@ import { useLightLog } from '../store/lightLog.ts';
 import { text } from '../text/en.ts';
 import { BAND_ICONS } from '../ui/LightScale.tsx';
 import type { Trail } from '../ui/trail.ts';
+import { useKept } from '../ui/useKept.ts';
 import { useToday } from '../ui/useToday.ts';
 import { HowTo, useMeasuring, type Taken } from './Measuring.tsx';
 import { CannotOpen, openedPage, walkPlants, type Opened } from './Opened.tsx';
@@ -32,7 +33,7 @@ export function Light({ trail, change }: { trail: Trail<Opened>; change: (trail:
 
 function Spots({ garden, open }: { garden: Garden; open: (page: Opened) => void }) {
   const today = dayOf(useToday());
-  const [taken, setTaken] = useState<Taken>();
+  const [taken, setTaken] = useKept<Taken>('reading');
   const { start, parts } = useMeasuring(setTaken);
   if (taken) {
     const close = (spot?: string) => {

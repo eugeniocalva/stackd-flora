@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { addDays, EMPTY, tidy, withPlant, type Garden, type Plant } from './plants.ts';
-import { doing, endRescue, isMending, isStuck, noteFine, noteLook, pattern, rescueOf, settling, startRescue, tickStep, visitOf } from './rescue.ts';
+import { doing, endRescue, isMending, isStuck, noteFine, noteLook, pattern, reopenRescue, rescueOf, settling, startRescue, tickStep, visitOf } from './rescue.ts';
 
 const TODAY = '2026-12-23';
 const plant = (more: Partial<Plant> = {}): Plant => ({ id: 'a', name: 'Monstera', status: 'home', photos: [], ...more });
@@ -78,4 +78,13 @@ test('sees a pattern in what died, when there is one', () => {
   const past = (...causes: ('wet' | 'dry' | undefined)[]) => pattern(causes.map((cause) => plant({ status: 'past', end: { why: 'died', on: TODAY, cause } })));
   expect([past(), past('wet'), past('wet', 'dry'), past('wet', 'wet', 'dry', 'dry')]).toEqual([undefined, undefined, undefined, undefined]);
   expect(past('wet', 'dry', undefined, 'wet')).toEqual({ cause: 'wet', count: 2, of: 3 });
+});
+
+test('a plan you ended can be taken back, unless another one began', () => {
+  const earlier = { id: 'r0', cause: 'wet', on: '2026-11-01', end: { on: '2026-11-20', how: 'recovered' } } as const;
+  const begun = garden(plant({ rescues: [earlier, { id: 'r1', cause: 'mites', on: '2026-12-01' }] }));
+  const ended = endRescue(begun, 'a', 'r1', '2026-12-10', 'stopped');
+  expect(reopenRescue(ended, 'a', 'r1')).toEqual(begun);
+  const other = startRescue(ended, 'a', 'wet', TODAY);
+  expect(reopenRescue(other, 'a', 'r1')).toEqual(other);
 });

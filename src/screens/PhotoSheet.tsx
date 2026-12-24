@@ -26,7 +26,7 @@ export function PhotoSheet({ plant, photo, close }: { plant: Plant; photo: Photo
   return (
     <Dialog className="sheet" label={t.title} onClose={close}>
       {failed && <Alert words={text.form.notSaved} />}
-      <img className="whole" src={src || undefined} alt={t.of(plant.name, photo.on)} />
+      {src === '' ? <p className="sub">{t.gone}</p> : <img className="whole" src={src} alt={t.of(plant.name, photo.on)} />}
       <div className="form">
         <DayField
           label={t.taken}
@@ -38,9 +38,11 @@ export function PhotoSheet({ plant, photo, close }: { plant: Plant; photo: Photo
       {coverOf(plant)?.id === photo.id ? (
         <p className="note">{t.isMain}</p>
       ) : (
-        <button type="button" className="btn quiet" onClick={() => change((now) => ({ ...now, cover: photo.id }))}>
-          {t.makeMain}
-        </button>
+        src !== '' && (
+          <button type="button" className="btn quiet" onClick={() => change((now) => ({ ...now, cover: photo.id }))}>
+            {t.makeMain}
+          </button>
+        )
       )}
       <button type="button" className="btn danger" onClick={() => setAsking(true)}>
         {t.remove}

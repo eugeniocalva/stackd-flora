@@ -76,7 +76,11 @@ const replan = () => (last = last.then(plan).catch((error: unknown) => console.w
 
 async function read() {
   const { value } = await Preferences.get({ key: KEY });
-  show({ at: '09:00', ...(value && (JSON.parse(value) as ReminderSetting)), allowed: await allowed(LocalNotifications.checkPermissions()) });
+  let setting: Partial<ReminderSetting> = {};
+  try {
+    setting = JSON.parse(value ?? '{}');
+  } catch {} // damaged: you are asked again
+  show({ at: '09:00', ...setting, allowed: await allowed(LocalNotifications.checkPermissions()) });
 }
 
 /** Turning it on asks the iPhone for permission, the first time. */

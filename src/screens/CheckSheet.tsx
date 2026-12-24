@@ -5,6 +5,7 @@ import { changeGarden } from '../store/garden.ts';
 import { text } from '../text/en.ts';
 import { Alert } from '../ui/Alert.tsx';
 import { Choice } from '../ui/Choice.tsx';
+import { Confirm } from '../ui/Confirm.tsx';
 import { Dialog } from '../ui/Dialog.tsx';
 import { DayField } from '../ui/Field.tsx';
 
@@ -22,6 +23,7 @@ interface Props {
 export function CheckSheet({ plant, today, check, saved, close }: Props) {
   const [draft, setDraft] = useState<Check>(() => check ?? { id: newId(), on: addDays(today, -1), found: 'dry' });
   const [failed, setFailed] = useState(false);
+  const [asking, setAsking] = useState(false);
   const title = check ? t.editTitle : t.addTitle;
 
   async function change(update: (garden: Garden) => Garden, then?: (check: Check) => void) {
@@ -53,9 +55,19 @@ export function CheckSheet({ plant, today, check, saved, close }: Props) {
         <Choice label={t.what} options={t.options} value={draft.found} change={(found) => found && setDraft({ ...draft, found })} />
       </div>
       {check && (
-        <button type="button" className="btn danger" onClick={() => change((garden) => withoutCheck(garden, plant.id, check.id))}>
+        <button type="button" className="btn danger" onClick={() => setAsking(true)}>
           {t.remove}
         </button>
+      )}
+      {asking && (
+        <Confirm
+          words={t.removeAsk}
+          act={() => {
+            setAsking(false);
+            void change((garden) => withoutCheck(garden, plant.id, check!.id));
+          }}
+          close={() => setAsking(false)}
+        />
       )}
     </Dialog>
   );

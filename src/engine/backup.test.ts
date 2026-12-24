@@ -13,7 +13,7 @@ const full: Required<Plant> = {
 };
 const backup: Backup = {
   on: '2026-12-23',
-  garden: { plants: [full, { id: 'b2', name: 'Bob', status: 'wishlist', photos: [] }], spots: [{ id: 's1', name: 'Hall', outdoors: true, rain: false, readings: [{ id: 'm1', at: '2026-12-01T10:00:00.000Z', lux: 820 }] }] },
+  garden: { plants: [full, { id: 'b2', name: 'Bob', status: 'wishlist', photos: [] }], spots: [{ id: 's1', name: 'Hall', outdoors: true, rain: false, since: '2026-12-10', readings: [{ id: 'm1', at: '2026-12-01T10:00:00.000Z', lux: 820 }] }] },
   log: [{ at: '2026-12-01T10:00:00.000Z', spot: 'Hall', meter: 800, lux: 820, spread: 0.1, steady: true, model: 'iPhone17,1', aperture: 1.9, exposure: 0.01, iso: 50, offset: 0, brightness: 3 }],
 };
 const fault = (act: () => unknown) => {
@@ -35,6 +35,13 @@ test('gives back every field as it was', () => {
   const photo = { id: 'p1', large: '/9j/4AAQ', small: '/9j/4AA=' };
   expect(readNext(photoLine(photo))).toEqual(photo);
   expect(readNext(lastLine(1))).toEqual({ end: 1 });
+});
+
+test('one name that is too long, or a number that is none, does not stop the backup', () => {
+  const [plant] = backup.garden.plants;
+  const odd: Backup = { ...backup, garden: { ...backup.garden, plants: [{ ...plant, name: 'x'.repeat(5_000) }] }, log: [{ ...backup.log[0], lux: Infinity }, ...backup.log] };
+  const back = readFirst(firstLine(odd));
+  expect([back.garden.plants[0].name.length, back.log]).toEqual([500, backup.log]);
 });
 
 test('tells another file, a newer one and a damaged one apart', () => {

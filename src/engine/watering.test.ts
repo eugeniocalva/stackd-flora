@@ -83,6 +83,8 @@ describe('learning from what you find', () => {
   test('bone dry: 15% shorter', () => {
     expect(next('dry 0, parched 8')).toBe(15);
     expect(next('dry 0, parched 8, parched 15')).toBe(21);
+    expect(next('dry 0, parched 10')).toBe(17); // two days late still says something
+    expect(next('dry 0, parched 30')).toBe(38); // after a holiday it says nothing about the wait
   });
   test('dry early: as short as it really was', () => {
     expect(next('dry 0, dry 5')).toBe(10);

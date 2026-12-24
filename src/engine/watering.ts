@@ -111,7 +111,8 @@ function drying({ weather, since = '', potSize = 'medium', water }: Setting, wat
 
 /**
  * The day of the next look. "Still moist" makes the wait 15% longer, "bone dry" 15% shorter,
- * and finding it dry early makes it as short as it really was. A plant that moved starts again.
+ * unless you came much too late, and finding it dry early makes it as short as it really was. A
+ * plant that moved starts again.
  */
 export function nextCheck(setting: Setting, checks: Check[] | undefined, today: Day): Next {
   let learned = 1;
@@ -121,10 +122,12 @@ export function nextCheck(setting: Setting, checks: Check[] | undefined, today: 
     const held = watered ? daysBetween(watered, on) : 0;
     if (watered && held > 0 && !weathered && watered >= (setting.since ?? '')) {
       const guess = waitFrom(setting, watered).exact;
+      const asked = whole(guess * learned);
       // Moist before the day we would have asked is no news.
-      if (found === 'moist' && held >= whole(guess * learned)) learned *= 1.15;
+      if (found === 'moist' && held >= asked) learned *= 1.15;
       if (found === 'dry' || found === 'parched') learned = Math.min(learned, held / guess);
-      if (found === 'parched') learned *= 0.85;
+      // Nor is bone dry long after it, when you were away.
+      if (found === 'parched' && held <= Math.max(asked + 2, asked * 1.25)) learned *= 0.85;
       learned = between(learned, 0.5, 2);
     }
     if (found === 'moist') moist = on;

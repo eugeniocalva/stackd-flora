@@ -4,7 +4,7 @@ import type { Guide } from './types.ts';
 export const GUIDES: Guide[] = [
   {
     id: 'monstera-deliciosa', name: 'Monstera deliciosa', common: 'Swiss cheese plant', also: ['Split-leaf philodendron', 'Ceriman'],
-    find: 'Cutleaf Philodendron, Hurricane Plant, Mexican Breadfruit, Thai Constellation',
+    find: 'Cutleaf Philodendron, Hurricane Plant, Mexican Breadfruit, Thai Constellation, Monstera Albo, Albo Variegata',
     light: ['medium', 'bright'], copes: ['low', 'bright'], water: 'third', humidity: 'normal', lowest: 16, feed: 'monthly', soil: 'potting',
     pets: 'toxic', effort: 'easy', watch: [],
     about: 'A climber from the rainforests of Mexico and Central America, with huge leaves full of splits and holes. Its stems are heavy, so give it a sturdy pole.',
@@ -171,7 +171,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'dracaena-trifasciata', name: 'Dracaena trifasciata', common: 'Snake plant', also: ["Mother-in-law's tongue", 'Sansevieria'],
-    find: 'Golden Birds Nest, Good Luck Plant, Sansevieria trifasciata',
+    find: 'Golden Birds Nest, Good Luck Plant, Sansevieria trifasciata, Snake Plant Laurentii, Sansevieria Laurentii, Moonshine, Hahnii',
     light: ['medium', 'bright'], copes: ['low', 'direct'], water: 'dry', humidity: 'dry', lowest: 10, feed: 'little', soil: 'gritty',
     pets: 'toxic', effort: 'easy', watch: ['mealybugs', 'mites', 'rot'],
     about: 'Very hard to kill, except with too much water. Let the soil dry out each time, and in winter water it only every one to two months.',

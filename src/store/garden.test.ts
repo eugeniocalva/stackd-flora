@@ -109,3 +109,30 @@ describe('the garden', () => {
     expect(seen).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('a backup', () => {
+  const backup: Garden = { plants: [plant('Restored')], spots: [] };
+  test('takes the place of plants that cannot be read, in both files', async () => {
+    const files = phone();
+    const first = await start(files);
+    for (const name of ['Fern', 'Aloe', 'Palm']) await first.change(adding(name));
+    const all = await files.list();
+    for (const name of all) await files.write(name, 'damaged');
+    const kept = await start(files);
+    expect(kept.state().fault).toBe('unreadable');
+    await kept.replace(backup);
+    expect(kept.state()).toEqual({ garden: backup });
+    expect(names((await start(files)).state().garden)).toEqual(['Restored']);
+    await kept.change(adding('New'));
+    expect(names((await start(files)).state().garden)).toEqual(['Restored', 'New']);
+  });
+  test('is refused by plants of a newer Flora, and leaves everything when it cannot be written', async () => {
+    const files = phone();
+    const kept = await start(files);
+    await kept.change(adding('Fern'));
+    files.full = true;
+    await expect(kept.replace(backup)).rejects.toThrow();
+    files.full = false;
+    expect(names(kept.state().garden)).toEqual(['Fern']);
+  });
+});

@@ -98,6 +98,9 @@ export const unnoteLook = (garden: Garden, id: string, rescue: string, on: Day):
   changeRescue(garden, id, rescue, (one) => ({ ...one, looks: one.looks?.filter((look) => look.on !== on) }));
 export const endRescue = (garden: Garden, id: string, rescue: string, today: Day, how: 'recovered' | 'stopped'): Garden =>
   changeRescue(garden, id, rescue, (one) => ({ ...one, end: { on: today, how } }));
+/** Takes back the end of a plan, unless another one began meanwhile. */
+export const reopenRescue = (garden: Garden, id: string, rescue: string): Garden =>
+  changePlant(garden, id, (plant) => (rescueOf(plant) ? plant : { ...plant, rescues: plant.rescues?.map(({ end, ...one }) => (one.id === rescue ? one : { ...one, ...(end && { end }) })) }));
 export const noteFine = (garden: Garden, id: string, today: Day): Garden =>
   changePlant(garden, id, ({ fine = [], ...plant }) => ({ ...plant, fine: fine.includes(today) ? fine : [...fine, today] }));
 export const unnoteFine = (garden: Garden, id: string, today: Day): Garden =>

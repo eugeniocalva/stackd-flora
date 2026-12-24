@@ -22,6 +22,10 @@ async function choose(page: Page, sky: string) {
   await button(page, 'Milan').click();
   await expect(page.getByRole('heading', { name: 'Milan' })).toBeVisible();
 }
+async function bothStay(page: Page) {
+  await button(page, 'Some can stay out').click();
+  for (const name of ['Monstera', 'Olive', 'Save']) await button(page, name).click();
+}
 const back = (page: Page) => page.getByRole('button', { name: /^(Back|Today)$/ }).first().click();
 
 test('finds your town, shows the coming days, and still knows after a restart', async ({ page }) => {
@@ -52,10 +56,10 @@ test('frost: says which plants, until you say they can stay out', async ({ page 
   await expect(card).toContainText('Bring them in, or cover them');
   await expect(card.getByRole('listitem')).toHaveCount(2);
   await fill(page, true);
-  await button(page, 'They can stay out').click();
+  await bothStay(page);
   await expect(page.getByRole('alert')).toContainText('Flora could not save this');
   await fill(page, false);
-  await button(page, 'They can stay out').click();
+  await bothStay(page);
   await expect(card).toHaveCount(0);
   await expect(page.getByRole('alert')).toHaveCount(0);
 
@@ -157,7 +161,7 @@ test('every new screen fits and is readable', async ({ page }) => {
   await look('Weather, frost');
   await back(page);
   await look('Today, frost');
-  await button(page, 'They can stay out').click();
+  await bothStay(page);
   await row(page, 'Milan').click();
   await page.getByLabel('Pretend sky').selectOption({ label: 'Heat from tomorrow' });
   await expect(page.locator('.days')).toContainText('Up to 36°');

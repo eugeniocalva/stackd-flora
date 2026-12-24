@@ -15,6 +15,7 @@ import { Choice } from '../ui/Choice.tsx';
 import { Confirm } from '../ui/Confirm.tsx';
 import { LightScale } from '../ui/LightScale.tsx';
 import { PlantPicture } from '../ui/PlantPicture.tsx';
+import { useKept } from '../ui/useKept.ts';
 import { useToday } from '../ui/useToday.ts';
 import { Attribution } from './Weather.tsx';
 import { HowTo, useMeasuring, type Taken } from './Measuring.tsx';
@@ -34,7 +35,7 @@ interface Props {
 /** One place: its light, who lives there and who would. */
 export function SpotPage({ garden, spot, back, open }: Props) {
   const today = dayOf(useToday());
-  const [taken, setTaken] = useState<Taken>();
+  const [taken, setTaken] = useKept<Taken>(`reading ${spot.id}`);
   const [editing, setEditing] = useState(false);
   const { start, parts } = useMeasuring(setTaken);
   if (taken) {
@@ -116,15 +117,21 @@ interface NewProps {
 /** A fresh reading: how bright it is, who would live there, and where to save it. */
 export function NewReading({ garden, taken, spot, again, close, open }: NewProps) {
   const { entries } = useLightLog();
-  const [chosen, setChosen] = useState<string | undefined>(spot?.id ?? (garden.spots.length ? undefined : 'new'));
-  const [draft, setDraft] = useState<SpotDraft>(NO_SPOT);
+  const [picked, setPicked] = useKept<string>(`where ${taken.at}`);
+  const gone = picked && picked !== 'new' && !garden.spots.some(({ id }) => id === picked); // deleted meanwhile
+  const chosen = (gone ? undefined : picked) ?? spot?.id ?? (garden.spots.length ? undefined : 'new');
+  const [draft = NO_SPOT, setDraft] = useKept<SpotDraft>(`spot ${taken.at}`);
+  const [seen, setSeen] = useKept<boolean>(`seen ${taken.at}`);
+  const cameBack = useRef(seen); // you come back to it, so stay where you were
   const [trouble, setTrouble] = useState<readonly [string, string]>();
   const card = useRef<HTMLElement>(null);
   const ready = !!entries;
   useEffect(() => {
+    if (cameBack.current) return;
     if (ready) card.current!.focus({ preventScroll: true });
     scrollTo(0, 0);
-  }, [ready]);
+    if (ready) setSeen(true);
+  }, [ready, setSeen]);
   if (!entries) return null;
 
   const compared = entries.filter(({ model }) => model === taken.model);
@@ -166,7 +173,7 @@ export function NewReading({ garden, taken, spot, again, close, open }: NewProps
                 label={t.where}
                 options={[...garden.spots.toSorted((a, b) => a.name.localeCompare(b.name, 'en')).map(({ id, name }) => [id, name] as const), ['new', text.form.newSpot]]}
                 value={chosen}
-                change={setChosen}
+                change={setPicked}
               />
             )}
             {chosen === 'new' && <SpotFields label={garden.spots.length ? text.form.spotName : t.where} spot={draft} change={setDraft} taken={garden.spots} />}

@@ -79,10 +79,10 @@ export function judge(entries: Entry[]): Judgement {
  * digits separates thousands ("2,400"); otherwise it is a decimal ("87.3").
  */
 export function parseLux(text: string): number | null {
-  const plain = text
-    .replace(/\s/g, '')
-    .replace(/[.,](?=\d{3}(?:[.,]|$))/g, '')
-    .replace(',', '.');
+  const typed = text.replace(/\s/g, '');
+  // Nobody separates thousands after a zero, so "0.500" is half a lux.
+  const [, thousands, , rest = ''] = /^([1-9]\d{0,2}([.,])\d{3}(?:\2\d{3})*)([.,]\d+)?$/.exec(typed) ?? [];
+  const plain = (thousands ? thousands.replace(/[.,]/g, '') + rest : typed).replace(',', '.');
   const lux = /^\d+(\.\d+)?$/.test(plain) ? Number(plain) : 0;
   return lux > 0 && lux < 200_000 ? lux : null;
 }

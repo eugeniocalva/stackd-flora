@@ -1,7 +1,7 @@
 import { Check as Tick, ChevronRight, HeartPulse } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { Day, Garden, Plant } from '../engine/plants.ts';
-import { doing, endRescue, isMending, isStuck, lookAgain, noteFine, noteLook, rescueOf, tickStep, unnoteFine, unnoteLook, type How, type Rescue } from '../engine/rescue.ts';
+import { doing, endRescue, isMending, isStuck, lookAgain, noteFine, noteLook, reopenRescue, rescueOf, tickStep, unnoteFine, unnoteLook, type How, type Rescue } from '../engine/rescue.ts';
 import type { Visited } from '../store/health.ts';
 import { changeGarden } from '../store/garden.ts';
 import { text } from '../text/en.ts';
@@ -31,8 +31,14 @@ function HowIsIt({ answer }: { answer: (how: How) => Promise<unknown> }) {
   );
 }
 
+/** A plan you just ended, so it can be taken back. */
+interface Ended {
+  id: string;
+  how: 'recovered' | 'stopped';
+}
+
 /** The open plan of a plant: what to do, when to look again, and how it ends. */
-export function RescueCard({ plant, today, check, died }: { plant: Plant; today: Day; check?: () => void; died?: () => void }) {
+export function RescueCard({ plant, today, check, died, ended }: { plant: Plant; today: Day; check?: () => void; died?: () => void; ended?: (how: Ended) => void }) {
   const [failed, setFailed] = useState(false);
   const [asking, setAsking] = useState(false);
   const rescue = rescueOf(plant);
@@ -41,13 +47,17 @@ export function RescueCard({ plant, today, check, died }: { plant: Plant; today:
   const words = text.troubles.causes[cause];
   const next = lookAgain(rescue);
   const last = looks.at(-1);
-  async function save(update: (garden: Garden) => Garden) {
+  async function save(update: (garden: Garden) => Garden, then?: () => void) {
     setFailed(false);
     await changeGarden(update).then(
-      () => setAsking(false),
+      () => {
+        setAsking(false);
+        then?.();
+      },
       () => setFailed(true),
     );
   }
+  const end = (how: Ended['how']) => save((now) => endRescue(now, plant.id, rescue.id, today, how), () => ended?.({ id: rescue.id, how }));
   return (
     <section className="card">
       <div className="split">
@@ -92,13 +102,13 @@ export function RescueCard({ plant, today, check, died }: { plant: Plant; today:
       {isMending(rescue) && <p className="note">{t.mending}</p>}
       {died && (
         <div className="pair">
-          <button type="button" className={`btn ${isMending(rescue) ? 'primary' : 'quiet'}`} onClick={() => save((now) => endRescue(now, plant.id, rescue.id, today, 'recovered'))}>
+          <button type="button" className={`btn ${isMending(rescue) ? 'primary' : 'quiet'}`} onClick={() => end('recovered')}>
             {t.recovered}
           </button>
           <button type="button" className="btn quiet" onClick={died}>
             {t.died}
           </button>
-          <button type="button" className="btn bare" onClick={() => save((now) => endRescue(now, plant.id, rescue.id, today, 'stopped'))}>
+          <button type="button" className="btn bare" onClick={() => end('stopped')}>
             {t.stop}
           </button>
         </div>
@@ -112,13 +122,39 @@ export function RescueCard({ plant, today, check, died }: { plant: Plant; today:
 export function Health({ plant, today, check, died }: { plant: Plant; today: Day; check: () => void; died: () => void }) {
   const over = (plant.rescues ?? []).filter((rescue): rescue is Required<Pick<Rescue, 'end'>> & Rescue => !!rescue.end).toReversed();
   const home = plant.status === 'home';
+  const [ended, setEnded] = useState<Ended>();
+  const [failed, setFailed] = useState(false);
+  const noted = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    noted.current?.focus({ preventScroll: true }); // the button you tapped is gone
+    noted.current?.scrollIntoView({ block: 'nearest' });
+  }, [ended]);
+  async function undo() {
+    setFailed(false);
+    await changeGarden((now) => reopenRescue(now, plant.id, ended!.id)).then(
+      () => setEnded(undefined),
+      () => setFailed(true),
+    );
+  }
   if (!home && !over.length) return null;
   return (
     <>
       <h2 className="label">{t.title}</h2>
+      <div role="status">
+        {ended && !rescueOf(plant) && (
+          <p className="noted" tabIndex={-1} ref={noted}>
+            <Tick aria-hidden />
+            <span className="main">{t.ended[ended.how]}</span>
+            <button type="button" className="btn save" onClick={undo}>
+              {text.check.undo}
+            </button>
+          </p>
+        )}
+      </div>
+      {failed && <Alert words={text.form.notSaved} />}
       {home &&
         (rescueOf(plant) ? (
-          <RescueCard plant={plant} today={today} check={check} died={died} />
+          <RescueCard plant={plant} today={today} check={check} died={died} ended={setEnded} />
         ) : (
           <section className="card rows">
             <button type="button" className="row" data-opens="unwell" onClick={check}>

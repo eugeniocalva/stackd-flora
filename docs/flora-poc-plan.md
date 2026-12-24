@@ -147,7 +147,7 @@ enough, we fall back to window direction and distance, plus typing in a lux mete
   asks for the past 30 days and the next 10 again, and keeps only the last answer.
 - **Cold:** a warning when a night gets within two degrees of what the care guide calls too cold,
   since a forecast is easily that far off. Most tropical houseplants already suffer below 10 °C
-  [22], so where a guide says 16 °C for comfort, the warning still waits until 12 °C. Without care tips, only frost counts. "They can stay out" lowers the limit of those plants.
+  [22], so where a guide says 16 °C for comfort, the warning still waits until 12 °C. Without care tips, only frost counts. "Some can stay out" lowers the limit of the plants you choose.
 - **Heat:** a warning from 35 °C. Our own choice: at 32 °C it would come on every summer day.
 - **One warning per cold spell or heat wave**, at 18:00 the evening before. Another comes only when
   more plants are in danger or it starts to freeze. Warnings for every night would be ignored.
@@ -382,7 +382,8 @@ checklist on the phone for camera, notifications and weather.
 - Text follows the size set on the iPhone, up to 160%. Beyond that, words no longer fit a small iPhone.
 - A simulated iPhone passed all three things that a browser cannot show (2026-12-23): a card and a whole
   backup for the share sheet, larger text, and the content policy. A real iPhone still has to.
-- Still to do: the TestFlight build (your Apple steps in [testflight.md](testflight.md)) and the two weeks.
+- The first build, 0.1.0 (3), went to TestFlight on 2026-12-23. Still to do: Flora on a real iPhone
+  ([what to look at](testflight.md#what-only-a-real-iphone-can-show)) and the two weeks.
 
 **Logo and opening (2026-12-23)**
 
@@ -433,6 +434,26 @@ checklist on the phone for camera, notifications and weather.
   the check on a simulated iPhone. The same version had passed that check before.
 - The Apple key is only read by the TestFlight workflow, which only starts by hand. It reaches the disk
   after all packages are installed and tested, and is removed at the end. No encryption of its own.
+
+**Deep test and fixes (2026-12-24)**
+
+- Tested like Stack'd Finance 1.5: 55 criteria, 27 flaws, all fixed (1 high, 9 medium, 17 low). The
+  report itself is not in this repository.
+- The serious one: when the plants could not be read, nothing led to a backup. Now that message does.
+- Flora now asks before a spot with readings, a check or a comparison goes. Ending a rescue plan and
+  letting plants stay out in the cold can be undone, and you choose which plants stay out.
+- A light reading and ticked symptoms wait up to 12 hours while Flora is open (`src/ui/useKept.ts`).
+- The running night counts until 10 in the morning. When the weather's place is more than three hours
+  away from the iPhone's clock, its own days and nights are used. The warning still comes at 18:00 on
+  the iPhone's clock.
+- "Bone dry" shortens the wait only if you looked at about the time Flora asked for. A plant that comes
+  back, or whose spot moves outdoors, starts learning again.
+- Names end at 80 letters. The place for the weather can be removed.
+- Security: no new requests, permissions or packages. A backup restored over plants that cannot be read
+  goes through the same checks as any other, and plants of a newer Flora are never replaced.
+- 588 unit tests and 238 app tests pass on this PC, 50 of them new, only in Chromium. The iPhone's browser
+  engine and the simulated iPhone run on GitHub, after publishing. The build on TestFlight does not have
+  these fixes.
 
 **Security review for FL-7 (2026-12-23)**
 

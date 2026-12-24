@@ -20,6 +20,15 @@ describe('days from hours', () => {
     const [today] = daysOf(hours(22, 1, (_, hour) => ({ temperature: hour === 14 ? 13 : 8, rain: hour === 9 || hour === 11 || hour === 12 || hour === 20 ? 2 : 0 })), NOW);
     expect(today).toEqual({ on: TODAY, high: 13, rain: 4, coming: 4 });
   });
+  test('far from home, a night is still the night at home', () => {
+    // Your plants are eight hours behind your phone, so their coldest hour, five in the morning, is one in the afternoon for you.
+    const longitude = (-NOW.getTimezoneOffset() / 60 - 8) * 15;
+    const frost = hours(22, 3, (day, hour) => (day === 23 && hour === 13 ? { temperature: -3 } : {}));
+    const nights = (at?: number) => daysOf(frost, NOW, at).map(({ on, night }) => [on.slice(8), night]);
+    expect(nights(longitude)).toContainEqual(['22', -3]);
+    expect(nights().flat()).not.toContain(-3); // without knowing where they are, the frost went unnoticed
+    expect(nights(longitude + 6 * 15)).toEqual(nights()); // two hours are nothing unusual
+  });
   test('snow does not water a pot', () => {
     expect(daysOf(hours(21, 1, () => ({ temperature: -1, rain: 1 })), NOW)[0].rain).toBe(0);
   });
@@ -39,12 +48,19 @@ test('warns two degrees early, and not again for cold you allowed', () => {
 });
 
 test('says what is wrong now: the coldest of two nights, and heat', () => {
-  const now = (days: DayWeather[]) => dangers(days, [monstera, olive], TODAY).map(({ kind, on, degrees, plants }) => [kind, on.slice(8), degrees, plants.map(({ id }) => id).join('')]);
+  const now = (days: DayWeather[], at = NOW) => dangers(days, [monstera, olive], at).map(({ kind, on, degrees, plants }) => [kind, on.slice(8), degrees, plants.map(({ id }) => id).join('')]);
   expect(now(forecast([13, 14, 2]))).toEqual([]);
   expect(now(forecast([11, 9]))).toEqual([['cold', '23', 9, 'm']]);
   expect(now(forecast([-4, 9]))).toEqual([['cold', '22', -4, 'mo']]);
   expect(now(forecast([20, 21], [34, 36]))).toEqual([['heat', '23', 36, 'mo']]);
-  expect(dangers(forecast([-9], [40]), [], TODAY)).toEqual([]);
+  expect(dangers(forecast([-9], [40]), [], NOW)).toEqual([]);
+  // The night that began yesterday goes on until the morning.
+  const [night, morning, evening] = [new Date(2026, 11, 22, 0, 30), new Date(2026, 11, 22, 11), new Date(2026, 11, 22, 21, 30)];
+  const last = forecast([-3, 13, 14], [], 1);
+  expect([now(last, night), now(last, morning)]).toEqual([[['cold', '21', -3, 'm']], []]);
+  // In the evening the heat of today is over, and that of tomorrow is what counts.
+  const hot = forecast([20, 21], [36, 39]);
+  expect([now(hot), now(hot, evening)]).toEqual([[['heat', '22', 36, 'mo']], [['heat', '23', 39, 'mo']]]);
 });
 
 describe('warnings', () => {

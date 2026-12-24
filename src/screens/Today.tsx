@@ -35,7 +35,7 @@ export function Today({ trail, change, add }: Props) {
     (garden && openedPage(garden, trail, steps)) || (
       <>
         <p className="eyebrow">{t.date(now)}</p>
-        {garden ? <Checks garden={garden} today={dayOf(now)} open={steps.open} unwell={(id) => steps.open({ unwell: id })} add={add} /> : <h1>{text.tabs.today}</h1>}
+        {garden ? <Checks garden={garden} now={now} open={steps.open} unwell={(id) => steps.open({ unwell: id })} add={add} /> : <h1>{text.tabs.today}</h1>}
         {fault && <CannotOpen fault={fault} />}
         {garden && <WeatherRow garden={garden} today={dayOf(now)} open={() => steps.open({ weather: true })} />}
         {garden && (
@@ -66,10 +66,11 @@ function Timing({ plants, today }: { plants: Plant[]; today: Day }) {
 }
 
 /** The plants to look at now, what you did today, and what comes next. */
-function Checks({ garden, today, open, unwell, add }: { garden: Garden; today: Day; open: (id: string) => void; unwell: (id: string) => void; add: () => void }) {
+function Checks({ garden, now, open, unwell, add }: { garden: Garden; now: Date; open: (id: string) => void; unwell: (id: string) => void; add: () => void }) {
+  const today = dayOf(now);
   const [chosen, setChosen] = useState<string>();
-  const [last, setLast] = useState<{ id: string; check: Check }>();
-  const [visit, setVisit] = useState<Noted>(); // the last answer is this one or the one above, never both
+  const [last, setLast] = useState<{ id: string; check: Check; day: Day }>();
+  const [visit, setVisit] = useState<Noted & { day: Day }>(); // the last answer is this one or the one above, never both
   const [failed, setFailed] = useState(false);
   const page = useRef<HTMLDivElement>(null);
   const looks = looksOf(garden, today);
@@ -83,7 +84,8 @@ function Checks({ garden, today, open, unwell, add }: { garden: Garden; today: D
   const later = looks.filter((look) => look.on > today && !checkedToday(look)).sort((a, b) => a.on.localeCompare(b.on));
   const week = later.filter(({ on }) => on <= addDays(today, 7));
   const soon = week.length ? week : later.slice(0, 1);
-  const noted = garden.plants.find(({ id, checks }) => id === last?.id && checks?.some(({ id: check }) => check === last.check.id));
+  // Tomorrow it is old news.
+  const noted = last?.day === today && garden.plants.find(({ id, checks }) => id === last.id && checks?.some(({ id: check }) => check === last.check.id));
 
   useEffect(() => {
     // The button you tapped is gone, so the next plant has the focus, or the title when there is none.
@@ -94,7 +96,7 @@ function Checks({ garden, today, open, unwell, add }: { garden: Garden; today: D
   function answered(look: Look, check: Check) {
     setChosen(due[due.indexOf(look) + 1]?.plant.id);
     setFailed(false);
-    setLast({ id: look.plant.id, check });
+    setLast({ id: look.plant.id, check, day: today });
     setVisit(undefined);
   }
   async function undo() {
@@ -138,7 +140,7 @@ function Checks({ garden, today, open, unwell, add }: { garden: Garden; today: D
       </div>
       {failed && <Alert words={text.form.notSaved} />}
 
-      <Dangers garden={garden} today={today} open={open} />
+      <Dangers garden={garden} now={now} open={open} />
 
       {asked && (
         <>
@@ -175,10 +177,10 @@ function Checks({ garden, today, open, unwell, add }: { garden: Garden; today: D
       <Visits
         visits={visits}
         today={today}
-        last={visit}
+        last={visit?.day === today ? visit : undefined}
         setLast={(noted) => {
           setLast(undefined);
-          setVisit(noted);
+          setVisit(noted && { ...noted, day: today });
         }}
         open={open}
         unwell={unwell}

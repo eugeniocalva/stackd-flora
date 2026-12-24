@@ -1,6 +1,6 @@
-import { ChevronRight, CloudRain, CloudSun, LocateFixed, Snowflake, Sun } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
-import { addDays, changePlant, dayOf, withSpot, type Day, type Garden } from '../engine/plants.ts';
+import { Check as Tick, ChevronRight, CloudRain, CloudSun, LocateFixed, Snowflake, Sun } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { addDays, changePlant, dayOf, withSpot, type Day, type Garden, type Plant } from '../engine/plants.ts';
 import { HOT, type Danger } from '../engine/weather.ts';
 import { isSimulated } from '../native/light.ts';
 import { faultOf, findPlaces, placeHere, type Place, type WeatherFault } from '../native/weather.ts';
@@ -12,6 +12,7 @@ import { daysNow, forecastAge, refreshWeather, setPlace, useWeather, type Weathe
 import { text } from '../text/en.ts';
 import { Alert } from '../ui/Alert.tsx';
 import { Choice } from '../ui/Choice.tsx';
+import { Dialog } from '../ui/Dialog.tsx';
 import { TextField } from '../ui/Field.tsx';
 import { PlantPicture } from '../ui/PlantPicture.tsx';
 import { useToday } from '../ui/useToday.ts';
@@ -43,30 +44,59 @@ export function Attribution({ changed }: { changed?: boolean }) {
 }
 
 /** On Today: what the weather can do to your plants in the next two days. */
-export function Dangers({ garden, today, open }: { garden: Garden; today: Day; open: (id: string) => void }) {
+export function Dangers({ garden, now, open }: { garden: Garden; now: Date; open: (id: string) => void }) {
+  const today = dayOf(now);
   const [failed, setFailed] = useState(false);
-  const found = dangersNow(garden, today);
-  if (!found.length) return null;
+  const [asking, setAsking] = useState<Danger>();
+  const [last, setLast] = useState<{ before: Pick<Plant, 'id' | 'coldOk'>[]; words: string; day: Day }>();
+  const line = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    line.current?.focus({ preventScroll: true }); // the button you tapped is gone
+    line.current?.scrollIntoView({ block: 'nearest' });
+  }, [last]);
+  const found = dangersNow(garden, now);
+  const noted = last?.day === today;
+  if (!found.length && !noted) return null;
 
   /** From now on, only colder nights than this one are worth a warning. */
-  async function allow({ degrees, plants }: Danger) {
+  const setLimits = (limits: Pick<Plant, 'id' | 'coldOk'>[], then: () => void) => {
     setFailed(false);
+    setAsking(undefined);
+    return changeGarden((now) => limits.reduce((next, { id, coldOk }) => changePlant(next, id, (plant) => ({ ...plant, coldOk })), now)).then(then, () => setFailed(true));
+  };
+  function allow({ degrees }: Danger, ids: string[]) {
     const coldOk = Math.floor(degrees);
-    await changeGarden((now) => plants.reduce((next, { id }) => changePlant(next, id, (plant) => ({ ...plant, coldOk })), now)).catch(() => setFailed(true));
+    const before = garden.plants.filter(({ id }) => ids.includes(id));
+    void setLimits(
+      ids.map((id) => ({ id, coldOk })),
+      () => setLast({ before: before.map(({ id, coldOk }) => ({ id, coldOk })), words: t.allowed(before.map(({ name }) => name), coldOk), day: today }),
+    );
   }
   return (
     <>
+      <div role="status">
+        {noted && (
+          <p className="noted" tabIndex={-1} ref={line}>
+            <Tick aria-hidden />
+            <span className="main">{last.words}</span>
+            <button type="button" className="btn save" onClick={() => setLimits(last.before, () => setLast(undefined))}>
+              {text.check.undo}
+            </button>
+          </p>
+        )}
+      </div>
+      {asking && <WhichStay danger={asking} allow={(ids) => allow(asking, ids)} close={() => setAsking(undefined)} />}
       {found.map((danger) => {
-        const { kind, on, plants } = danger;
+        const { kind, plants } = danger;
         const Icon = kind === 'cold' ? Snowflake : Sun;
         return (
-          <section key={kind} className="card first" aria-label={t.title(danger, on === today)}>
+          <section key={kind} className="card first" aria-label={t.title(danger, today)}>
             <div className="shown">
               <span className={`tile ${kind === 'cold' ? 'water' : 'sun'}`}>
                 <Icon aria-hidden />
               </span>
               <span className="main">
-                <span className="name">{t.title(danger, on === today)}</span>
+                <span className="name">{t.title(danger, today)}</span>
                 <span className="meta">{t.todo[kind]}</span>
               </span>
             </div>
@@ -89,7 +119,7 @@ export function Dangers({ garden, today, open }: { garden: Garden; today: Day; o
                     );
                   })}
                 </ul>
-                <button type="button" className="btn quiet" onClick={() => allow(danger)}>
+                <button type="button" className="btn quiet" onClick={() => (plants.length > 1 ? setAsking(danger) : allow(danger, [plants[0].id]))}>
                   {t.allow(plants.length)}
                 </button>
               </>
@@ -101,6 +131,34 @@ export function Dangers({ garden, today, open }: { garden: Garden; today: Day; o
       })}
       {failed && <Alert words={text.form.notSaved} />}
     </>
+  );
+}
+
+/** What one plant can take says nothing about the next one, so you choose. */
+function WhichStay({ danger: { degrees, plants }, allow, close }: { danger: Danger; allow: (ids: string[]) => void; close: () => void }) {
+  const [ids, setIds] = useState<string[]>([]);
+  return (
+    <Dialog className="sheet" label={t.which} onClose={close}>
+      <header className="bar">
+        <button type="button" className="btn bare" onClick={close}>
+          {text.form.cancel}
+        </button>
+        <h2 className="name" tabIndex={-1} data-focus>
+          {t.which}
+        </h2>
+        <button type="button" className="btn save" disabled={!ids.length} onClick={() => allow(ids)}>
+          {text.form.save}
+        </button>
+      </header>
+      <div className="chips">
+        {plants.map(({ id, name }) => (
+          <button key={id} type="button" className="chip" aria-pressed={ids.includes(id)} onClick={() => setIds(ids.includes(id) ? ids.filter((one) => one !== id) : [...ids, id])}>
+            {name}
+          </button>
+        ))}
+      </div>
+      <p className="note">{t.whichMore(Math.floor(degrees))}</p>
+    </Dialog>
   );
 }
 
@@ -265,6 +323,9 @@ function Forecast({ garden, weather, place, change }: { garden: Garden; weather:
       )}
       <button type="button" className="btn quiet first" onClick={change}>
         {t.change}
+      </button>
+      <button type="button" className="btn bare" onClick={() => save(() => setPlace(undefined))}>
+        {t.forget}
       </button>
 
       {reminder && (

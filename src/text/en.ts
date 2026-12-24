@@ -43,6 +43,8 @@ const noon = (on: string) => new Date(`${on}T12:00`);
 
 /** −0.4 is still frost, so it does not become 0. */
 const degrees = (value: number) => `${Math.floor(value) < 0 ? '−' : ''}${Math.abs(Math.floor(value))}°`;
+/** A few names, and how many more there are. */
+const firstOf = (names: string[]) => (names.length > 4 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more` : list.format(names));
 const count = (many: number, what: string) => `${whole.format(many)} ${what}${many === 1 ? '' : 's'}`;
 const inDays = (days: number) => (days === 1 ? '1 day' : `${whole.format(days)} days`);
 /** "today", "tomorrow", "on Friday", "on 1 January". Anything overdue is for today. */
@@ -197,6 +199,7 @@ export const text = {
     ] satisfies [Finding, string][],
     when: 'When?',
     remove: 'Delete this check',
+    removeAsk: { title: 'Delete this check?', more: 'Flora then works out the next one without it. You cannot undo this.', yes: 'Delete', no: 'Keep it' },
   },
   reminder: {
     title: 'Daily reminder',
@@ -209,12 +212,12 @@ export const text = {
     switch: 'Remind me',
     sides: [['on', 'On'], ['off', 'Off']] as const,
     at: 'At',
-    next: (on: Day, at: string, plants: string[], today: Day) => `Next one ${when(on, today)} at ${at}: ${list.format(plants)}.`,
+    next: (on: Day, at: string, plants: string[], today: Day) => `Next one ${when(on, today)} at ${at}: ${firstOf(plants)}.`,
     refused: ['Notifications are off for Flora', 'Open iPhone Settings, search for Flora and turn on Notifications.'] as const,
     done: 'Done',
     /** What the iPhone shows. It reads a % as the start of a code, so that becomes another sign that looks the same. */
     shown: toCheck,
-    names: (plants: string[]) => (plants.length > 4 ? `${plants.slice(0, 3).join(', ')} and ${plants.length - 3} more` : list.format(plants)).replaceAll('%', '\uff05'),
+    names: (plants: string[]) => firstOf(plants).replaceAll('%', '\uff05'),
   },
   plants: {
     title: 'Your plants',
@@ -233,7 +236,7 @@ export const text = {
     emptySpot: 'No plants here',
     editSpot: (name: string) => `Edit the spot ${name}`,
     cannotOpen: {
-      unreadable: ['Flora cannot open your plants', 'Nothing was deleted. Try again, and if that does not help, restart your iPhone.'],
+      unreadable: ['Flora cannot open your plants', 'Nothing was deleted. Try again, or restart your iPhone. If neither helps, restore a backup.'],
       newer: ['Your plants need a newer Flora', 'A newer version saved them. Update Flora to see them again.'],
     } satisfies Record<LoadFault, [string, string]>,
     retry: 'Try again',
@@ -292,6 +295,8 @@ export const text = {
     makeMain: 'Use as the main photo',
     isMain: 'This is the main photo.',
     remove: 'Delete this photo',
+    gone: 'This photo is no longer on your iPhone.',
+    goneShort: 'Missing',
     removeAsk: { title: 'Delete this photo?', more: 'You cannot undo this.', yes: 'Delete', no: 'Keep it' },
     done: 'Done',
   },
@@ -340,9 +345,12 @@ export const text = {
     spotMissing: ['The spot needs a name', 'For example: kitchen, south window.'] as const,
     spotTaken: (name: string) => [`You already have a spot called ${name}`, 'Give this one another name.'] as const,
     removeSpot: 'Delete this spot',
-    removeSpotAsk: (name: string, plants: number) => ({
+    removeSpotAsk: (name: string, plants: number, readings: number) => ({
       title: `Delete ${name}?`,
-      more: plants === 1 ? 'Its plant stays, without a spot.' : `Its ${whole.format(plants)} plants stay, without a spot.`,
+      more: [
+        ...(plants ? [plants === 1 ? 'Its plant stays, without a spot.' : `Its ${whole.format(plants)} plants stay, without a spot.`] : []),
+        ...(readings ? [`Its ${count(readings, 'light reading')} ${readings === 1 ? 'goes' : 'go'} too, and you cannot undo this.`] : []),
+      ].join(' '),
       yes: 'Delete',
       no: 'Keep it',
     }),
@@ -539,6 +547,13 @@ export const text = {
     }),
     restoring: 'Restoring…',
     restored: (plants: number) => `${count(plants, 'plant')} restored`,
+    lost: 'Restore a backup',
+    askLost: (on: Day, plants: number, photos: number) => ({
+      title: `Restore the backup of ${date.format(noon(on))}?`,
+      more: `It holds ${count(plants, 'plant')} and ${count(photos, 'photo')}. It takes the place of the plants that Flora cannot open. You cannot undo this.`,
+      yes: 'Restore',
+      no: 'Cancel',
+    }),
     notRestored: ['Flora could not restore the backup', 'Nothing has changed. Your iPhone may be full: free some space, then try again.'] as const,
     faults: {
       other: ['This is not a backup of Flora', 'Choose a file whose name starts with “Flora backup”.'],
@@ -595,6 +610,7 @@ export const text = {
     recovered: 'It recovered',
     died: 'It died',
     stop: 'Stop this plan',
+    ended: { recovered: 'It recovered. The plan is over.', stopped: 'The plan is stopped.' },
     over: (how: NonNullable<Rescue['end']>['how'], from: Day, to: Day) => `${{ recovered: 'Recovered', lost: 'Did not make it', stopped: 'Stopped' }[how]}, ${shortDate.formatRange(noon(from), noon(to))}`,
 
     pattern: ({ cause, count, of }: { cause: Loss; count: number; of: number }) => `${count} of the ${of} that died: ${troubleWords.losses[cause].toLowerCase()}`,
@@ -616,14 +632,17 @@ export const text = {
     loading: 'Asking Apple for the weather…',
     none: 'No forecast yet',
 
-    title: ({ kind, degrees: value }: Danger, today: boolean) =>
-      kind === 'cold' ? `${degrees(value)} ${today ? 'tonight' : 'tomorrow night'}` : `${degrees(value)} ${today ? 'today' : 'tomorrow'}`,
+    title: ({ kind, on, degrees: value }: Danger, today: Day) =>
+      `${degrees(value)} ${kind === 'heat' ? (on === today ? 'today' : 'tomorrow') : on < today ? 'this night' : on === today ? 'tonight' : 'tomorrow night'}`,
     todo: {
       cold: 'Too cold outside for these plants. Bring them in, or cover them.',
       heat: 'Look at your pots outside in the morning, and give them shade in the afternoon.',
     } satisfies Record<Danger['kind'], string>,
     above: (plant: Plant) => (plant.coldOk === undefined ? 'Outside now' : `You said down to ${degrees(plant.coldOk)} is fine`),
-    allow: (plants: number) => (plants === 1 ? 'It can stay out' : 'They can stay out'),
+    allow: (plants: number) => (plants === 1 ? 'It can stay out' : 'Some can stay out'),
+    allowed: (names: string[], value: number) => `${list.format(names)} can stay out down to ${degrees(value)}.`,
+    which: 'Which can stay out?',
+    whichMore: (value: number) => `Flora then only warns you about them when a night gets colder than ${degrees(value)}.`,
 
     town: 'Town',
     townHelp: 'Where your plants stand. For example: Milan',
@@ -633,6 +652,7 @@ export const text = {
     notFound: 'No town found. Check the spelling, or add the country.',
     privacy: 'Only the place goes to Apple, rounded to about a kilometre. Your plants stay on your iPhone.',
     change: 'Change place',
+    forget: 'Remove this place',
     day: (on: Day, today: Day) => capital(when(on, today).replace(/^on /, '')),
     details: ({ high, night, rain, coming }: DayWeather) =>
       [`Up to ${degrees(high)}`, ...(night === undefined ? [] : [`night ${degrees(night)}`]), ...(rain + coming >= 1 ? [`${whole.format(rain + coming)} mm of rain`] : [])].join(', '),

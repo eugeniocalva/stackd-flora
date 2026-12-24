@@ -1,5 +1,5 @@
 // Which of your plants the weather can harm.
-import type { Day, Garden, Plant } from '../engine/plants.ts';
+import { dayOf, type Day, type Garden, type Plant } from '../engine/plants.ts';
 import { coldLimit, dangers, planWarnings, type Danger, type Outside } from '../engine/weather.ts';
 import { careOf } from '../library/library.ts';
 import { daysNow } from './weather.ts';
@@ -11,7 +11,7 @@ export function outsideOf({ plants, spots }: Garden): Outside[] {
   return plants.filter(({ status, spot }) => status === 'home' && spot && outdoors.has(spot)).map((plant) => ({ id: plant.id, name: plant.name, limit: limitOf(plant) }));
 }
 
-export const dangersNow = (garden: Garden, today: Day): Danger[] => dangers(daysNow(today), outsideOf(garden), today);
+export const dangersNow = (garden: Garden, now: Date): Danger[] => dangers(daysNow(dayOf(now)), outsideOf(garden), now);
 export const warningsFor = (garden: Garden, today: Day, now: Date) => planWarnings(daysNow(today), outsideOf(garden), now);
 
 /** The coldest night of the coming week, as far as the forecast goes. */

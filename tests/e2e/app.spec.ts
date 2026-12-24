@@ -117,6 +117,7 @@ test('gives a verdict after 30 readings, and deleting one takes it back', async 
   await expect(page.getByText('27 of 30 good')).toBeVisible();
   await page.locator('details', { hasText: 'Lux meter 1,300 lx' }).first().locator('summary').click();
   await page.getByRole('button', { name: 'Delete this reading' }).click();
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(page.getByText('29 of 30 readings')).toBeVisible();
   await expect(page.getByText('The camera is accurate enough')).toHaveCount(0);
 });

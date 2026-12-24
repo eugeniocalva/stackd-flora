@@ -20,7 +20,8 @@ export interface Look extends Next {
 export function lookOf(plant: Plant, { spots }: Garden, today: Day, latitude = latitudeHere()): Look {
   const { water, light: best } = careOf(plant) ?? ({ water: 'surface', light: ['medium', 'medium'] } as const);
   const spot = spots.find(({ id }) => id === plant.spot);
-  const { potSize, material, movedOn: since } = plant;
+  const { potSize, material, movedOn = '' } = plant;
+  const since = movedOn > (spot?.since ?? '') ? movedOn : spot?.since;
   const light = (on: Day) => bandIn(spot, on, latitude);
   const days = spot?.outdoors ? weatherNow()?.got?.days : undefined;
   const weather = days?.length
@@ -29,14 +30,21 @@ export function lookOf(plant: Plant, { spots }: Garden, today: Day, latitude = l
         return day?.on === on ? { high: day.high, rain: spot!.rain && on <= today ? day.rain : 0 } : undefined;
       }
     : undefined;
-  const next = nextCheck({ water, best: [...best], light, potSize, material, outdoors: spot?.outdoors, latitude, since, weather }, plant.checks, today);
+  // From before it came to you, or came back: someone else watered it since.
+  const checks = plant.checks?.filter(({ on }) => on >= (plant.gotOn ?? ''));
+  const next = nextCheck({ water, best: [...best], light, potSize, material, outdoors: spot?.outdoors, latitude, since, weather }, checks, today);
   return { plant, water, light: light(next.watered ?? today), ...next };
 }
 
-/** Notes on a check that rain or heat had a hand in it, while we still know the weather of those days. */
+/** Notes on a check that rain or heat had a hand in it, while we still know the weather of those days. A note from before stays, unless the check moved to another day. */
 export function weathered(check: Check, plant: string, garden: Garden): Check {
   const found = garden.plants.find(({ id }) => id === plant);
   if (!found) return check;
+  const old = found.checks?.find(({ id }) => id === check.id);
+  if (old && old.on !== check.on) {
+    const { weathered: _, ...moved } = check;
+    check = moved;
+  }
   const before = found.checks?.filter(({ id, on }) => id !== check.id && on <= check.on);
   const { wait } = lookOf({ ...found, checks: before }, garden, check.on);
   return wait.steps.some(({ why }) => why === 'heat' || why === 'rain') ? { ...check, weathered: true } : check;

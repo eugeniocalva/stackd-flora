@@ -126,6 +126,7 @@ test('the plant page explains the day, and its history can be corrected', async 
 
   await under(page, 'Watering').getByRole('button').first().click();
   await button(page, 'Delete this check').click();
+  await button(page, 'Delete').click();
   await expect(next).toContainText('Friday');
   await under(page, 'Watering').getByRole('button').first().click();
   await button(page, 'Still moist, no water').click();

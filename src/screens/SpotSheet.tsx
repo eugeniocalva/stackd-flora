@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { spotCalled, withoutSpot, withSpot, type Garden, type Spot } from '../engine/plants.ts';
+import { dayOf, spotCalled, withoutSpot, withSpot, type Garden, type Spot } from '../engine/plants.ts';
 import { changeGarden } from '../store/garden.ts';
 import { text } from '../text/en.ts';
 import { Alert } from '../ui/Alert.tsx';
@@ -20,6 +20,7 @@ export function SpotSheet({ garden, spot, close, deleted = close }: { garden: Ga
   const [trouble, setTrouble] = useState<readonly [string, string]>();
   const others = garden.spots.filter((other) => other.id !== spot.id);
   const plants = garden.plants.filter((plant) => plant.spot === spot.id).length;
+  const readings = spot.readings?.length ?? 0;
 
   async function change(update: (garden: Garden) => Garden, then = close) {
     setAsking(false);
@@ -30,7 +31,7 @@ export function SpotSheet({ garden, spot, close, deleted = close }: { garden: Ga
     const name = draft.name.trim();
     if (!name) return setTrouble(t.spotMissing);
     if (spotCalled(name, others)) return setTrouble(t.spotTaken(name));
-    void change((now) => withSpot(now, { ...draft, name }));
+    void change((now) => withSpot(now, { ...draft, name }, dayOf(new Date())));
   }
 
   return (
@@ -50,23 +51,23 @@ export function SpotSheet({ garden, spot, close, deleted = close }: { garden: Ga
       <div className="form">
         <SpotFields label={t.spotName} spot={draft} change={(part) => setDraft({ ...draft, ...part })} taken={garden.spots} />
       </div>
-      <button type="button" className="btn danger" onClick={() => (plants ? setAsking(true) : change((now) => withoutSpot(now, spot.id), deleted))}>
+      <button type="button" className="btn danger" onClick={() => (plants || readings ? setAsking(true) : change((now) => withoutSpot(now, spot.id), deleted))}>
         {t.removeSpot}
       </button>
       {asking && (
-        <Confirm words={t.removeSpotAsk(spot.name, plants)} act={() => change((now) => withoutSpot(now, spot.id), deleted)} close={() => setAsking(false)} />
+        <Confirm words={t.removeSpotAsk(spot.name, plants, readings)} act={() => change((now) => withoutSpot(now, spot.id), deleted)} close={() => setAsking(false)} />
       )}
     </Dialog>
   );
 }
 
 /** Name of a spot, and whether it is outside. */
-export function SpotFields({ label, spot, change, taken }: { label: string; spot: SpotDraft; change: (spot: SpotDraft) => void; taken: Spot[] }) {
+export function SpotFields({ label, spot, change, taken, wrong }: { label: string; spot: SpotDraft; change: (spot: SpotDraft) => void; taken: Spot[]; wrong?: string }) {
   const ideas = t.spotIdeas.filter(({ name }) => !spotCalled(name, taken));
   return (
     <>
       <div>
-        <TextField label={label} note={t.spotHelp} value={spot.name} set={(name) => change({ ...spot, name })} maxLength={60} />
+        <TextField label={label} note={t.spotHelp} wrong={wrong} value={spot.name} set={(name) => change({ ...spot, name })} maxLength={60} />
         {!spot.name && ideas.length > 0 && (
           <div className="chips">
             {ideas.map((idea) => (

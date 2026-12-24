@@ -53,12 +53,19 @@ const wordsOf = (query: string) => plain(query).split(' ').filter((word, at) => 
 const byCommon = [...GUIDES].sort((a, b) => a.common.localeCompare(b.common, 'en'));
 const texts = new Map(byCommon.map((guide) => [guide, ` ${plain([guide.common, guide.name, ...guide.also, guide.find].join(' '))} `]));
 
-/** Guides whose everyday name starts with the query, then those whose scientific name does, then the others, each from A to Z. */
+/** Best first, each from A to Z: everyday names that start with the query, plants also called exactly that, scientific names that start with it, those with it in an everyday name, and the others. */
 export function findGuides(query: string): Guide[] {
   const words = wordsOf(query);
+  if (query.trim() && !words.length) return []; // letters no plant here is written with
   const found = byCommon.filter((guide) => has(texts.get(guide)!, words));
-  const start = words.join(' ').replace(/([^s])s$/, '$1');
-  const place = ({ common, name }: Guide) => (plain(common).startsWith(start) ? 0 : plain(name).startsWith(start) ? 1 : 2);
+  const typed = words.join(' ');
+  const start = typed.replace(/([^s])s$/, '$1');
+  const place = ({ common, name, also, find }: Guide) => {
+    if (plain(common).startsWith(start)) return 0;
+    if ([...also, ...(find?.split(', ') ?? [])].some((one) => [typed, start].includes(plain(one)))) return 1;
+    if (plain(name).startsWith(start)) return 2;
+    return has(` ${plain([common, ...also].join(' '))} `, words) ? 3 : 4;
+  };
   return found.sort((a, b) => place(a) - place(b));
 }
 

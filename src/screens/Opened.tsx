@@ -6,7 +6,7 @@ import type { LoadFault } from '../store/saving.ts';
 import { text } from '../text/en.ts';
 import { Alert } from '../ui/Alert.tsx';
 import { walk, type Trail } from '../ui/trail.ts';
-import { BackupPage } from './Backup.tsx';
+import { BackupPage, RestoreLost } from './Backup.tsx';
 import { Compare } from './Compare.tsx';
 import { MyPlant } from './MyPlant.tsx';
 import { GuidePage, NamePage } from './PlantPage.tsx';
@@ -48,5 +48,6 @@ export const CannotOpen = ({ fault }: { fault: LoadFault }) => (
     <button type="button" className="btn quiet first" onClick={retryGarden}>
       {text.plants.retry}
     </button>
+    {fault === 'unreadable' && <RestoreLost />}
   </Alert>
 );

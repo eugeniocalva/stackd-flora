@@ -195,3 +195,15 @@ test('each filter keeps some guides and drops most', () => {
     expect(kept, filter).toBeLessThan(75);
   }
 });
+
+test('the plant with that everyday name comes before others that were once called so', () => {
+  expect(ids('pothos')).toEqual(['epipremnum-aureum', 'epipremnum-pinnatum', 'scindapsus-pictus', 'syngonium-podophyllum']);
+  expect(ids('rubber tree')[0]).toBe('ficus-elastica');
+});
+test('letters that no plant here is written with find nothing', () => {
+  for (const query of ['绿萝', 'фикус', '???']) expect([findGuides(query), findNames(query)]).toEqual([[], []]);
+  expect(findGuides('  ')).toHaveLength(150);
+});
+test('finds the popular forms of a plant', () => {
+  expect([ids('snake plant laurentii')[0], ids('monstera albo')[0]]).toEqual(['dracaena-trifasciata', 'monstera-deliciosa']);
+});

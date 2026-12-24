@@ -25,15 +25,23 @@ export interface DayWeather {
 const EVENING = 18;
 const MORNING = 10;
 
-/** The days on the phone's own clock. */
-export function daysOf(hours: Hour[], now: Date): DayWeather[] {
+/** How far the sun there is from the phone's clock. Nothing up to three hours: summer time and wide time zones do that at home too. */
+function awayBy(longitude: number, now: Date): number {
+  const minutes = Math.round(longitude / 15) * 60 + now.getTimezoneOffset();
+  const away = ((minutes + 720 + 1440) % 1440) - 720;
+  return Math.abs(away) > 180 ? away * 60_000 : 0;
+}
+
+/** The days on the phone's own clock, or on that of the place when you are far from it, so its nights stay whole. */
+export function daysOf(hours: Hour[], now: Date, longitude?: number): DayWeather[] {
+  const away = longitude === undefined ? 0 : awayBy(longitude, now);
   const days = new Map<Day, DayWeather & { until: number }>();
   const dayAt = (on: Day) => {
     if (!days.has(on)) days.set(on, { on, high: -Infinity, rain: 0, coming: 0, until: 0 });
     return days.get(on)!;
   };
   for (const { at, temperature, rain } of hours) {
-    const start = new Date(at);
+    const start = new Date(at + away);
     const [on, hour] = [dayOf(start), start.getHours()];
     const day = dayAt(on);
     day.high = Math.max(day.high, temperature);
@@ -76,12 +84,16 @@ export interface Danger {
 
 const inTheCold = (night: number | undefined, plants: Outside[]) => plants.filter(({ limit }) => night !== undefined && night < limit);
 
-/** What to do something about now: the coldest of the next two nights, and the first hot day of today and tomorrow. */
-export function dangers(days: DayWeather[], plants: Outside[], today: Day): Danger[] {
+/** What to do something about now: the coldest of this night and the next two, and the first hot day of today and tomorrow. */
+export function dangers(days: DayWeather[], plants: Outside[], now: Date): Danger[] {
   if (!plants.length) return [];
+  const [today, hour] = [dayOf(now), now.getHours()];
   const near = days.filter(({ on }) => on === today || on === addDays(today, 1));
-  const [coldest] = near.filter(({ night }) => inTheCold(night, plants).length).sort((a, b) => a.night! - b.night!);
-  const hot = near.find(({ high }) => high >= TOO_HOT);
+  // Until the morning, the night that began yesterday goes on.
+  const running = hour < MORNING ? days.filter(({ on }) => on === addDays(today, -1)) : [];
+  const [coldest] = [...running, ...near].filter(({ night }) => inTheCold(night, plants).length).sort((a, b) => a.night! - b.night!);
+  // In the evening the heat of today is over.
+  const hot = near.find(({ on, high }) => high >= TOO_HOT && (on !== today || hour < EVENING));
   return [
     ...(coldest ? [{ kind: 'cold' as const, on: coldest.on, degrees: coldest.night!, plants: inTheCold(coldest.night, plants) }] : []),
     ...(hot ? [{ kind: 'heat' as const, on: hot.on, degrees: hot.high, plants }] : []),

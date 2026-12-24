@@ -6,7 +6,9 @@ import { bandOf } from '../engine/light.ts';
 import type { Spot } from '../engine/plants.ts';
 import { useLightLog } from '../store/lightLog.ts';
 import { text, type RawNumbers } from '../text/en.ts';
+import { Confirm } from '../ui/Confirm.tsx';
 import { BAND_ICONS, LightScale } from '../ui/LightScale.tsx';
+import { useKept } from '../ui/useKept.ts';
 import { HowTo, useMeasuring } from './Measuring.tsx';
 import { Page } from './Page.tsx';
 
@@ -19,7 +21,7 @@ type Pending = Omit<Entry, 'meter'>;
 export function Compare({ spots, back }: { spots: Spot[]; back: () => void }) {
   const { entries, add, remove } = useLightLog();
   const [typed, setTyped] = useState<string | null>(null);
-  const [pending, setPending] = useState<Pending | null>(null);
+  const [pending, setPending] = useKept<Pending>('comparison');
   const [measuredBefore, setMeasuredBefore] = useState(false);
   const spot = typed ?? entries?.[0]?.spot ?? '';
   const { start, parts } = useMeasuring(({ sample, model, lux, spread, steady, at }) => {
@@ -41,9 +43,9 @@ export function Compare({ spots, back }: { spots: Spot[]; back: () => void }) {
               others={entries}
               save={(meter) => {
                 add({ ...pending, meter });
-                setPending(null);
+                setPending(undefined);
               }}
-              discard={() => setPending(null)}
+              discard={() => setPending(undefined)}
             />
           ) : (
             <>
@@ -244,6 +246,7 @@ function Log({ entries, remove }: { entries: Entry[]; remove: (at: string) => vo
 }
 
 function LogRow({ one: { entry, phone, error, good }, scored, remove }: { one: Judged; scored: boolean; remove: () => void }) {
+  const [asking, setAsking] = useState(false);
   const Icon = BAND_ICONS[bandOf(entry.meter)];
   const Mark = good ? Check : X;
   return (
@@ -267,9 +270,10 @@ function LogRow({ one: { entry, phone, error, good }, scored, remove }: { one: J
       </summary>
       <p className="meta">{t.taken(entry.at)}</p>
       <RawList raw={entry} />
-      <button type="button" className="btn danger" onClick={remove}>
+      <button type="button" className="btn danger" onClick={() => setAsking(true)}>
         {t.remove}
       </button>
+      {asking && <Confirm words={text.measure.removeAsk(entry.at)} act={remove} close={() => setAsking(false)} />}
     </details>
   );
 }

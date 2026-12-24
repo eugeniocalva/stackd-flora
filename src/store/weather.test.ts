@@ -62,7 +62,7 @@ describe('your plants', () => {
   test('cold only counts for plants at home that stand outside', async () => {
     Object.assign(pretend, { sky: 'frost' });
     await inMilan();
-    const cold = (one: Garden) => dangersNow(one, TODAY).map(({ kind, on, degrees, plants }) => [kind, on, degrees, plants.map(({ name }) => name)]);
+    const cold = (one: Garden) => dangersNow(one, new Date()).map(({ kind, on, degrees, plants }) => [kind, on, degrees, plants.map(({ name }) => name)]);
     expect(cold(garden())).toEqual([['cold', TODAY, -3, ['Monstera', 'Olive']]]); // the coldest hour is tomorrow at five
     expect(cold(garden({ coldOk: -3 }))).toEqual([['cold', TODAY, -3, ['Olive']]]);
     expect(cold(garden({ spot: 'in' }))).toEqual([['cold', TODAY, -3, ['Olive']]]);
@@ -79,6 +79,17 @@ describe('your plants', () => {
     expect(weathered(now, 'Monstera', garden({ checks }))).toEqual({ ...now, weathered: true });
     expect(weathered(now, 'Monstera', garden({ checks }, false))).toEqual(now);
     expect(weathered({ ...now, on: '2026-07-05' }, 'Monstera', garden({ checks }))).not.toHaveProperty('weathered'); // before the rain
+    // The mark goes when the check moves to a day without rain, and stays when only the answer changes.
+    const marked = { ...now, weathered: true as const };
+    const there = garden({ checks: [...checks, marked] });
+    expect(weathered({ ...marked, on: '2026-07-05' }, 'Monstera', there)).not.toHaveProperty('weathered');
+    expect(weathered({ ...marked, found: 'dry' }, 'Monstera', garden({ checks: [marked] }, false))).toEqual({ ...marked, found: 'dry' });
+  });
+  test('what happened before it came back to you does not count', () => {
+    const checks = [{ id: 'a', on: '2026-07-01', found: 'dry' as const }];
+    const look = (more: object) => lookOf(garden({ checks, ...more }).plants[0], garden({ checks, ...more }), TODAY);
+    expect(look({ gotOn: '2026-07-01' }).watered).toBe('2026-07-01');
+    expect(look({ gotOn: TODAY })).toMatchObject({ on: TODAY, watered: undefined });
   });
   test('says which plants are too cold to live there now', async () => {
     Object.assign(pretend, { sky: 'frost' });

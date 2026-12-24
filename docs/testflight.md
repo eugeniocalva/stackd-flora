@@ -1,13 +1,15 @@
 # Flora on your iPhone
 
 Flora is built on GitHub's Macs, because Apple's tools do not run on Windows. The app compiles there
-and opens on a simulated iPhone. No build has gone to TestFlight yet: that needs steps 2 to 4.
+and opens on a simulated iPhone. The first build, 0.1.0 (3), went to TestFlight on 23 December 2026.
 
 - Name under the icon: **Flora**
 - Bundle ID: `com.stackd.flora`, permanent once a build is uploaded
 - Version: `version` in `package.json`. The build number is the number of the workflow run
 
 ## Once
+
+All done. This is how it was set up.
 
 1. **GitHub repository.** Done: [eugeniocalva/stackd-flora](https://github.com/eugeniocalva/stackd-flora).
    Two checks there need nothing from Apple: *Check* runs all tests on every push. *iPhone* runs when
@@ -35,7 +37,7 @@ and opens on a simulated iPhone. No build has gone to TestFlight yet: that needs
 1. Actions > iOS to TestFlight > Run workflow, with **upload** off. It builds, signs and checks
    the app, and sends nothing to TestFlight.
 2. If that is green, run it again with **upload** on. The build shows up in App Store Connect >
-   TestFlight within the hour. Add yourself to an internal group there once.
+   TestFlight within the hour. An internal group with automatic distribution gets it by itself.
 
 If a run stops after 15 minutes with "The job was not acquired by Runner", GitHub had no free Mac.
 Nothing was built and nothing is wrong with the app: open the run and choose Re-run jobs. In December

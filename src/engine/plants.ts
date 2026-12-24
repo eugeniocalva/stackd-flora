@@ -51,6 +51,8 @@ export interface Spot {
   outdoors: boolean;
   /** Outdoors only: whether rain reaches the pots. Missing until you say so. */
   rain?: boolean;
+  /** When you last said it is indoors or outdoors after all. What Flora learned here before no longer counts. */
+  since?: Day;
   /** In the order they were taken. */
   readings?: Measured[];
 }
@@ -154,7 +156,9 @@ export function withPlant({ plants, spots }: Garden, plant: Plant, today: Day): 
     // A plan ends with the plant.
     const how = plant.end?.why === 'died' ? 'lost' : 'stopped';
     const rescues = plant.status === 'home' ? one.rescues : one.rescues?.map((rescue) => (rescue.end ? rescue : { ...rescue, end: { on: today, how } as const }));
-    const movedOn = hasMoved(one, plant) ? today : one.movedOn;
+    // One that was with someone else starts again too, unless you only corrected a mistake of today.
+    const isBack = one.status === 'past' && plant.status === 'home' && one.end?.on !== today;
+    const movedOn = isBack || hasMoved(one, plant) ? today : one.movedOn;
     return { ...plant, photos, cover, checks, fine, rescues, ...(movedOn && { movedOn }) };
   };
   return { spots, plants: there ? plants.map((one) => (one.id === plant.id ? update(one) : one)) : [...plants, plant] };
@@ -187,9 +191,13 @@ const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().t
 export const spotCalled = (name: string, spots: Spot[]): Spot | undefined => spots.find((spot) => sameName(spot.name, name));
 
 /** Adds a spot, or replaces the one with the same id. That one keeps its readings. */
-export function withSpot({ plants, spots }: Garden, spot: Spot): Garden {
+export function withSpot({ plants, spots }: Garden, spot: Spot, today?: Day): Garden {
   const there = spots.some((one) => one.id === spot.id);
-  return { plants, spots: there ? spots.map((one) => (one.id === spot.id ? { ...spot, readings: one.readings } : one)) : [...spots, spot] };
+  const update = (one: Spot): Spot => {
+    const since = today && one.outdoors !== spot.outdoors ? today : one.since;
+    return { ...spot, readings: one.readings, ...(since && { since }) };
+  };
+  return { plants, spots: there ? spots.map((one) => (one.id === spot.id ? update(one) : one)) : [...spots, spot] };
 }
 
 const changeReadings = ({ plants, spots }: Garden, id: string, change: (readings: Measured[]) => Measured[]): Garden => ({
@@ -209,6 +217,9 @@ export const withoutSpot = ({ plants, spots }: Garden, id: string): Garden => ({
 export const newestFirst = (photos: Photo[]): Photo[] => photos.toReversed().sort((a, b) => b.on.localeCompare(a.on));
 
 export const coverOf = (plant: Pick<Plant, 'photos' | 'cover'>): Photo | undefined => plant.photos.find((photo) => photo.id === plant.cover) ?? newestFirst(plant.photos)[0];
+
+/** No name is longer, also when it comes from a search. */
+export const LONGEST_NAME = 80;
 
 /** A plant that is not past has no end, and one that is not at home has no spot or pot. */
 export function tidy(plant: Plant, today: Day): Plant {

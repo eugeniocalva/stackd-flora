@@ -5,7 +5,7 @@ import { BackupError, firstLine, lastLine, looksRight, photoLine, readFirst, rea
 import type { Entry } from '../engine/experiment.ts';
 import type { Day, Garden, Photo } from '../engine/plants.ts';
 import { shareFile } from '../native/share.ts';
-import { changeGarden, gardenNow } from './garden.ts';
+import { gardenNow, replaceGarden } from './garden.ts';
 import { readLog, writeLog } from './lightLog.ts';
 import { dropPhotos, photoFile, putPhoto } from './photos.ts';
 
@@ -90,7 +90,8 @@ export async function checkBackup(file: Blob): Promise<Checked> {
 
 /** Everything in the app makes way for what is in the backup. When it fails, the app stays as it was. */
 export async function restoreBackup({ file, garden, log }: Checked): Promise<void> {
-  const before = photosIn(gardenNow().garden!);
+  const now = gardenNow().garden;
+  const before = now ? photosIn(now) : [];
   const had = new Set(before.map(({ id }) => id));
   const wanted = new Map(photosIn(garden).map((photo) => [photo.id, photo]));
   const written: Photo[] = [];
@@ -101,9 +102,9 @@ export async function restoreBackup({ file, garden, log }: Checked): Promise<voi
       written.push(photo);
       await putPhoto(one);
     }
-    await changeGarden(() => garden);
+    await replaceGarden(garden);
   } catch (error) {
-    await dropPhotos(written);
+    if (now) await dropPhotos(written); // plants we cannot read may still need theirs
     throw error;
   }
   void dropPhotos(before.filter(({ id }) => !wanted.has(id)));

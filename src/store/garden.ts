@@ -53,9 +53,22 @@ export function keepGarden(files: Files) {
       last = done.catch(() => {});
       return done;
     },
+    /** For a backup. The only way to save over plants that cannot be read, and then in both files, so no old one comes back. */
+    replace(garden: Garden): Promise<void> {
+      const done = Promise.resolve(last).then(async () => {
+        if (state.fault === 'newer' || (!state.garden && !state.fault)) throw new Error('The plants are not open');
+        const lost = !state.garden;
+        await save(files, number + 1, garden);
+        number++;
+        if (lost) await save(files, number + 1, garden).then(() => number++, () => {}); // the first one is enough
+        show({ garden });
+      });
+      last = done.catch(() => {});
+      return done;
+    },
   };
 }
 
 const kept = keepGarden(gardenFiles);
-export const { change: changeGarden, retry: retryGarden, opened: openedGarden, watch: watchGarden, state: gardenNow } = kept;
+export const { change: changeGarden, replace: replaceGarden, retry: retryGarden, opened: openedGarden, watch: watchGarden, state: gardenNow } = kept;
 export const useGarden = (): GardenState => useSyncExternalStore(kept.watch, kept.state);

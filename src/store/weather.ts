@@ -43,7 +43,7 @@ export async function refreshWeather(anyway = false) {
   if (!anyway && age >= 0 && age < FRESH) return;
   show({ ...state, fault: undefined, loading: true });
   const next = await weatherFor(place, now).then(
-    ({ hours, source }) => ({ got: { at: now.toISOString(), days: daysOf(hours, now), source } }),
+    ({ hours, source }) => ({ got: { at: now.toISOString(), days: daysOf(hours, now, place.longitude), source } }),
     (error: unknown) => ({ fault: faultOf(error) }),
   );
   if (state?.place !== place) return; // you chose another one meanwhile

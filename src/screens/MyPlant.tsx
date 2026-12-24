@@ -1,4 +1,4 @@
-import { BookOpen, ChevronRight, Droplet, ImagePlus, PawPrint, Pencil, Thermometer } from 'lucide-react';
+import { BookOpen, ChevronRight, Droplet, ImageOff, ImagePlus, PawPrint, Pencil, Thermometer } from 'lucide-react';
 import { useState } from 'react';
 import { bandOf, fitOf } from '../engine/light.ts';
 import { changePlant, dayOf, newestFirst, type Day, type Garden, type Photo, type Plant, type Spot } from '../engine/plants.ts';
@@ -60,7 +60,10 @@ export function MyPlant({ garden, plant, back, open }: Props) {
     }
   }
   /** Coming home it needs a spot and a pot, and leaving it needs a reason, so both open the form. */
-  const home = () => setEditing({ ...plant, status: 'home', gotOn: plant.gotOn ?? today });
+  const home = () => {
+    const isBack = plant.status === 'past' && plant.end?.on !== today; // not when "I no longer have it" was a mistake
+    setEditing({ ...plant, status: 'home', gotOn: isBack ? today : (plant.gotOn ?? today) });
+  };
 
   const species = plant.species === plant.name ? undefined : plant.species;
   const facts = t.collectorFacts(plant);
@@ -178,7 +181,14 @@ function Shot({ plant, photo, open }: { plant: Plant; photo: Photo; open: () => 
   const src = usePhoto(`${photo.id}-small`);
   return (
     <button type="button" className="shot" onClick={open}>
-      <img src={src || undefined} alt={text.photo.of(plant.name, photo.on)} decoding="async" />
+      {src === '' ? (
+        <span className="gone" role="img" aria-label={`${text.photo.of(plant.name, photo.on)}. ${text.photo.gone}`}>
+          <ImageOff aria-hidden />
+          {text.photo.goneShort}
+        </span>
+      ) : (
+        <img src={src} alt={text.photo.of(plant.name, photo.on)} decoding="async" />
+      )}
       <span className="meta" aria-hidden>
         {text.photo.day(photo.on)}
       </span>

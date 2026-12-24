@@ -9,6 +9,8 @@ import { CAUSES, LOSSES } from './symptoms.ts';
 /** Raise this when older versions of Flora could not make sense of the file any more. */
 export const BACKUP = 1;
 const APP = 'stackd-flora';
+/** The most letters in one line of text. */
+const LINE = 500;
 
 export interface Backup {
   on: Day;
@@ -32,7 +34,14 @@ export class BackupError extends Error {
 
 // ---- Writing
 
-export const firstLine = ({ on, garden, log }: Backup): string => JSON.stringify({ app: APP, format: BACKUP, on, garden, log });
+/** One name that is too long, or a number that is none, must not cost you the backup of everything else. */
+export const firstLine = ({ on, garden: { plants, spots }, log }: Backup): string => {
+  const garden = {
+    plants: plants.map((plant) => ({ ...plant, name: plant.name.slice(0, LINE) })),
+    spots: spots.map((spot) => ({ ...spot, readings: spot.readings?.filter(({ lux }) => Number.isFinite(lux)) })),
+  };
+  return JSON.stringify({ app: APP, format: BACKUP, on, garden, log: log.filter((one) => Number.isFinite(one.lux) && Number.isFinite(one.meter)) });
+};
 export const photoLine = ({ id, large, small }: PhotoFile): string => JSON.stringify({ id, large, small });
 export const lastLine = (photos: number): string => JSON.stringify({ end: photos });
 
@@ -91,7 +100,7 @@ const moment: Read<string> = (value) => {
   must(!Number.isNaN(Date.parse(at)));
   return at;
 };
-const line = words(500);
+const line = words(LINE);
 const lux = count(0, 1_000_000);
 
 const photo = shape<Photo>({ id, on: day });
@@ -128,7 +137,7 @@ const plant = shape<Plant>({
   cuttings: [count(0, 100_000)],
   end: [shape<NonNullable<Plant['end']>>({ why: oneOf(ENDS), on: day, cause: [oneOf(LOSSES)] })],
 });
-const spot = shape<Spot>({ id, name: line, outdoors: yesNo, rain: [yesNo], readings: [listOf(shape<Measured>({ id, at: moment, lux }))] });
+const spot = shape<Spot>({ id, name: line, outdoors: yesNo, rain: [yesNo], since: [day], readings: [listOf(shape<Measured>({ id, at: moment, lux }))] });
 const garden = shape<Garden>({ plants: listOf(plant), spots: listOf(spot) });
 const any = count(-1e12, 1e12);
 const entry = shape<Entry>({

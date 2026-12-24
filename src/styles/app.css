@@ -172,6 +172,33 @@ h2 {
 .links > * + * {
   border-top: 1px solid var(--color-border);
 }
+/* Large text leaves too little room beside a name for a verdict, so it goes below, and whole words stay whole.
+   The width counts in the size of the text: that is what rem means here too. */
+.card.rows {
+  container-type: inline-size;
+}
+@container (max-width: 19rem) {
+  .row:has(> .verdict) {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+  }
+  .row > .verdict {
+    grid-area: 2 / 2;
+  }
+  .row:has(> .verdict) > :first-child,
+  .row:has(> .verdict) > .chev:last-child {
+    grid-row: 1 / 3;
+  }
+}
+@container (max-width: 15rem) {
+  .row {
+    gap: var(--space-2);
+  }
+  /* It only says that the row can be tapped. */
+  button.row > .chev:last-child {
+    display: none;
+  }
+}
 /* A row that opens something lights up from edge to edge of its card. */
 .rows:has(button) {
   overflow: hidden;
@@ -273,6 +300,7 @@ img.tile {
 }
 .split {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
@@ -498,6 +526,12 @@ form .btn.primary {
 .shown .btn {
   width: auto;
 }
+.shown:has(.main + .btn) {
+  flex-wrap: wrap;
+}
+.shown:has(.main + .btn) .main {
+  flex-basis: 8rem;
+}
 .field + .shown,
 .field + .picker {
   margin-top: var(--space-2);
@@ -685,6 +719,22 @@ article .label[tabindex] {
   display: block;
   object-fit: cover;
 }
+.shot .gone {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-1);
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-dim);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+.shot:focus-visible .gone {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
 .shot .meta {
   margin-top: var(--space-1);
   font-size: 0.75rem;
@@ -863,6 +913,13 @@ article .label[tabindex] {
   border-radius: var(--radius-md);
   background: var(--color-primary-bg);
   font-size: 0.875rem;
+}
+/* Clear of the buttons that stay at the top and the bottom of the screen. */
+.noted[tabindex] {
+  scroll-margin: 6rem;
+}
+[role='status']:has(> .noted) + .card {
+  margin-top: var(--space-3);
 }
 .noted svg {
   color: var(--color-primary);

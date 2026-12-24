@@ -156,3 +156,19 @@ describe('light and moves', () => {
     expect(withPlant(later, plant('Fern', { spot: 'k' }), TODAY).plants[0].movedOn).toBe('2026-10-01');
   });
 });
+
+describe('starting again', () => {
+  const past: Plant = { id: 'p', name: 'Fern', status: 'past', photos: [], gotOn: '2024-03-02', end: { why: 'given', on: '2026-10-01' }, checks: [{ id: 'c', on: '2024-04-01', found: 'dry' }] };
+  const back = (end: Plant['end']) => withPlant({ plants: [{ ...past, end }], spots: [] }, { ...past, status: 'home', gotOn: '2026-12-22' }, '2026-12-22').plants[0];
+  test('a plant that comes back does, unless you only corrected a mistake of today', () => {
+    expect(back(past.end)).toMatchObject({ status: 'home', movedOn: '2026-12-22' });
+    expect(back({ why: 'given', on: '2026-12-22' })).not.toHaveProperty('movedOn');
+  });
+  test('so do plants whose spot turns out to be outdoors', () => {
+    const spots = [{ id: 's', name: 'Balcony', outdoors: false }];
+    const outside = withSpot({ plants: [], spots }, { ...spots[0], outdoors: true }, '2026-12-22');
+    expect(outside.spots).toEqual([{ ...spots[0], outdoors: true, since: '2026-12-22' }]);
+    expect(withSpot(outside, { ...spots[0], outdoors: true, name: 'Terrace' }, '2026-12-30').spots[0]).toMatchObject({ name: 'Terrace', since: '2026-12-22' });
+    expect(withSpot({ plants: [], spots }, { ...spots[0], name: 'Hall' }, '2026-12-22').spots[0]).not.toHaveProperty('since');
+  });
+});
