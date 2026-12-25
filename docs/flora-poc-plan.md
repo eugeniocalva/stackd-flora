@@ -1,7 +1,7 @@
 # Stack'd Flora POC: plan
 
-Status: approved 2026-12-22. FL-0 to FL-7 are built, but not on a real iPhone yet, see
-section 8. The look is in [flora-look.html](flora-look.html) (four static screens, light and dark).
+Status: approved 2026-12-22. FL-0 to FL-7 are built and installed on the owner's iPhone, where
+most of it is still to be tried, see section 8. The look is in [flora-look.html](flora-look.html) (four static screens, light and dark).
 
 Stack'd Flora is an iPhone app that keeps indoor and balcony plants alive. You register
 your plants, measure the light where they stand, and get told which ones to check today.
@@ -382,8 +382,8 @@ checklist on the phone for camera, notifications and weather.
 - Text follows the size set on the iPhone, up to 160%. Beyond that, words no longer fit a small iPhone.
 - A simulated iPhone passed all three things that a browser cannot show (2026-12-23): a card and a whole
   backup for the share sheet, larger text, and the content policy. A real iPhone still has to.
-- The first build, 0.1.0 (3), went to TestFlight on 2026-12-23. Still to do: Flora on a real iPhone
-  ([what to look at](testflight.md#what-only-a-real-iphone-can-show)) and the two weeks.
+- The first build, 0.1.0 (3), went to TestFlight on 2026-12-23. Still to do: the rest of
+  [what only a real iPhone can show](testflight.md#what-only-a-real-iphone-can-show), and the two weeks.
 
 **Logo and opening (2026-12-23)**
 
@@ -451,9 +451,11 @@ checklist on the phone for camera, notifications and weather.
 - Names end at 80 letters. The place for the weather can be removed.
 - Security: no new requests, permissions or packages. A backup restored over plants that cannot be read
   goes through the same checks as any other, and plants of a newer Flora are never replaced.
-- 588 unit tests and 238 app tests pass on this PC, 50 of them new, only in Chromium. The iPhone's browser
-  engine and the simulated iPhone run on GitHub, after publishing. The build on TestFlight does not have
-  these fixes.
+- 588 unit tests and 119 app tests in each setup pass; 14 unit tests and 18 app tests are new. On GitHub
+  they pass in the iPhone's browser engine too, and the simulated iPhone kept a plant and its photo
+  after an update.
+- Build 0.1.0 (4) with these fixes went to TestFlight on 2026-12-25. The owner installed it over build 3:
+  their plants and photos were still there.
 
 **Security review for FL-7 (2026-12-23)**
 
