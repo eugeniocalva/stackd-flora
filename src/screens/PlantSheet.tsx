@@ -21,6 +21,7 @@ import { PlantPicture } from '../ui/PlantPicture.tsx';
 import { SearchField } from '../ui/SearchField.tsx';
 import { useToday } from '../ui/useToday.ts';
 import { GuideRows, NameRows, Nothing, STEP } from './Results.tsx';
+import { Recognised, RecogniseButton } from './Recognise.tsx';
 import { NO_SPOT, SpotFields, type SpotDraft } from './SpotSheet.tsx';
 
 const t = text.form;
@@ -28,6 +29,8 @@ const t = text.form;
 /** What a new plant starts with: nothing, a kind from the library, or the list you were looking at. */
 export interface Start {
   kind?: Kind;
+  /** The one it was recognised by. */
+  photo?: NewPhoto;
   status?: Status;
 }
 
@@ -50,7 +53,10 @@ export function PlantSheet({ garden, plant, start = {}, saved, deleted, close }:
   const [before, setBefore] = useState(draft); // what Cancel goes back to
   const [picking, setPicking] = useState(!draft);
   const [newSpot, setNewSpot] = useState<SpotDraft | undefined>(garden.spots.length ? undefined : NO_SPOT);
-  const [photo, setPhoto] = useState<NewPhoto>();
+  // Under a name of its own: the library still has this photo, and may give it to another plant.
+  const [given] = useState(() => start.photo && { ...start.photo, id: newId() });
+  const [photo, setPhoto] = useState(given);
+  const [seen, setSeen] = useState<NewPhoto[]>([]); // photos to recognise the plant by
   const [asking, setAsking] = useState<'discard' | 'delete'>();
   const [trouble, setTrouble] = useState<'name' | 'spot' | 'photo' | 'save'>();
   const [saving, setSaving] = useState(false);
@@ -58,17 +64,22 @@ export function PlantSheet({ garden, plant, start = {}, saved, deleted, close }:
   const title = useRef<HTMLHeadingElement>(null);
   const name = useRef<HTMLInputElement>(null);
   const top = useRef<HTMLDivElement>(null);
+  const looked = useRef(false); // back from recognising, you search
 
   // Another step, or something went wrong: both start at the top of the sheet.
   const failed = trouble === 'save';
+  const looking = picking && seen.length > 0;
   useEffect(() => {
     top.current!.parentElement!.scrollTo(0, 0);
-  }, [picking, failed]);
+  }, [picking, failed, looking]);
   useEffect(() => {
+    if (looking) title.current!.focus();
+    else if (picking && looked.current) top.current!.parentElement!.querySelector<HTMLElement>('[data-focus]')!.focus();
+    looked.current = looking;
     if (picking) return;
     if (name.current!.value) title.current!.focus();
     else name.current!.focus();
-  }, [picking]);
+  }, [picking, looking]);
 
   function pick(kind: Kind) {
     if (draft) {
@@ -83,10 +94,17 @@ export function PlantSheet({ garden, plant, start = {}, saved, deleted, close }:
     setPicking(false);
   }
 
+  /** The photo you recognised it by becomes its first one. */
+  function keepSeen() {
+    if (!photo || !draft) setPhoto(seen[0]); // one you chose in the form stays
+    setSeen([]);
+  }
+
   function cancel() {
     if (saving) return;
+    if (looking) return setSeen([]);
     if (picking && draft) return setPicking(false);
-    const changed = draft && (JSON.stringify(tidy(draft, today)) !== JSON.stringify(tidy(before!, today)) || newSpot?.name.trim() || photo);
+    const changed = photo !== given || (draft && (JSON.stringify(tidy(draft, today)) !== JSON.stringify(tidy(before!, today)) || newSpot?.name.trim()));
     if (changed) setAsking('discard');
     else close();
   }
@@ -133,12 +151,12 @@ export function PlantSheet({ garden, plant, start = {}, saved, deleted, close }:
     }
   }
 
-  const words = picking && draft ? t.kind : plant ? t.edit : t.add;
+  const words = looking ? text.recognise.title : picking && draft ? t.kind : plant ? t.edit : t.add;
   return (
     <Dialog className="sheet tall" label={words} onClose={cancel}>
       <header className="bar">
         <button type="button" className="btn bare" onClick={cancel}>
-          {picking && draft ? text.back : t.cancel}
+          {looking || (picking && draft) ? text.back : t.cancel}
         </button>
         <h2 className="name" ref={title} tabIndex={-1}>
           {words}
@@ -151,8 +169,27 @@ export function PlantSheet({ garden, plant, start = {}, saved, deleted, close }:
       </header>
       <div ref={top} />
       {failed && <Alert words={t.notSaved} />}
-      {picking ? (
-        <Picker pick={pick} />
+      {looking ? (
+        <Recognised
+          photos={seen}
+          add={(one) => setSeen([...seen, one])}
+          pick={(found) => {
+            keepSeen();
+            pick(kindOf(found));
+          }}
+          none={keepSeen}
+        />
+      ) : picking ? (
+        <>
+          {!plant && <RecogniseButton add={(one) => setSeen([one])} />}
+          {!draft && photo && (
+            <div className="shown kept">
+              <img className="tile" src={photo.small} alt={text.recognise.yours(1, 1)} />
+              <p className="meta">{text.recognise.kept}</p>
+            </div>
+          )}
+          <Picker pick={pick} />
+        </>
       ) : (
         <Form
           draft={draft!}

@@ -29,7 +29,7 @@ water by the calendar [2].
 | D2 | React, TypeScript and Capacitor, like Stack'd Trip. A small Swift plugin does light and weather |
 | D3 | Plant data: about 150 care guides we write, plus open-data names that take their care from their genus |
 | D4 | Collection, wishlist, ordered and past plants, with share cards. No accounts and no server |
-| D5 | No photo AI. Finding a problem works by rules on the phone |
+| D5 | No photo AI. Finding a problem works by rules on the phone. Changed on 2026-12-25: Flora will [recognise plants by photo](photo-recognition-plan.md), on the phone only |
 | D6 | For everyday owners. Collector fields are optional and out of the way |
 | D7 | Indoor and balcony plants. Each spot is marked indoor or outdoor |
 

@@ -61,7 +61,7 @@ export default function App() {
         {tab === 'today' && <Today trail={today} change={setToday} add={() => add({ status: 'home' })} />}
         {tab === 'plants' && <Plants view={plants} change={(part) => setPlants((view) => ({ ...view, ...part }))} add={(status) => add({ status })} />}
         {tab === 'light' && <Light trail={light} change={setLight} />}
-        {tab === 'library' && <Library view={library} change={(part) => setLibrary((view) => ({ ...view, ...part }))} add={(kind) => add({ kind })} />}
+        {tab === 'library' && <Library view={library} change={(part) => setLibrary((view) => ({ ...view, ...part }))} add={(kind, photo) => add({ kind, photo })} />}
       </main>
       <TabBar tab={tab} go={go} add={() => add({})} />
       {adding && garden && <PlantSheet garden={garden} start={adding} saved={added} close={() => setAdding(undefined)} />}

@@ -75,6 +75,13 @@ Your plants:
   they are: seen on 25 December 2026, from build 3 to build 4.
 - Adding a plant with its name, spot and pot takes under 30 seconds. Please time one.
 
+Recognising plants, in a build that has it:
+
+- **+ > Recognise by photo** asks: take a photo or choose one. The suggestions come within 2 seconds.
+- Try each of your plants. Tell me which ones are not among the suggestions, and what Flora said instead.
+- With the iPhone in Airplane Mode it works the same.
+- **Library > Recognise by photo** names a plant without adding it.
+
 Checks and the reminder:
 
 - **Remind me** makes the iPhone ask once. After "Don't Allow", Flora says where to switch it on.

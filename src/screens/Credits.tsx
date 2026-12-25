@@ -22,6 +22,13 @@ export function Credits({ back }: { back: () => void }) {
       <ul className="card links">
         <OutLink href="https://www.wikidata.org/" name="Wikidata" more={t.wikidata} />
       </ul>
+      <h2 className="label">{t.recognise}</h2>
+      <p className="note under">{t.recogniseMore}</p>
+      <ul className="card links">
+        <OutLink href="https://huggingface.co/brunopaiva15/iris" name="Iris 9" more={t.model} />
+        <OutLink href="https://github.com/eugeniocalva/stackd-flora/blob/main/tools/examples.json" name={t.examplesName} more={t.examples} />
+        <OutLink href="https://github.com/google-ai-edge/LiteRT" name="LiteRT" more={t.engine} />
+      </ul>
       <h2 className="label">{t.photos}</h2>
       <p className="note under">{t.photosMore}</p>
       <ul className="card links">

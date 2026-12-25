@@ -5,6 +5,11 @@ plants.tflite and names.json
   Changed for Flora: the model takes exactly one photo, and hands over what it sees instead of names.
   The app works out the names from the same weights. names.json holds the names in the model's order.
 
+taught.json
+  Eleven plants Flora taught the model, from photos on iNaturalist and Wikimedia Commons under CC0 and CC BY.
+  It holds numbers worked out from those photos, and no photo. Who took them, and where they are:
+  tools/examples.json in https://github.com/eugeniocalva/stackd-flora
+
 litert_wasm_compat_internal.js and litert_wasm_compat_internal.wasm
   LiteRT, by Google, https://github.com/google-ai-edge/LiteRT, unchanged
   Apache License, Version 2.0, https://www.apache.org/licenses/LICENSE-2.0

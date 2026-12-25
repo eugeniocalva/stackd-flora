@@ -605,6 +605,44 @@ form .btn.primary {
   color: var(--text-secondary);
 }
 
+/* What plant is this? */
+.recognise {
+  margin-top: var(--space-5);
+}
+.recognise + .search {
+  margin-top: var(--space-3);
+}
+.seen {
+  display: flex;
+  gap: var(--space-2);
+}
+.seen img {
+  width: 112px;
+  min-width: 0;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-dim);
+  object-fit: cover;
+}
+article .seen {
+  margin-top: var(--space-4);
+}
+/* Large enough to compare with your photo. */
+.matches .tile {
+  width: 96px;
+  height: 96px;
+}
+.matches .tile.drawn svg {
+  width: 56px;
+  height: 56px;
+}
+.after {
+  margin-top: var(--space-5);
+}
+.kept {
+  margin: var(--space-3) 0;
+}
+
 /* A page: Back stays in reach, over the photo and while you scroll */
 article {
   isolation: isolate;
@@ -1213,6 +1251,12 @@ body:has(dialog[open]) {
 }
 .sheet .search {
   margin-top: 0;
+}
+.sheet .recognise {
+  margin-top: 0;
+}
+.sheet .recognise + .search {
+  margin-top: var(--space-3);
 }
 .sheet::backdrop {
   background: rgba(10, 20, 14, 0.5);

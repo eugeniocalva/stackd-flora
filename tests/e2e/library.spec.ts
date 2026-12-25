@@ -112,7 +112,7 @@ test('says where every fact comes from, and takes a report of a mistake', async 
 
 test('credits every photo and links to its licence', async ({ page }) => {
   await page.getByRole('button', { name: 'Photos and sources' }).click();
-  await expect(page.locator('.links').nth(2).getByRole('link')).toHaveCount(150);
+  await expect(page.locator('.links').nth(3).getByRole('link')).toHaveCount(150);
   await expect(page.getByRole('link', { name: 'CC BY-SA 4.0', exact: true })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-sa/4.0/');
   await back(page);
   await expect(page.getByRole('button', { name: 'Photos and sources' })).toBeFocused();

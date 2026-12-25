@@ -3,14 +3,18 @@ import { GUIDES } from '../library/guides.ts';
 import { FILTERS, type Filter } from '../library/library.ts';
 import { findGuides, findNames, NAME_COUNT, type Name } from '../library/search.ts';
 import type { Guide } from '../library/types.ts';
+import type { NewPhoto } from '../store/photos.ts';
 import { text } from '../text/en.ts';
 import { SearchField } from '../ui/SearchField.tsx';
 import { walk, type Trail } from '../ui/trail.ts';
 import { Credits } from './Credits.tsx';
+import { Page } from './Page.tsx';
 import { GuidePage, NamePage } from './PlantPage.tsx';
+import { Recognised, RecogniseButton } from './Recognise.tsx';
 import { GuideRows, idOf, NameRows, Nothing, STEP } from './Results.tsx';
 
-type Opened = Guide | Name | 'credits';
+/** With photos it is the page that recognises them. */
+type Opened = Guide | Name | 'credits' | { photos: NewPhoto[] };
 
 export interface LibraryView {
   query: string;
@@ -24,8 +28,8 @@ export const LIBRARY_START: LibraryView = { query: '', filters: [], shown: STEP,
 interface Props {
   view: LibraryView;
   change: (part: Partial<LibraryView>) => void;
-  /** Puts a plant among your own. */
-  add: (kind: Kind) => void;
+  /** Puts a plant among your own, with the photo you recognised it by. */
+  add: (kind: Kind, photo?: NewPhoto) => void;
 }
 
 /** The app keeps the view, so a search is still there after a look at another tab. */
@@ -33,13 +37,24 @@ export function Library({ view, change, add }: Props) {
   const { open, back } = walk<Opened>(
     view.trail,
     (trail) => change({ trail }),
-    (page) => (page === 'credits' ? page : idOf(page)),
+    (page) => (page === 'credits' ? page : 'photos' in page ? 'photo' : idOf(page)),
   );
   const page = view.trail.at(-1)?.page;
   if (!page) return <List view={view} change={change} add={add} open={open} />;
   if (page === 'credits') return <Credits back={back} />;
-  if ('genus' in page) return <NamePage key={page.name} plant={page} back={back} open={open} add={add} />;
-  return <GuidePage key={page.id} guide={page} back={back} add={add} />;
+  if ('photos' in page) {
+    const { photos } = page;
+    const another = (photo: NewPhoto) => change({ trail: view.trail.with(-1, { ...view.trail.at(-1)!, page: { photos: [...photos, photo] } }) });
+    return (
+      <Page title={text.recognise.title} back={back}>
+        <Recognised photos={photos} add={another} pick={open} none={back} />
+      </Page>
+    );
+  }
+  const [photo] = view.trail.flatMap(({ page }) => (typeof page === 'object' && 'photos' in page ? page.photos : []));
+  const addIt = (kind: Kind) => add(kind, photo);
+  if ('genus' in page) return <NamePage key={page.name} plant={page} back={back} open={open} add={addIt} />;
+  return <GuidePage key={page.id} guide={page} back={back} add={addIt} />;
 }
 
 function List({ view: { query, filters, shown }, change, add, open }: Props & { open: (page: Opened) => void }) {
@@ -54,6 +69,7 @@ function List({ view: { query, filters, shown }, change, add, open }: Props & { 
       <p className="sub" role="status">
         {typed || filters.length ? t.found(guides.length, names.length) : t.holds(NAME_COUNT, GUIDES.length)}
       </p>
+      <RecogniseButton add={(photo) => open({ photos: [photo] })} />
       <SearchField query={query} search={search} />
       <div className="chips">
         {(Object.keys(FILTERS) as Filter[]).map((filter) => {

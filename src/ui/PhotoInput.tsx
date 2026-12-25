@@ -5,6 +5,8 @@ import { text } from '../text/en.ts';
 
 interface Props {
   className: string;
+  /** What VoiceOver calls it. */
+  label?: string;
   today: Day;
   /** Several at once, for a plant with a past. */
   multiple?: boolean;
@@ -13,11 +15,13 @@ interface Props {
   failed: (failed: boolean) => void;
   /** Opening a large photo takes a moment. */
   opening?: (busy: boolean) => void;
+  /** The page it leads to, so Back can find it again. */
+  opens?: string;
   children: ReactNode;
 }
 
 /** The iPhone itself asks: take a photo, or choose one. So Flora never sees your photo library. */
-export function PhotoInput({ className, today, multiple, add, failed, opening, children }: Props) {
+export function PhotoInput({ className, label = text.photo.add, today, multiple, add, failed, opening, opens, children }: Props) {
   const [busy, setBusy] = useState(false);
   async function read(files: File[]) {
     if (!files.length) return;
@@ -38,7 +42,8 @@ export function PhotoInput({ className, today, multiple, add, failed, opening, c
         accept="image/*"
         multiple={multiple}
         disabled={busy}
-        aria-label={text.photo.add}
+        aria-label={label}
+        data-opens={opens}
         onChange={(event) => {
           void read([...event.target.files!]);
           event.target.value = ''; // so the same photo can be chosen again

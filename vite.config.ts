@@ -41,7 +41,7 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 1500,
     rolldownOptions: {
-      // Recognising plants has no screen yet, so nothing in the app loads it. The tests do, by this name.
+      // The app loads this only when someone recognises a plant. The tests load it by this name.
       input: { index: 'index.html', recognise: 'src/native/recognise.ts' },
       preserveEntrySignatures: 'exports-only',
       output: { entryFileNames: (file) => (file.name === 'recognise' ? 'recognise/eye.js' : 'assets/[name]-[hash].js') },

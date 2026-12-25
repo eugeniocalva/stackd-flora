@@ -29,7 +29,7 @@
 	     photo of a plant. iOS ends the app at the first camera request without
 	     this text. Choosing a photo you already have needs no permission. -->
 	<key>NSCameraUsageDescription</key>
-	<string>Flora measures light through the camera, without saving a picture, and takes the plant photos you ask for.</string>
+	<string>Flora measures light through the camera, without saving a picture, and takes the plant photos you ask for, also to recognise a plant.</string>
 	<!-- "Save Image" in the share sheet, after Share a card. iOS ends the app
 	     there without this text. It allows adding only, not looking. -->
 	<key>NSPhotoLibraryAddUsageDescription</key>

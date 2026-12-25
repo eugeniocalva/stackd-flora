@@ -54,12 +54,24 @@ output = model.SignatureDefs(0).Outputs(0)
 struct.pack_into('<I', data, output._tab.Pos + output._tab.Offset(6), seen)
 
 labels = (source / 'labels.txt').read_text().split()
-species = json.loads((source / 'model.json').read_text(encoding='utf-8'))['species']
+about = json.loads((source / 'model.json').read_text(encoding='utf-8'))
+species, indoor = about['species'], set(about['masks']['indoor'])
 assert len(labels) == count
 target.mkdir(parents=True, exist_ok=True)
 (target / 'plants.tflite').write_bytes(data)
 (target / 'names.json').write_text(
-    json.dumps({'width': width, 'weights': weights, 'bias': bias, 'names': [species[one] for one in labels]}, ensure_ascii=False, indent=0) + '\n',
+    json.dumps(
+        {
+            'width': width,
+            'weights': weights,
+            'bias': bias,
+            'indoor': ''.join('1' if one in indoor else '0' for one in labels),
+            'names': [species[one] for one in labels],
+        },
+        ensure_ascii=False,
+        indent=0,
+    )
+    + '\n',
     encoding='utf-8',
     newline='\n',
 )

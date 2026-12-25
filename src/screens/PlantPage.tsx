@@ -2,6 +2,7 @@ import { Bug, ChevronDown, Droplet, Droplets, FlaskConical, PawPrint, Plus, Shov
 import type { Kind } from '../engine/plants.ts';
 import { careOfGenus, kindOf, relatives } from '../library/library.ts';
 import { CREDITS, photoOf } from '../library/photos.ts';
+import { hasCare } from '../library/recognise.ts';
 import type { Name } from '../library/search.ts';
 import { SOURCES, sourcesOf, sourceUrl } from '../library/sources.ts';
 import type { Care, Guide, Pets } from '../library/types.ts';
@@ -39,10 +40,20 @@ export const petsOfGenus = ({ pets }: Care) => (t.petsOfGenus as Partial<Record<
 
 /** A plant we only know by name, with the care of its genus. */
 export function NamePage({ plant, back, open, add }: { plant: Name; back: () => void; open: (guide: Guide) => void; add?: (kind: Kind) => void }) {
+  const scientific = <i lang="la">{plant.name}</i>;
+  if (!hasCare(plant.genus)) {
+    // Only a photo leads here: the search holds no such plants.
+    return (
+      <Page title={plant.common ?? scientific} back={back} picture={<NoPhoto />}>
+        {plant.common && <p className="sub">{scientific}</p>}
+        <p className="about">{text.recognise.noCareMore}</p>
+        {add && <AddButton add={() => add(kindOf(plant))} />}
+      </Page>
+    );
+  }
   const { care, like } = careOfGenus(plant.genus);
   const [title, more] = petsOfGenus(care);
   const guides = relatives(plant.genus);
-  const scientific = <i lang="la">{plant.name}</i>;
   return (
     <Page
       title={plant.common ?? scientific}
