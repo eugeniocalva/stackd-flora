@@ -1,10 +1,7 @@
 // Looks at a photo of a plant with a model that runs on the phone itself. The photo goes nowhere.
 import { loadAndCompile, loadLiteRt, Tensor, unloadLiteRt } from '@litertjs/core';
+import { framed, SIDE } from '../engine/shrink.ts';
 
-/** The side of the square the model looks at, and the two steps on the way there, as it was trained. */
-const SIDE = 320;
-const FIRST = 448;
-const THEN = 366;
 const FILES = '/recognise/';
 
 /** How the model was made: which names it knows, and where in its file the weights of each name are. */
@@ -65,27 +62,20 @@ export async function openEye(): Promise<Eye> {
   };
 }
 
-/** The middle of the photo, made smaller in the model's own steps. As red, green, blue from 0 to 255. */
+/**
+ * The middle of the photo, made smaller in the model's own steps. As red, green, blue from 0 to 255.
+ * Not left to the canvas: each browser makes a photo smaller in its own way, and that changed some answers.
+ */
 function squareOf(photo: HTMLImageElement): Float32Array {
   const { naturalWidth: width, naturalHeight: height } = photo;
   const side = Math.min(width, height);
-  const first = shrink(photo, (width - side) / 2, (height - side) / 2, side, Math.min(side, FIRST));
-  const then = shrink(first, 0, 0, first.width, THEN);
-  const edge = (THEN - SIDE) / 2;
-  const { data } = then.getContext('2d')!.getImageData(edge, edge, SIDE, SIDE);
-  for (const canvas of [first, then]) canvas.width = 0; // iOS counts them all against one limit until they are cleaned up
-  const colours = new Float32Array(SIDE * SIDE * 3);
-  for (let from = 0, to = 0; from < data.length; from += 4) for (let i = 0; i < 3; i++) colours[to++] = data[from + i];
-  return colours;
-}
-
-function shrink(from: CanvasImageSource, x: number, y: number, side: number, to: number): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = to;
-  const context = canvas.getContext('2d')!;
-  context.imageSmoothingQuality = 'high';
-  context.drawImage(from, x, y, side, side, 0, 0, to, to);
-  return canvas;
+  canvas.width = canvas.height = side;
+  const context = canvas.getContext('2d', { willReadFrequently: true })!;
+  context.drawImage(photo, Math.floor((width - side) / 2), Math.floor((height - side) / 2), side, side, 0, 0, side, side);
+  const { data } = context.getImageData(0, 0, side, side);
+  canvas.width = 0; // iOS counts them all against one limit until they are cleaned up
+  return framed(data, side);
 }
 
 /** Numbers of 16 bits, which iOS 17 cannot read by itself. */
