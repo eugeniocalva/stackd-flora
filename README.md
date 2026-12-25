@@ -11,6 +11,9 @@ there is no account.
 > (© 2019 The Manrope Project Authors), both under the
 > [SIL Open Font License](https://openfontlicense.org).
 >
+> The plant model in `public/recognise/` is Iris 9 by brunopaiva15, under CC BY 4.0, and it runs on Google's LiteRT, under
+> Apache 2.0. What we changed is in `public/recognise/LICENCES.txt`.
+>
 > The plant photos in `public/plants/` are not ours either. Each keeps its own Creative Commons
 > licence or is in the public domain. They were cropped and made smaller. Authors, licences and links
 > are in `src/library/photos.json`, and in the app under Library > Photos and sources. The plant names

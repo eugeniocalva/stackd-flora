@@ -1,7 +1,7 @@
 # Recognise a plant by photo: plan
 
-Status 2026-12-25: steps 1 to 3 are done, on the branch `photo-engine`. Nothing of it is on the main branch or on
-TestFlight yet. Step 4, the review, is next.
+Status 2026-12-25: all four steps are done, on the branch `photo-engine`. Nothing of it is on the main branch or on
+TestFlight yet. That is the owner's decision.
 
 Take or choose a photo, and Flora suggests up to three plants. You tap the right one. It works
 without internet, and the photo never leaves the iPhone.
@@ -110,8 +110,8 @@ examples and the mini monstera 8, so those two are the least certain. Cebu blue 
 |---|---|---|
 | **1 Prove it on the iPhone's engine** (done) | Engine and model in the app behind a test only. GitHub runs it in WebKit and on the simulated iPhone | The same photo gives the same plant as on this PC, in under 2 seconds |
 | **2 Teach and tune** (done) | More examples, the guides from P to Z, the limits for "Most likely" and "Not sure" | Section 6 |
-| **3 The screens** (done, the third test setup waits for GitHub) | Both places, second photo, nothing recognised, large text, light and dark, VoiceOver names | Whole flows pass in all three test setups |
-| **4 Review and hand over** | Security review, credits, notes, every test, pictures of each screen looked at | You try it at localhost:5190, then decide about publishing and a TestFlight build |
+| **3 The screens** (done) | Both places, second photo, nothing recognised, large text, light and dark, VoiceOver names | Whole flows pass in all three test setups |
+| **4 Review and hand over** (done, section 9) | Security review, credits, notes, every test, pictures of each screen looked at | You try it at localhost:5190, then decide about publishing and a TestFlight build |
 
 Step 1 comes first because it is the one thing this PC cannot show. It needs a branch on GitHub, so it needs a yes to
 publish that branch. If the engine does not run in WebKit, the fallback is to convert the model to Apple's Core ML and call
@@ -139,3 +139,24 @@ it from Flora's Swift plugin. That is more work, and I would come back to you be
 
 Diagnosing sick plants from a photo, varieties, recognising plants you already have, an online service such as Pl@ntNet,
 and learning from your corrections. Each can follow later.
+
+## 9. Security review (2026-12-25)
+
+Done by Claude, who also wrote the code. Nobody else has looked at it. No way in was found.
+
+| What | Result |
+|---|---|
+| Does a photo leave the phone? | No. In the finished build a look-up only asks for files of the app itself |
+| Does a look-up leave something behind? | No. What the app keeps is the same before and after, until you save the plant |
+| Where the photo was taken | Dropped before Flora looks at it, as with every photo in the app |
+| May the page now run foreign code? | No. WebAssembly is allowed, scripts from a text or from outside are not. Nothing was refused in the test |
+| Is the model the one we checked? | Yes. Made again from the original, whose fingerprint is in `tools/recognise.py`, it is the same to the byte |
+| The new package | LiteRT 2.6.0 by Google: signature valid, runs nothing when installed, no known flaws in what ships |
+| Names from the model | Shown as text only, never as code or as the name of a file |
+
+Found and fixed: the app named the software in it, but did not carry the texts of the licences, as MIT, ISC, Apache 2.0 and the
+font licence ask. The build now collects them from the packages, and stops when one is missing. They are in the app under
+**Photos and sources**.
+
+Still open: LiteRT itself contains other open software, and its package does not list it. Part of the legal advice before a
+paid launch.

@@ -13,3 +13,4 @@ taught.json
 litert_wasm_compat_internal.js and litert_wasm_compat_internal.wasm
   LiteRT, by Google, https://github.com/google-ai-edge/LiteRT, unchanged
   Apache License, Version 2.0, https://www.apache.org/licenses/LICENSE-2.0
+  The text comes with the app, in licences.txt.

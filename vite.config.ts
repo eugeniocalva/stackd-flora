@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { licences } from './tools/licences.ts';
 
 /**
  * The finished app may only load what is inside it. Should a text from a backup or a plant ever end up
@@ -34,8 +35,22 @@ const engine: Plugin = {
 const ENGINE = ['litert_wasm_compat_internal.js', 'litert_wasm_compat_internal.wasm'];
 const engineFile = (name: string) => readFileSync(new URL(`node_modules/@litertjs/core/wasm/${name}`, import.meta.url));
 
+/** A file with the licence texts, for the page Photos and sources. */
+const legal: Plugin = {
+  name: 'licences',
+  configureServer: (server) => {
+    server.middlewares.use('/licences.txt', (_, answer) => {
+      answer.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      answer.end(licences());
+    });
+  },
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'licences.txt', source: licences() });
+  },
+};
+
 export default defineConfig({
-  plugins: [react(), contentPolicy, engine],
+  plugins: [react(), contentPolicy, engine, legal],
   server: { port: 5190, strictPort: true },
   // Everything is on the phone already, so one big file loads as fast as many small ones.
   build: {

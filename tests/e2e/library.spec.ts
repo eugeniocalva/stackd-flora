@@ -114,6 +114,10 @@ test('credits every photo and links to its licence', async ({ page }) => {
   await page.getByRole('button', { name: 'Photos and sources' }).click();
   await expect(page.locator('.links').nth(3).getByRole('link')).toHaveCount(150);
   await expect(page.getByRole('link', { name: 'CC BY-SA 4.0', exact: true })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-sa/4.0/');
+  await page.getByText('Texts of the licences').click();
+  for (const words of ['react-dom', 'lucide-react', '@capacitor/core', '@litertjs/core', 'SIL OPEN FONT LICENSE', 'Apache License', 'Permission is hereby granted'])
+    await expect(page.locator('.legal')).toContainText(words);
+  await expectFits(page, 'licences');
   await back(page);
   await expect(page.getByRole('button', { name: 'Photos and sources' })).toBeFocused();
 });

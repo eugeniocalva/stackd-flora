@@ -529,6 +529,8 @@ export const text = {
     photos: 'Photos',
     photosMore: 'Cropped and made smaller for the app. Each keeps its own licence.',
     licences: 'Licences of the photos',
+    software: 'Software and fonts',
+    legal: 'Texts of the licences',
   },
 
   troubles: troubleWords,

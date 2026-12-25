@@ -515,6 +515,14 @@ form .btn.primary {
 .alert + .form {
   margin-top: var(--space-5);
 }
+/* As its makers wrote it, line by line. */
+.legal {
+  padding-bottom: var(--space-4);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .fold > .form {
   padding: var(--space-2) 0 var(--space-4);
 }

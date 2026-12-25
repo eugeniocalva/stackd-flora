@@ -1,3 +1,5 @@
+import { ChevronDown } from 'lucide-react';
+import { useState } from 'react';
 import { GUIDES } from '../library/guides.ts';
 import { CREDITS, licenceUrl } from '../library/photos.ts';
 import { SOURCES } from '../library/sources.ts';
@@ -9,6 +11,7 @@ const licences = [...new Set(Object.values(CREDITS).map((photo) => photo.licence
 
 export function Credits({ back }: { back: () => void }) {
   const t = text.credits;
+  const [legal, setLegal] = useState('');
   return (
     <Page title={t.title} back={back}>
       <p className="sub">{t.more}</p>
@@ -42,6 +45,14 @@ export function Credits({ back }: { back: () => void }) {
           <OutLink key={licence} href={licenceUrl(licence)!} name={licence} />
         ))}
       </ul>
+      <h2 className="label">{t.software}</h2>
+      <details className="card fold" onToggle={() => legal || void fetch('/licences.txt').then((file) => file.text()).then(setLegal)}>
+        <summary>
+          <span className="name">{t.legal}</span>
+          <ChevronDown className="chev" aria-hidden />
+        </summary>
+        <p className="legal">{legal}</p>
+      </details>
     </Page>
   );
 }

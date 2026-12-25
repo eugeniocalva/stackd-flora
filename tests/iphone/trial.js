@@ -67,7 +67,7 @@
     return said.join(', ');
   }
 
-  /** The names the model gives, how sure it is, and how long it takes. The app has no screen for this yet. */
+  /** The names the model gives, how sure it is, and how long it takes. */
   async function recognise() {
     const start = performance.now();
     const eye = await (await import('/recognise/eye.js')).openEye();
