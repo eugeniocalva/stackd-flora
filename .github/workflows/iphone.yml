@@ -112,6 +112,7 @@ jobs:
           done
 
       - name: Add a plant, then close, update and restart
+        timeout-minutes: 40 # GitHub keeps no log of a Mac that it lost, but it does of a step that ran out of time
         run: |
           APP="$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/App.app"
           . tests/iphone/trial.sh
