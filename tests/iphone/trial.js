@@ -1,6 +1,7 @@
 // Taps through the app on GitHub's pretend iPhone, because nothing else there can (.github/workflows/iphone.yml
 // puts it in the page; no other build has it). It only runs when the app is started with a step to do:
-// "added" adds a plant with a photo and notes that it got water, every other step expects to find that plant again.
+// "added" adds a plant with a photo and notes that it got water, every other step expects to find that plant again,
+// but "recognised" only asks the plant model what is on four photos of the library.
 // "restarted" is the last one: it also draws a card and saves a backup, which leaves the share sheet open.
 (async () => {
   const { Filesystem, PlantWeather, Preferences } = window.Capacitor.Plugins;
@@ -66,8 +67,26 @@
     return said.join(', ');
   }
 
-  let report;
-  try {
+  /** The names the model gives, how sure it is, and how long it takes. The app has no screen for this yet. */
+  async function recognise() {
+    const start = performance.now();
+    const eye = await (await import('/recognise/eye.js')).openEye();
+    const said = [`ready in ${Math.round(performance.now() - start)} ms`];
+    for (const [id, name] of [['zamioculcas-zamiifolia', 'Zamioculcas zamiifolia'], ['ficus-lyrata', 'Ficus lyrata'], ['pilea-peperomioides', 'Pilea peperomioides'], ['aloe-vera', 'Aloe vera']]) {
+      const photo = new Image();
+      photo.src = `/plants/${id}.webp`;
+      await photo.decode();
+      const before = performance.now();
+      const shares = eye.name(await eye.look(photo));
+      const best = shares.indexOf(Math.max(...shares));
+      said.push(`${eye.names[best]} ${shares[best].toFixed(3)} in ${Math.round(performance.now() - before)} ms`);
+      if (eye.names[best] !== name) throw new Error(`${name} was not recognised: ${said.join(', ')}`);
+    }
+    eye.close();
+    return said.join(', ');
+  }
+
+  async function tour() {
     await until('end of the opening', () => !document.getElementById('opening'));
     await tap('Plants');
     await until('list', () => document.querySelector('main h1')?.textContent === 'Your plants');
@@ -79,7 +98,7 @@
     const photo = await until('photo', () => [...document.querySelectorAll('img.hero')].find((one) => one.complete && one.naturalWidth && !one.src.includes('/plants/')));
     if (step === 'added') await tap('Dry, I watered it');
     await until('watering', () => document.body.innerText.includes('Watered, it was dry'));
-    report = `ok, photo ${photo.naturalWidth} x ${photo.naturalHeight} from ${photo.src.slice(0, 40)}`;
+    let report = `ok, photo ${photo.naturalWidth} x ${photo.naturalHeight} from ${photo.src.slice(0, 40)}`;
     if (step === 'added') {
       // This app is not signed by Apple, so Apple may refuse the weather. But the plugin has to answer.
       const now = Date.now();
@@ -108,7 +127,12 @@
       if (lines.length !== 4 || !lines[1].includes('"large":"/9j/')) throw new Error(`the backup is not whole: ${lines.length} lines, ${file.length} letters`);
       report += `, text ${size}, card ${card.naturalWidth} x ${card.naturalHeight}, backup of ${file.length} letters`;
     }
-    report += `, done after ${seconds()}`;
+    return `${report}, done after ${seconds()}`;
+  }
+
+  let report;
+  try {
+    report = step === 'recognised' ? `ok, ${await recognise()}` : await tour();
   } catch (error) {
     report = `failed: ${error.message}, page ${document.visibilityState}`; // iOS slows a hidden page down
   }

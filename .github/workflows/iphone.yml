@@ -15,6 +15,7 @@ on:
       - 'package-lock.json'
       - 'src/store/**'
       - 'src/native/**'
+      - 'public/recognise/**'
       - 'tests/iphone/**'
       - '.github/workflows/iphone.yml'
   workflow_dispatch:
@@ -124,6 +125,7 @@ jobs:
           }
           trial added
           ls -l "$DATA/Library/garden" "$DATA/Library/photos"
+          trial recognised
           trial closed
           xcrun simctl install "$DEVICE" "$APP"
           trial updated
