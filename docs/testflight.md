@@ -2,7 +2,8 @@
 
 Flora is built on GitHub's Macs, because Apple's tools do not run on Windows. The app compiles there
 and opens on a simulated iPhone. The first build, 0.1.0 (3), went to TestFlight on 23 December 2026,
-and 0.1.0 (4) on 25 December. 0.1.0 (5), the first that recognises plants by photo, followed the same day.
+and 0.1.0 (4) on 25 December. 0.1.0 (5), the first that recognises plants by photo, followed the same day,
+and 0.1.0 (6), with motion inside the app, on 28 December.
 
 - Name under the icon: **Flora**
 - Bundle ID: `com.stackd.flora`, permanent once a build is uploaded
@@ -72,7 +73,7 @@ Your plants:
   also several at once.
 - While you type, the keyboard does not cover the field, and **Save** stays in reach.
 - After a restart of the iPhone, your plants and photos are still there. After a new TestFlight build
-  they are: seen on 25 December 2026, from build 3 to build 4.
+  they are: seen on 25 December 2026 with build 4, and on 28 December with build 6.
 - Adding a plant with its name, spot and pot takes under 30 seconds. Please time one.
 
 Recognising plants, from build 5 on:

@@ -400,11 +400,14 @@ checklist on the phone for camera, notifications and weather.
   empty white card.
 - The fourth, a page that slides in from the right and back out again, was built with the browser's View
   Transitions and taken out again on 2026-12-28. In WebKit on GitHub 17 tests failed, nearly all
-  because the page process ended at a picture taken after a slide, and on the pretend iPhone adding a plant
-  never finished. The cause
-  is not known. It is in the history of the branch `motion` (8fc32a2). Pages change at once, as before.
+  because the page process ended at a picture taken after a slide. The cause is not known. It is in the
+  history of the branch `motion` (8fc32a2). Pages change at once, as before.
+- On the pretend iPhone, adding a plant twice gave no result for 40 minutes, once with the slide and once
+  without. The check now says how far the app is and what keeps the Mac busy. In the next run the Mac was
+  slow again while Flora was not open yet, and adding a plant took 15 seconds. So it was probably the Mac.
 - `src/ui/Dialog.tsx` slides the sheets, and `src/styles/app.css` has the rest. `tests/e2e/motion.spec.ts`
-  checks it. A real iPhone has not shown any of it yet.
+  checks it. It is on TestFlight since 2026-12-28, as 0.1.0 (6). The owner installed it that day, and
+  their plants and photos were still there. How it moves on a real iPhone is still to be seen.
 
 **Logo and opening (2026-12-23)**
 
