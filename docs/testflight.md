@@ -107,12 +107,12 @@ The opening:
 - In light, the green may be a touch stronger in the first moment. That comes from iOS and is known.
 - The icon looks right in Light, Dark and Tinted (touch and hold the Home Screen > Edit > Customize).
 
-Pages and sheets, in a build that has the motion of 2026-12-27:
+Motion, from build 6 on:
 
-- Open a plant and go back, several times and quickly. The page slides in from the right and out again,
-  the tab bar stands still, and nothing flashes. Try it with a long page that you scrolled down.
 - Close a sheet after typing in it, with the keyboard open. The sheet and the keyboard go down together.
-- Settings > Accessibility > Motion > Reduce Motion: pages and sheets change at once.
+- On Today, answer a check. The next question and the note about your answer fade in together, once.
+- Buttons, tabs and filters go in a little when you press them, and spring back.
+- Settings > Accessibility > Motion > Reduce Motion: all of it changes at once.
 
 Cards, backup and text size:
 

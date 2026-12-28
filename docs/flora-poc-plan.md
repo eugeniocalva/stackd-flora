@@ -387,8 +387,7 @@ checklist on the phone for camera, notifications and weather.
 
 **Motion inside the app (2026-12-27)**
 
-- The owner asked what Flora could learn from a designer's five tips on motion, and chose four changes:
-  - A page slides in from the right and back out again. This needs iOS 18; on iOS 17 it simply changes.
+- The owner asked what Flora could learn from a designer's five tips on motion, and chose four changes. Three are in the app:
   - A closed sheet slides down instead of vanishing.
   - On Today, the next question and the note about your answer fade in, together.
   - Buttons, tabs and filters go in to 96% and spring back. The plants suggested from a photo arrive
@@ -399,8 +398,13 @@ checklist on the phone for camera, notifications and weather.
   day, and the opening.
 - Tried and dropped: letting the rows on Today glide to their new places. For a moment that left an
   empty white card.
-- `src/ui/motion.ts` slides the pages, `src/ui/Dialog.tsx` the sheets, and `src/styles/app.css` has the
-  rest. `tests/e2e/motion.spec.ts` checks it. A real iPhone has not shown any of it yet.
+- The fourth, a page that slides in from the right and back out again, was built with the browser's View
+  Transitions and taken out again on 2026-12-28. In WebKit on GitHub 17 tests failed, nearly all
+  because the page process ended at a picture taken after a slide, and on the pretend iPhone adding a plant
+  never finished. The cause
+  is not known. It is in the history of the branch `motion` (8fc32a2). Pages change at once, as before.
+- `src/ui/Dialog.tsx` slides the sheets, and `src/styles/app.css` has the rest. `tests/e2e/motion.spec.ts`
+  checks it. A real iPhone has not shown any of it yet.
 
 **Logo and opening (2026-12-23)**
 

@@ -86,29 +86,7 @@
     return said.join(', ');
   }
 
-  /** Slides the plant's page out and in ten times. When iOS loses the page doing that, it loads it again and this starts anew. */
-  async function slides() {
-    let drawn = 0;
-    const real = document.startViewTransition;
-    document.startViewTransition = (change) => {
-      const move = real.call(document, change);
-      move.ready.then(() => drawn++, () => {});
-      return move;
-    };
-    const page = (title) => until(`${title} after ${drawn} slides`, () => !document.documentElement.dataset.way && document.querySelector('main h1')?.textContent === title);
-    localStorage.setItem('sliding', '1');
-    for (let i = 0; i < 10; i++) {
-      await tap('Back');
-      await page('Your plants');
-      (await see('main .row')).click();
-      await page('Swiss cheese plant');
-    }
-    localStorage.removeItem('sliding');
-    return `${drawn} slides`;
-  }
-
   async function tour() {
-    if (localStorage.getItem('sliding')) throw new Error('iOS lost the page while it slid');
     await until('end of the opening', () => !document.getElementById('opening'));
     await tap('Plants');
     await until('list', () => document.querySelector('main h1')?.textContent === 'Your plants');
@@ -128,7 +106,7 @@
       const town = await answer(PlantWeather.find({ text: 'Milan' }));
       const hours = await answer(PlantWeather.hours({ latitude: 45.46, longitude: 9.19, from: now - 86_400_000, to: now + 86_400_000 }));
       if ([town, hours].some((one) => !one || one === 'UNIMPLEMENTED')) throw new Error(`the weather never answered: ${town}, ${hours}`);
-      report += `, town ${town.slice(0, 90)}, weather ${hours.slice(0, 60)}, ${await slides()}`;
+      report += `, town ${town.slice(0, 90)}, weather ${hours.slice(0, 60)}`;
     }
     if (step === 'restarted') {
       const size = document.documentElement.style.fontSize; // the iPhone was set to larger text before this step

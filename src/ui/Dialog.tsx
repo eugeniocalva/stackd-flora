@@ -59,6 +59,5 @@ function slideDown(sheet: HTMLDialogElement, height: number, scrollTop: number):
   document.body.append(layer);
   layer.showPopover();
   sheet.scrollTop = scrollTop;
-  // Not getAnimations(): see motion.spec.ts for what that did to WebKit while a page slides.
   layer.addEventListener('animationend', ({ animationName }) => animationName === 'sink' && layer.remove());
 }

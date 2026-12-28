@@ -31,14 +31,14 @@ export function Light({ trail, change }: { trail: Trail<Opened>; change: (trail:
   );
 }
 
-function Spots({ garden, open }: { garden: Garden; open: (page: Opened, too?: () => void) => void }) {
+function Spots({ garden, open }: { garden: Garden; open: (page: Opened) => void }) {
   const today = dayOf(useToday());
   const [taken, setTaken] = useKept<Taken>('reading');
   const { start, parts } = useMeasuring(setTaken);
   if (taken) {
     const close = (spot?: string) => {
-      if (spot) open({ spot }, () => setTaken(undefined));
-      else setTaken(undefined);
+      setTaken(undefined);
+      if (spot) open({ spot });
     };
     return (
       <>
