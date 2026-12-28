@@ -287,7 +287,7 @@ test('12: deleting a check asks first, and the end of a rescue plan can be taken
   expect((await plantIn(page, 'Snake plant')).checks).toHaveLength(1);
   await button(page, 'Delete this check').click();
   await button(page, 'Delete').click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('dialog')).toHaveCount(0);
   expect((await plantIn(page, 'Snake plant')).checks ?? []).toEqual([]);
 
   for (const [end, words] of [['Stop this plan', 'The plan is stopped.'], ['It recovered', 'It recovered. The plan is over.']]) {
@@ -314,7 +314,7 @@ test('14: a new spot without a name is not left out silently', async ({ page }) 
   await page.getByLabel('Name of the spot').fill('Hall');
   await expect(page.getByText('The spot needs a name')).toHaveCount(0);
   await button(page, 'Save').click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('dialog')).toHaveCount(0);
   expect((await garden(page)).spots.at(-1)).toMatchObject({ name: 'Hall' });
 });
 

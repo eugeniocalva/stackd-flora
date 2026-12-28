@@ -74,7 +74,7 @@ test('a spot needs a name, and earlier spots are one tap away', async ({ page })
   await page.getByLabel('Which spot?').fill('  ');
   await page.getByRole('button', { name: 'Measure light' }).click();
   await expect(page.getByRole('alert')).toContainText('Give the spot a name first');
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('dialog')).toHaveCount(0);
 });
 
 test('the screen is black while measuring, and cancelling saves nothing', async ({ page }) => {

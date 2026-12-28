@@ -62,6 +62,10 @@ interface Props {
 export function Recognised({ photos, add, pick, none }: Props) {
   const { found, failed, retry } = useRecognised(photos);
   const first = found?.sure ? 1 : found?.plants.length;
+  // When you come back from a plant they are there already, so they do not arrive again.
+  const [waited, setWaited] = useState(!found);
+  if (!found && !waited) setWaited(true);
+  const list = `card rows matches${waited ? ' arriving' : ''}`;
   return (
     <>
       <div className="seen">
@@ -85,11 +89,11 @@ export function Recognised({ photos, add, pick, none }: Props) {
       )}
       {found && (
         <>
-          <Matches plants={found.plants.slice(0, first)} pick={pick} />
+          <Matches className={list} plants={found.plants.slice(0, first)} pick={pick} />
           {found.plants.length > first! && (
             <>
               <p className="label">{t.others}</p>
-              <Matches plants={found.plants.slice(first)} pick={pick} />
+              <Matches className={list} plants={found.plants.slice(first)} pick={pick} />
             </>
           )}
           <p className="note">{t.compare}</p>
@@ -109,8 +113,8 @@ export function Recognised({ photos, add, pick, none }: Props) {
   );
 }
 
-const Matches = ({ plants, pick }: { plants: Suggestion[]; pick: Props['pick'] }) => (
-  <ul className="card rows matches">
+const Matches = ({ className, plants, pick }: { className: string; plants: Suggestion[]; pick: Props['pick'] }) => (
+  <ul className={className}>
     {plants.map(({ plant }) => {
       const guide = 'genus' in plant ? undefined : plant;
       const common = guide?.common ?? plant.common;

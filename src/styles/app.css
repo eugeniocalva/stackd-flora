@@ -318,13 +318,22 @@ img.tile {
   border-radius: var(--radius-md);
   font-weight: 600;
   font-size: 0.9375rem;
-  transition:
-    background-color 150ms ease,
-    transform 150ms var(--ease-spring);
+}
+/* What you press goes in a little, and springs back when you let go. */
+.btn,
+.round,
+.tab,
+.fab,
+button.chip {
+  transition: transform 250ms var(--ease-spring);
 }
 .btn:active,
-.fab:active {
-  transform: scale(0.97);
+.round:active,
+.tab:active,
+.fab:active,
+button.chip:active {
+  transform: scale(0.96);
+  transition: transform 100ms var(--ease-out);
 }
 .btn.primary {
   background: var(--color-primary);
@@ -644,6 +653,24 @@ article .seen {
   width: 56px;
   height: 56px;
 }
+/* One after another, the likeliest first. */
+.arriving > li {
+  animation: arrive 250ms var(--ease-out) backwards;
+}
+.arriving > li:nth-child(2),
+.arriving ~ .arriving > li {
+  animation-delay: 40ms;
+}
+.arriving > li:nth-child(3),
+.arriving ~ .arriving > li:nth-child(2) {
+  animation-delay: 80ms;
+}
+@keyframes arrive {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
 .after {
   margin-top: var(--space-5);
 }
@@ -837,6 +864,10 @@ article .label[tabindex] {
 .ask {
   margin-top: var(--space-3);
   font-weight: 500;
+}
+.changed [data-next] + .ask,
+.changed .noted {
+  animation: arrive 250ms var(--ease-out);
 }
 .row + .ask {
   margin-top: 0;
@@ -1211,12 +1242,14 @@ summary .chev {
   border-color: transparent;
   background: var(--color-primary);
   color: var(--text-on-primary);
-  transition: transform 150ms var(--ease-spring);
 }
 
 /* The sheet that comes up from the bottom. The page behind it stands still. */
 body:has(dialog[open]) {
   overflow: hidden;
+}
+html {
+  scrollbar-gutter: stable; /* in a window on a PC, the page and the sheet would else jump aside */
 }
 .sheet {
   width: 100%;
@@ -1228,7 +1261,7 @@ body:has(dialog[open]) {
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   background: var(--bg-surface);
   color: var(--text-primary);
-  animation: rise 200ms var(--ease-spring);
+  animation: rise 200ms var(--ease-out);
 }
 .sheet.tall {
   height: calc(100dvh - env(safe-area-inset-top) - var(--space-3));
@@ -1266,8 +1299,39 @@ body:has(dialog[open]) {
 .sheet .recognise + .search {
   margin-top: var(--space-3);
 }
-.sheet::backdrop {
+.sheet::backdrop,
+.leaving::before {
   background: rgba(10, 20, 14, 0.5);
+  animation: fade-in 200ms ease-out;
+}
+/* A closed sheet on its way down (Dialog.tsx). */
+.leaving {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: inherit;
+  pointer-events: none;
+}
+.leaving::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  animation: fade-out 200ms ease-in forwards;
+}
+.leaving > .sheet {
+  display: block;
+  position: absolute;
+  inset: auto 0 0;
+  max-height: none;
+  overflow: hidden;
+  animation: sink 200ms ease-in forwards;
 }
 .sheet .sub {
   margin-bottom: var(--space-6);
@@ -1276,6 +1340,90 @@ body:has(dialog[open]) {
   from {
     transform: translateY(24px);
     opacity: 0;
+  }
+}
+@keyframes sink {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* A page slides in over the one before it, and back out again (motion.ts). The browser moves two pictures of the
+   whole screen. Each has the colour of the page behind it, so nothing shines through. */
+::view-transition {
+  background: var(--bg-base);
+  pointer-events: none; /* the new page can be used at once */
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  background: var(--bg-base);
+  mix-blend-mode: normal;
+  animation: none;
+}
+[data-way='in']::view-transition-new(root) {
+  animation: from-right 300ms var(--ease-out);
+}
+[data-way='in']::view-transition-old(root) {
+  animation: to-left 300ms var(--ease-out) forwards;
+}
+[data-way='back']::view-transition-old(root) {
+  z-index: 1;
+  animation: to-right 300ms var(--ease-out) forwards;
+}
+[data-way='back']::view-transition-new(root) {
+  animation: from-left 300ms var(--ease-out);
+}
+/* The tab bar stays where it is. It only has these names while a page slides, because a part with a name cannot
+   blur what is behind it. Its picture cannot either, so the frame around the picture does. */
+[data-way] .pill {
+  view-transition-name: pill;
+}
+[data-way] .fab {
+  view-transition-name: fab;
+}
+::view-transition-group(pill) {
+  border-radius: 32px;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+::view-transition-old(pill),
+::view-transition-old(fab) {
+  display: none;
+}
+::view-transition-new(pill),
+::view-transition-new(fab) {
+  animation: none;
+}
+@keyframes from-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes to-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes from-left {
+  from {
+    transform: translateX(-25%);
+    opacity: 0.5;
+  }
+}
+@keyframes to-left {
+  to {
+    transform: translateX(-25%);
+    opacity: 0.5;
   }
 }
 
@@ -1310,7 +1458,8 @@ body:has(dialog[open]) {
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
-  ::after {
+  ::after,
+  ::backdrop {
     transition: none !important;
     animation: none !important;
   }

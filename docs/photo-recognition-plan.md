@@ -1,7 +1,7 @@
 # Recognise a plant by photo: plan
 
-Status 2026-12-25: all four steps are done, on the branch `photo-engine`. Nothing of it is on the main branch or on
-TestFlight yet. That is the owner's decision.
+Status 2026-12-25: all four steps are done and on the main branch, after every check on GitHub passed. It went to
+TestFlight the same day, as 0.1.0 (5). Not tried on a real iPhone yet.
 
 Take or choose a photo, and Flora suggests up to three plants. You tap the right one. It works
 without internet, and the photo never leaves the iPhone.

@@ -96,7 +96,7 @@ test('Back from the suggestions forgets the photo', async ({ page }) => {
   await expect(sheet(page).getByRole('searchbox')).toBeFocused();
   await expect(sheet(page).locator('.kept')).toHaveCount(0);
   await button(sheet(page), 'Cancel').click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('dialog')).toHaveCount(0);
 });
 
 test('the library says what a plant is without adding it, and adds it with the photo if you like', async ({ page }) => {
@@ -121,7 +121,7 @@ test('the library says what a plant is without adding it, and adds it with the p
   await expect(sheet(page).getByAltText('Photo of Moth orchid')).toBeVisible();
   await button(sheet(page), 'Wishlist').click();
   await button(sheet(page), 'Save').click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('dialog')).toHaveCount(0);
   expect(await photosOf(page)).toHaveLength(2);
 
   // Found by name instead, a plant gets no photo.
@@ -140,7 +140,7 @@ test('adding the same plant from the library twice gives each its own photo', as
   for (const files of [2, 4]) {
     await button(page, 'Add to your plants').click();
     await button(sheet(page), 'Save').click();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.locator('dialog')).toHaveCount(0);
     expect(await photosOf(page)).toHaveLength(files);
     await tab(page, 'Library').click();
   }
@@ -207,7 +207,7 @@ test('changing the kind of a plant you have offers no photo', async ({ page }) =
   await openHome(page);
   await tab(page, 'Plants').click();
   await page.locator('main .row', { hasText: 'Bob' }).click();
-  await button(page, /^Edit/).click();
+  await button(page, 'Edit').click();
   await button(sheet(page), 'Find it in the library').click();
   await expect(sheet(page).getByRole('searchbox')).toBeVisible();
   await expect(sheet(page).getByLabel('Recognise by photo')).toHaveCount(0);
@@ -224,6 +224,7 @@ test('the suggestions fit and can be read, with large text too', async ({ page }
   for (const size of ['', '-large']) {
     if (size) await page.evaluate(() => (document.documentElement.style.fontSize = '160%'));
     await tab(page, 'Library').click();
+    await expect(page.locator('dialog')).toHaveCount(0); // the one from the size before slides away
     await see(`by-photo-library${size}`);
     await recognise(page, 'pilea-peperomioides');
     await expect(matches(page).first()).toContainText('Care based on its genus');

@@ -11,7 +11,7 @@ const plus = (page: Page) => page.getByRole('navigation').getByRole('button', { 
 const trySave = (page: Page) => button(sheet(page), 'Save').click();
 async function save(page: Page) {
   await trySave(page);
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('dialog')).toHaveCount(0);
 }
 const choose = (page: Page, group: string, option: string) => sheet(page).getByRole('group', { name: group }).getByRole('button', { name: option, exact: true }).click();
 const search = (page: Page) => sheet(page).getByRole('searchbox', { name: 'Search plants' });
@@ -92,7 +92,7 @@ test('tapping + before the plants are read is not lost', async ({ page }) => {
   });
   await page.reload();
   await plus(page).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('dialog')).toHaveCount(0);
   await page.evaluate(() => (window as unknown as { go: () => void }).go());
   await expect(search(page)).toBeFocused();
 });
@@ -179,7 +179,7 @@ test('leaving with changes asks first, and a name is needed', async ({ page }) =
   await row(page, 'Bob').click();
   await button(page, 'Edit').click();
   await button(sheet(page), 'Cancel').click();
-  await expect(page.getByRole('dialog')).toHaveCount(0); // nothing changed, nothing asked
+  await expect(page.locator('dialog')).toHaveCount(0); // nothing changed, nothing asked
   await expect(button(page, 'Edit')).toBeFocused();
 
   await button(page, 'Edit').click();
@@ -429,7 +429,7 @@ for (const [name, texts, title] of [
     await expect(heading(page)).toBeVisible();
     await plus(page).click(); // shows what is wrong, instead of a form that cannot be saved
     await expect(page.getByRole('alert')).toContainText(title);
-    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.locator('dialog')).toHaveCount(0);
     await button(page, 'Try again').click();
     await expect(page.getByRole('alert')).toContainText(title);
     expect(Object.values(await files(page))).toEqual(texts);

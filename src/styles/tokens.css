@@ -51,7 +51,8 @@
   --radius-md: 12px;
   --radius-lg: 20px;
   --radius-full: 9999px;
-  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* a fast start and a soft stop */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* a little too far, then back */
 }
 
 @media (prefers-color-scheme: dark) {

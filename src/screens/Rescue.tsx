@@ -224,7 +224,7 @@ export function Visits({ visits, today, last, setLast, open, unwell }: VisitsPro
       <h2 className="label">{t.visits}</h2>
       <div role="status">
         {last && (
-          <p className="noted" tabIndex={-1} data-noted>
+          <p className="noted" key={last.name} tabIndex={-1} data-noted>
             <Tick aria-hidden />
             <span className="main">
               <b>{last.name}:</b> {last.words}

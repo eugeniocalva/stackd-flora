@@ -385,6 +385,23 @@ checklist on the phone for camera, notifications and weather.
 - The first build, 0.1.0 (3), went to TestFlight on 2026-12-23. Still to do: the rest of
   [what only a real iPhone can show](testflight.md#what-only-a-real-iphone-can-show), and the two weeks.
 
+**Motion inside the app (2026-12-27)**
+
+- The owner asked what Flora could learn from a designer's five tips on motion, and chose four changes:
+  - A page slides in from the right and back out again. This needs iOS 18; on iOS 17 it simply changes.
+  - A closed sheet slides down instead of vanishing.
+  - On Today, the next question and the note about your answer fade in, together.
+  - Buttons, tabs and filters go in to 96% and spring back. The plants suggested from a photo arrive
+    40 ms apart.
+- Everything takes 200 to 300 ms and stops softly. Only a closing sheet speeds up as it leaves. With
+  Reduce Motion none of it moves.
+- Left alone on purpose: other lists, because rows that arrive one by one slow down what you do every
+  day, and the opening.
+- Tried and dropped: letting the rows on Today glide to their new places. For a moment that left an
+  empty white card.
+- `src/ui/motion.ts` slides the pages, `src/ui/Dialog.tsx` the sheets, and `src/styles/app.css` has the
+  rest. `tests/e2e/motion.spec.ts` checks it. A real iPhone has not shown any of it yet.
+
 **Logo and opening (2026-12-23)**
 
 - The logo is Stack'd Finance's stack, with a plant where Finance has its arrow. The icon comes in

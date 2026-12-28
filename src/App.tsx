@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { Plant } from './engine/plants.ts';
 import { Library, LIBRARY_START } from './screens/Library.tsx';
 import { Light } from './screens/Light.tsx';
@@ -9,6 +10,7 @@ import { Today } from './screens/Today.tsx';
 import { openedGarden, useGarden } from './store/garden.ts';
 import { startReminders } from './store/reminder.ts';
 import { startWeather, useWeather } from './store/weather.ts';
+import { slide } from './ui/motion.ts';
 import { TabBar, type Tab } from './ui/TabBar.tsx';
 import type { Trail } from './ui/trail.ts';
 
@@ -35,11 +37,18 @@ export default function App() {
   useEffect(startWeather, []);
 
   function go(next: Tab) {
-    // As in other iPhone apps, tapping the open tab goes back to its first screen.
-    if (next === tab && tab === 'today') setToday([]);
-    if (next === tab && tab === 'light') setLight([]);
-    if (next === tab && tab === 'library') setLibrary((view) => ({ ...view, trail: [] }));
-    if (next === tab && tab === 'plants') setPlants((view) => ({ ...view, trail: [] }));
+    if (next === tab && { today, light, plants: plants.trail, library: library.trail }[tab].length) {
+      // As in other iPhone apps, tapping the open tab goes back to its first screen.
+      return slide('back', () => {
+        flushSync(() => {
+          if (tab === 'today') setToday([]);
+          if (tab === 'light') setLight([]);
+          if (tab === 'library') setLibrary((view) => ({ ...view, trail: [] }));
+          if (tab === 'plants') setPlants((view) => ({ ...view, trail: [] }));
+        });
+        window.scrollTo(0, 0);
+      });
+    }
     setTab(next);
     window.scrollTo(0, 0);
   }

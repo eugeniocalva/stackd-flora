@@ -81,7 +81,7 @@ for (const [names, answer, left] of [
     await page.waitForTimeout(300); // long enough for a page or a sheet to open
     await expect(title(page)).toHaveText(left);
     await expect(button(page, 'Undo')).toBeVisible();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.locator('dialog')).toHaveCount(0);
   });
 }
 

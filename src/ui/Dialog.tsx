@@ -14,7 +14,12 @@ export function Dialog({ className, label, onClose, children }: Props) {
     const dialog = ref.current!;
     dialog.showModal();
     dialog.querySelector<HTMLElement>('[data-focus]')?.focus();
-    return () => dialog.close();
+    return () => {
+      const { height } = dialog.getBoundingClientRect();
+      const { scrollTop } = dialog;
+      dialog.close();
+      if (dialog.matches('.sheet')) queueMicrotask(() => slideDown(dialog, height, scrollTop)); // when React has taken it out
+    };
   }, []);
   return (
     <dialog
@@ -34,4 +39,26 @@ export function Dialog({ className, label, onClose, children }: Props) {
       {children}
     </dialog>
   );
+}
+
+/**
+ * React takes a closed sheet away at once. This shows it for the moment it needs to slide down (app.css).
+ * It is only something to look at by then: the page under it works again, and VoiceOver does not hear of it.
+ */
+function slideDown(sheet: HTMLDialogElement, height: number, scrollTop: number): void {
+  // React is only trying things out while developing, or the sheet around it goes too and takes this one along.
+  if (sheet.isConnected || sheet.parentElement?.closest('dialog')) return;
+  const layer = document.createElement('div');
+  layer.className = 'leaving';
+  layer.popover = 'manual'; // over every other sheet, without taking the focus
+  layer.inert = true;
+  layer.ariaHidden = 'true';
+  sheet.style.height = `${height}px`;
+  layer.append(sheet);
+  document.body.append(layer);
+  layer.showPopover();
+  sheet.scrollTop = scrollTop;
+  // With Reduce Motion there is nothing to wait for, so it is gone before it is ever drawn.
+  const moves = layer.getAnimations({ subtree: true }).map(({ finished }) => finished);
+  void Promise.allSettled(moves).then(() => layer.remove());
 }

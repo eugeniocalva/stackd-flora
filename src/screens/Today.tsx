@@ -1,5 +1,6 @@
 import { Check as Tick, ChevronDown, ChevronRight, Target } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { addDays, dayOf, withoutCheck, type Check, type Day, type Garden, type Plant } from '../engine/plants.ts';
 import { timing } from '../engine/trial.ts';
 import { dueOn, lookOf, looksOf, type Look } from '../store/checks.ts';
@@ -93,16 +94,19 @@ function Checks({ garden, now, open, unwell, add }: { garden: Garden; now: Date;
     if (last) (find('[data-next]') ?? find('h1')!).focus({ preventScroll: true });
   }, [last]);
 
+  // The list has changed by now, and what belongs to it follows at once (flushSync). Else one picture would show it without.
   function answered(look: Look, check: Check) {
-    setChosen(due[due.indexOf(look) + 1]?.plant.id);
-    setFailed(false);
-    setLast({ id: look.plant.id, check, day: today });
-    setVisit(undefined);
+    flushSync(() => {
+      setChosen(due[due.indexOf(look) + 1]?.plant.id);
+      setFailed(false);
+      setLast({ id: look.plant.id, check, day: today });
+      setVisit(undefined);
+    });
   }
   async function undo() {
     setFailed(false);
     await changeGarden((now) => withoutCheck(now, last!.id, last!.check.id)).then(
-      () => setChosen(last!.id),
+      () => flushSync(() => setChosen(last!.id)),
       () => setFailed(true),
     );
   }
@@ -123,11 +127,12 @@ function Checks({ garden, now, open, unwell, add }: { garden: Garden; now: Date;
     );
   }
   return (
-    <div ref={page}>
+    // What you open or note from now on comes in softly. What was there when you came does not.
+    <div ref={page} className={last || visit || chosen ? 'changed' : undefined}>
       <h1 tabIndex={-1}>{t.title(waiting, done.length + visited)}</h1>
       <div role="status">
         {noted && (
-          <p className="noted">
+          <p className="noted" key={last!.check.id}>
             <Tick aria-hidden />
             <span className="main">
               <b>{noted.name}:</b> {text.check.noted(last!.check.found, lookOf(noted, garden, today).on, today)}
@@ -178,10 +183,12 @@ function Checks({ garden, now, open, unwell, add }: { garden: Garden; now: Date;
         visits={visits}
         today={today}
         last={visit?.day === today ? visit : undefined}
-        setLast={(noted) => {
-          setLast(undefined);
-          setVisit(noted && { ...noted, day: today });
-        }}
+        setLast={(noted) =>
+          flushSync(() => {
+            setLast(undefined);
+            setVisit(noted && { ...noted, day: today });
+          })
+        }
         open={open}
         unwell={unwell}
       />

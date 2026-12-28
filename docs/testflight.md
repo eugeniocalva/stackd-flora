@@ -2,7 +2,7 @@
 
 Flora is built on GitHub's Macs, because Apple's tools do not run on Windows. The app compiles there
 and opens on a simulated iPhone. The first build, 0.1.0 (3), went to TestFlight on 23 December 2026,
-and 0.1.0 (4) on 25 December.
+and 0.1.0 (4) on 25 December. 0.1.0 (5), the first that recognises plants by photo, followed the same day.
 
 - Name under the icon: **Flora**
 - Bundle ID: `com.stackd.flora`, permanent once a build is uploaded
@@ -75,7 +75,7 @@ Your plants:
   they are: seen on 25 December 2026, from build 3 to build 4.
 - Adding a plant with its name, spot and pot takes under 30 seconds. Please time one.
 
-Recognising plants, in a build that has it:
+Recognising plants, from build 5 on:
 
 - **+ > Recognise by photo** asks: take a photo or choose one. The suggestions come within 2 seconds.
 - Try each of your plants. Tell me which ones are not among the suggestions, and what Flora said instead.
@@ -106,6 +106,13 @@ The opening:
   in. Nothing may jump or change its thickness. Try it in light and in dark.
 - In light, the green may be a touch stronger in the first moment. That comes from iOS and is known.
 - The icon looks right in Light, Dark and Tinted (touch and hold the Home Screen > Edit > Customize).
+
+Pages and sheets, in a build that has the motion of 2026-12-27:
+
+- Open a plant and go back, several times and quickly. The page slides in from the right and out again,
+  the tab bar stands still, and nothing flashes. Try it with a long page that you scrolled down.
+- Close a sheet after typing in it, with the keyboard open. The sheet and the keyboard go down together.
+- Settings > Accessibility > Motion > Reduce Motion: pages and sheets change at once.
 
 Cards, backup and text size:
 

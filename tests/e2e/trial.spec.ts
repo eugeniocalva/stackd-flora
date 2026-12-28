@@ -103,7 +103,7 @@ test('a file that is wrong, newer, cut off or changed leaves everything as it is
   for (const [content, words] of cases) {
     await choose(page, content);
     await expect(page.getByRole('alert')).toContainText(words);
-    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.locator('dialog')).toHaveCount(0);
   }
   expect(await files(page)).toEqual(before);
 });
