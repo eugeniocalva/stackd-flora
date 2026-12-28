@@ -45,6 +45,7 @@ test('after an answer, the next question and the note come in together, softly',
   await openHome(page);
   await expect(page.locator('#opening')).toHaveCount(0); // nobody can answer before
   for (let answer = 1; answer <= 6; answer++) {
+    await expect(page.locator('[data-next]')).toContainText('Olive'); // Undo has brought it back, and its answers wait a moment
     await expect(page.locator('.ask .btn').first()).toHaveAttribute('aria-disabled', 'false');
     const seen = await page.evaluate(async () => {
       // The browser's own frames. The test clock replaces them with a timer, and between two frames WebKit
