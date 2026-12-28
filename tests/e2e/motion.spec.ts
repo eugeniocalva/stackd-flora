@@ -7,26 +7,23 @@ const back = (page: Page) => page.getByRole('button', { name: 'Back', exact: tru
 const row = (page: Page, name: string) => page.locator('main .row', { hasText: name });
 const heading = (page: Page) => page.locator('main h1');
 
-/** Names everything that moves while this happens, and waits until it stands still again. */
+/**
+ * Names everything that moves while this happens, and waits until it stands still again.
+ * It listens instead of asking with document.getAnimations(): asked while a page slides, that ended WebKit's page process.
+ */
 async function moves(page: Page, act: () => Promise<unknown>): Promise<string[]> {
   await page.evaluate(() => {
     const found = new Set<string>();
     Object.assign(window, { found });
-    (function look() {
-      for (const one of document.getAnimations()) {
-        const name = one instanceof CSSAnimation ? one.animationName : one instanceof CSSTransition ? one.transitionProperty : 'script';
-        if (!name.startsWith('-ua-')) found.add(name); // the browser's own, for a part that stays where it is
-      }
-      if ((window as unknown as { found: unknown }).found === found) requestAnimationFrame(look);
-    })();
+    // Names with -ua- are the browser's own, for a part that stays where it is.
+    addEventListener('animationstart', ({ animationName }) => !animationName.startsWith('-ua-') && found.add(animationName), true);
+    addEventListener('transitionrun', ({ propertyName }) => found.add(propertyName), true);
   });
   await act();
   await page.waitForTimeout(100);
   await page.waitForFunction(() => !document.documentElement.dataset.way && !document.getAnimations().length); // a slide can start late
   return page.evaluate(() => {
-    const { found } = window as unknown as { found: Set<string> };
-    Object.assign(window, { found: undefined });
-    return [...found].sort();
+    return [...(window as unknown as { found: Set<string> }).found].sort();
   });
 }
 
@@ -45,6 +42,30 @@ test('a page comes from the right and goes back there', async ({ page }) => {
   await expect(page.locator('html')).not.toHaveAttribute('data-way');
   // With a name for the slide, the tab bar would no longer blur what is behind it.
   expect(await page.locator('.nav, .pill, .fab').evaluateAll((parts) => parts.map((part) => getComputedStyle(part).getPropertyValue('view-transition-name')))).toEqual(['none', 'none', 'none']);
+});
+
+test('pages can slide many times, also when you are quick', async ({ page }) => {
+  await openHome(page);
+  await tab(page, 'Plants').click();
+  for (let i = 0; i < 12; i++) {
+    await row(page, 'Olive').click();
+    await expect(heading(page)).toBeFocused();
+    await back(page).click();
+    await expect(row(page, 'Olive')).toBeFocused();
+  }
+  // Now back again while the page still comes in, each time a little later.
+  await page.evaluate(async () => {
+    const press = (part: string) => document.querySelector<HTMLElement>(part)?.click();
+    for (let i = 0; i < 12; i++) {
+      press('main .row');
+      for (let wait = 0; wait <= i; wait++) await new Promise(requestAnimationFrame);
+      press('main article [aria-label="Back"]');
+      await new Promise(requestAnimationFrame);
+    }
+  });
+  await expect(page.locator('html')).not.toHaveAttribute('data-way');
+  if (await back(page).isVisible()) await back(page).click();
+  await expect(heading(page)).toHaveText('Your plants');
 });
 
 test('pages open and close on an iPhone that cannot slide them', async ({ page }) => {

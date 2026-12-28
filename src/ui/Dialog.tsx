@@ -48,6 +48,7 @@ export function Dialog({ className, label, onClose, children }: Props) {
 function slideDown(sheet: HTMLDialogElement, height: number, scrollTop: number): void {
   // React is only trying things out while developing, or the sheet around it goes too and takes this one along.
   if (sheet.isConnected || sheet.parentElement?.closest('dialog')) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const layer = document.createElement('div');
   layer.className = 'leaving';
   layer.popover = 'manual'; // over every other sheet, without taking the focus
@@ -58,7 +59,6 @@ function slideDown(sheet: HTMLDialogElement, height: number, scrollTop: number):
   document.body.append(layer);
   layer.showPopover();
   sheet.scrollTop = scrollTop;
-  // With Reduce Motion there is nothing to wait for, so it is gone before it is ever drawn.
-  const moves = layer.getAnimations({ subtree: true }).map(({ finished }) => finished);
-  void Promise.allSettled(moves).then(() => layer.remove());
+  // Not getAnimations(): see motion.spec.ts for what that did to WebKit while a page slides.
+  layer.addEventListener('animationend', ({ animationName }) => animationName === 'sink' && layer.remove());
 }

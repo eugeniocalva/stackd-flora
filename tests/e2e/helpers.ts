@@ -21,6 +21,7 @@ export async function tapTwice(page: Page, part: Locator) {
 /** Nothing on this screen, or in the sheet over it, may scroll sideways, be too small to tap, or end behind the tab bar. */
 export async function expectFits(page: Page, name: string) {
   await expect(page.locator('main > *').first(), `${name} stays empty`).toBeAttached(); // on a busy computer a screen comes a moment later
+  await expect(page.locator('html'), `${name} never stops sliding`).not.toHaveAttribute('data-way');
   // This PC has no WebKit, so pictures from GitHub are the only way to see how it draws the app.
   if (test.info().project.name === 'webkit') {
     const size = page.viewportSize()!;
