@@ -14,11 +14,23 @@
   addEventListener('error', ({ message }) => faults.push(message));
   addEventListener('unhandledrejection', ({ reason }) => faults.push(String(reason)));
 
+  // How far it is, for trial.sh to read while it waits. When all of it hangs, no report comes.
+  const sofar = [];
+  let writing = Promise.resolve();
+  function note(what) {
+    sofar.push(`${what} ${seconds()}`);
+    writing = writing.then(() => Filesystem.writeFile({ directory: 'LIBRARY', path: `trial-${step}.sofar`, data: sofar.join(', '), encoding: 'utf8' })).catch(() => {});
+  }
+  note('started');
+
   async function until(what, find) {
     const start = seconds();
     for (let i = 0; i < 600; i++) { // a minute: GitHub's Macs can be slow
       const found = find();
-      if (found) return found;
+      if (found) {
+        note(what);
+        return found;
+      }
       await new Promise((done) => setTimeout(done, 100));
     }
     const text = document.body.innerText.replace(/\s+/g, ' ');
