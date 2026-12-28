@@ -3,6 +3,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { openHome } from './garden.ts';
 import { tab } from './helpers.ts';
 
+// GitHub keeps what was painted here even when all is well: WebKit is nowhere else to be looked at.
+test.use({ trace: process.env.CI ? 'on' : 'off' });
+
 const back = (page: Page) => page.getByRole('button', { name: 'Back', exact: true });
 const row = (page: Page, name: string) => page.locator('main .row', { hasText: name });
 const heading = (page: Page) => page.locator('main h1');
@@ -41,25 +44,29 @@ test('a closed sheet slides down with what you typed, and is only something to l
 test('after an answer, the next question and the note come in together, softly', async ({ page }) => {
   await openHome(page);
   await expect(page.locator('#opening')).toHaveCount(0); // nobody can answer before
-  for (const answer of ['first', 'second']) {
+  for (let answer = 1; answer <= 6; answer++) {
     await expect(page.locator('.ask .btn').first()).toHaveAttribute('aria-disabled', 'false');
     const seen = await page.evaluate(async () => {
+      // The browser's own frames. The test clock replaces them with a timer, and between two frames WebKit
+      // can still give an old value that is never painted.
+      const { requestAnimationFrame: frame } = (window as unknown as { __pwClock: { builtins: Window } }).__pwClock.builtins;
       const pictures: { question: number; note: number }[] = [];
       const strength = (part: string) => Number(document.querySelector(part) && getComputedStyle(document.querySelector(part)!).opacity);
       const first = document.querySelector('[data-next]')!.textContent;
       document.querySelector<HTMLElement>('.ask .btn')!.click();
-      for (let i = 0, whole = 0; i < 600 && whole < 10; i++) {
-        await new Promise(requestAnimationFrame);
+      for (let i = 0, whole = 0; i < 600 && whole < 20; i++) {
+        await new Promise((next) => frame(next));
         if (document.querySelector('[data-next]')!.textContent === first) continue;
         pictures.push({ question: strength('.ask'), note: strength('.noted') });
         if (pictures.at(-1)!.question === 1) whole++; // a little longer, to see whether it stays
       }
       return pictures;
     });
-    expect(seen.length, answer).toBeGreaterThan(10);
-    expect(seen[0].question, answer).toBeLessThan(1); // it once showed whole for a moment, then left and came in again
+    expect(seen.length, `answer ${answer}`).toBeGreaterThan(20);
+    expect(seen[0].question, `answer ${answer}`).toBeLessThan(1); // it once showed whole for a moment, then left and came in again
     const odd = seen.filter(({ question, note }, i) => Math.abs(note - question) > 0.05 || question < (seen[i - 1]?.question ?? 0) - 0.01);
-    expect(odd, `${answer}: ${JSON.stringify(seen)}`).toEqual([]);
+    expect(odd, `answer ${answer}: ${JSON.stringify(seen)}`).toEqual([]);
+    if (answer < 6) await page.getByRole('button', { name: 'Undo' }).click();
   }
   // Coming back to Today, nothing has changed.
   await tab(page, 'Library').click();
